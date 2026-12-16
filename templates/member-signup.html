@@ -14,11 +14,12 @@
     <div class="container">
         <div class="auth-box">
             {% if error %}
-            <div class="auth-error" style="background:rgba(231,76,60,0.1); border:1px solid rgba(231,76,60,0.3); color:#e74c3c; padding:12px; border-radius:10px; margin-bottom:20px; font-size:0.85rem;">
-                {{ error }}
-            </div>
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    showToast({{ error|tojson }}, 'error');
+                });
+            </script>
             {% endif %}
-            
             <form method="POST" class="auth-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="form-group">
                     <label>Full Name *</label>

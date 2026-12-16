@@ -203,7 +203,8 @@
     </footer>
 
 
-    <div class="toast-container" id="toastContainer"></div>
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+    <script type="application/json" id="serverToastMessages">{{ get_flashed_messages(with_categories=true)|tojson }}</script>
 
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 

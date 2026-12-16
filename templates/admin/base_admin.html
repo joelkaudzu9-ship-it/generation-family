@@ -11,18 +11,8 @@
 <body class="admin-body">
     
     <!-- Toast Container -->
-    <div class="toast-container" id="toastContainer"></div>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            {% for category, message in messages %}
-            <script>
-                document.addEventListener('DOMContentLoaded', function() {
-                    showToast('{{ message|replace("'", "\\'") }}', '{{ category }}');
-                });
-            </script>
-            {% endfor %}
-        {% endif %}
-    {% endwith %}
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+
 
     {% block nav %}
     <nav class="admin-nav">
@@ -45,53 +35,69 @@
         {% block content %}{% endblock %}
     </main>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            {% for category, message in messages %}
-            <script>
-                document.addEventListener('DOMContentLoaded', function() {
-                    showToast('{{ message }}', '{{ category }}');
-                });
-            </script>
-            {% endfor %}
-        {% endif %}
-    {% endwith %}
+    <script type="application/json" id="adminServerToastMessages">{{ get_flashed_messages(with_categories=true)|tojson }}</script>
 
     <script>
-        // Toast system
         function showToast(message, type) {
-            type = type || 'success';
             var container = document.getElementById('toastContainer');
-            if (!container) return;
-            
+            if (!container || message === null || message === undefined || message === '') return;
+            var aliases = { danger: 'error', warning: 'info', message: 'info' };
+            type = aliases[type] || type || 'success';
+            if (['success', 'error', 'info'].indexOf(type) === -1) type = 'success';
             var icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
-            
             var toast = document.createElement('div');
             toast.className = 'toast ' + type;
-            toast.innerHTML = 
-                '<span class="toast-icon"><i class="fas ' + (icons[type] || icons.success) + '"></i></span>' +
-                '<span class="toast-message">' + message + '</span>' +
-                '<button class="toast-close" onclick="this.parentElement.remove()">&times;</button>';
-            
+            toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+            var icon = document.createElement('span');
+            icon.className = 'toast-icon';
+            var iconElement = document.createElement('i');
+            iconElement.className = 'fas ' + icons[type];
+            iconElement.setAttribute('aria-hidden', 'true');
+            icon.appendChild(iconElement);
+            var text = document.createElement('span');
+            text.className = 'toast-message';
+            text.textContent = String(message);
+            var close = document.createElement('button');
+            close.className = 'toast-close';
+            close.type = 'button';
+            close.setAttribute('aria-label', 'Dismiss notification');
+            close.textContent = '×';
+            close.addEventListener('click', function() { dismissToast(toast); });
+            toast.appendChild(icon);
+            toast.appendChild(text);
+            toast.appendChild(close);
             container.appendChild(toast);
-            
-            setTimeout(function() {
-                toast.classList.add('removing');
-                setTimeout(function() { toast.remove(); }, 300);
-            }, 4000);
+            toast._timeout = window.setTimeout(function() { dismissToast(toast); }, 5000);
         }
 
-        // Auto-toast messages from server
-        {% if message %}
+        function dismissToast(toast) {
+            if (!toast || toast.classList.contains('removing')) return;
+            window.clearTimeout(toast._timeout);
+            toast.classList.add('removing');
+            window.setTimeout(function() { toast.remove(); }, 300);
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
-            showToast('{{ message|replace("'", "\\'") }}', 'success');
+            var source = document.getElementById('adminServerToastMessages');
+            if (source) {
+                try {
+                    JSON.parse(source.textContent || '[]').forEach(function(item) {
+                        showToast(item[1], item[0]);
+                    });
+                } catch (error) {
+                    console.error('Unable to display admin notifications.', error);
+                }
+            }
+            {% if message %}
+            showToast({{ message|tojson }}, 'success');
+            {% endif %}
+            {% if error %}
+            showToast({{ error|tojson }}, 'error');
+            {% endif %}
+            {% if toast_message %}
+            showToast({{ toast_message|tojson }}, {{ toast_type|default('info')|tojson }});
+            {% endif %}
         });
-        {% endif %}
-        {% if error %}
-        document.addEventListener('DOMContentLoaded', function() {
-            showToast('{{ error|replace("'", "\\'") }}', 'error');
-        });
-        {% endif %}
 
         // Form loading states
         document.addEventListener('DOMContentLoaded', function() {

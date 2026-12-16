@@ -1,30 +1,62 @@
 // ==================== TOAST SYSTEM ====================
 function showToast(message, type = 'success') {
     const container = document.getElementById('toastContainer');
-    if (!container) return;
+    if (!container || message === null || message === undefined || message === '') return;
 
-    const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
-    
+    const normalizedType = ({ danger: 'error', warning: 'info', message: 'info' })[type] || type;
+    const safeType = ['success', 'error', 'info'].includes(normalizedType) ? normalizedType : 'success';
     const icons = {
         success: 'fa-check-circle',
         error: 'fa-exclamation-circle',
         info: 'fa-info-circle'
     };
-    
-    toast.innerHTML = `
-        <span class="toast-icon"><i class="fas ${icons[type] || icons.success}"></i></span>
-        <span class="toast-message">${message}</span>
-        <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
-    `;
-    
+
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + safeType;
+    toast.setAttribute('role', safeType === 'error' ? 'alert' : 'status');
+
+    const icon = document.createElement('span');
+    icon.className = 'toast-icon';
+    const iconElement = document.createElement('i');
+    iconElement.className = 'fas ' + icons[safeType];
+    iconElement.setAttribute('aria-hidden', 'true');
+    icon.appendChild(iconElement);
+
+    const text = document.createElement('span');
+    text.className = 'toast-message';
+    text.textContent = String(message);
+
+    const close = document.createElement('button');
+    close.className = 'toast-close';
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Dismiss notification');
+    close.textContent = '×';
+    close.addEventListener('click', () => dismissToast(toast));
+
+    toast.append(icon, text, close);
     container.appendChild(toast);
-    
-    setTimeout(() => {
-        toast.classList.add('removing');
-        setTimeout(() => toast.remove(), 300);
-    }, 4000);
+
+    const timeout = window.setTimeout(() => dismissToast(toast), 5000);
+    toast.dataset.timeout = String(timeout);
 }
+
+function dismissToast(toast) {
+    if (!toast || toast.classList.contains('removing')) return;
+    if (toast.dataset.timeout) window.clearTimeout(Number(toast.dataset.timeout));
+    toast.classList.add('removing');
+    window.setTimeout(() => toast.remove(), 300);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const source = document.getElementById('serverToastMessages');
+    if (!source) return;
+    try {
+        const messages = JSON.parse(source.textContent || '[]');
+        messages.forEach(([category, message]) => showToast(message, category));
+    } catch (error) {
+        console.error('Unable to display server notifications.', error);
+    }
+});
 
 const socialLinks = {
     whatsapp: 'https://wa.me/265983142415',
