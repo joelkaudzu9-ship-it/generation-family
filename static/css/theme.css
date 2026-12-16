@@ -698,3 +698,50 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
     outline: 2px solid var(--gold);
     outline-offset: 3px;
 }
+
+
+/* ---------- About page pathways ---------- */
+.about-next-steps {
+    padding: 64px 0 80px;
+    border-top: 1px solid var(--line);
+    background: var(--dark);
+}
+.about-next-intro { max-width: 620px; margin-bottom: 28px; }
+.about-kicker {
+    margin: 0 0 10px;
+    color: var(--gold);
+    font-size: .76rem;
+    font-weight: 700;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+}
+.about-next-intro .section-heading { margin: 0 0 12px; }
+.about-next-intro > p:last-child { color: var(--gray); line-height: 1.7; }
+.about-pathways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.about-pathway {
+    min-width: 0;
+    min-height: 190px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--darker);
+    color: var(--ivory);
+    text-decoration: none;
+    transition: border-color .2s ease, transform .2s ease, background .2s ease;
+}
+.about-pathway:hover { border-color: var(--gold); background: #201c12; transform: translateY(-3px); }
+.about-pathway-number { color: var(--gold); font-size: .78rem; letter-spacing: .08em; }
+.about-pathway-copy { display: grid; gap: 8px; }
+.about-pathway-copy strong { font-family: var(--font-display); font-size: 1.35rem; font-weight: 500; }
+.about-pathway-copy span { color: var(--gray); font-size: .94rem; line-height: 1.55; }
+.about-pathway > i { margin-top: auto; color: var(--gold); }
+@media (max-width: 860px) {
+    .about-next-steps { padding: 42px 0 52px; }
+    .about-pathways { grid-template-columns: 1fr; gap: 10px; }
+    .about-pathway { min-height: 0; display: grid; grid-template-columns: 28px 1fr 18px; align-items: center; gap: 12px; padding: 18px; }
+    .about-pathway > i { margin: 0; }
+}
