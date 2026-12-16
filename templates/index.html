@@ -7,9 +7,9 @@
 {% block content %}
 
 <section class="hero hm-hero identity-hero">
-    {% if hero_images %}
-        {% for img in hero_images %}<div class="hero-slide {% if loop.first %}active{% endif %}" style="background-image: url('{{ img.image_url }}');"></div>{% endfor %}
-    {% endif %}
+    <div class="hero-slide active" style="background-image: url('{{ url_for('static', filename='images/community/hero-retreat-audience.webp') }}');"></div>
+    <div class="hero-slide" style="background-image: url('{{ url_for('static', filename='images/community/community-celebration.webp') }}');"></div>
+    <div class="hero-slide" style="background-image: url('{{ url_for('static', filename='images/community/community-prayer.webp') }}');"></div>
     <div class="hm-shade"></div>
     <div class="wrap">
         <span class="identity-eyebrow">THE GENERATION FAMILY</span>
@@ -50,13 +50,7 @@
 <section class="identity-mission">
     <div class="wrap identity-mission-grid">
         <div class="identity-mission-image">
-            {% if hero_images and hero_images|length > 1 %}
-                <img src="{{ hero_images[1].image_url }}" alt="The Generation Family community" loading="lazy">
-            {% elif hero_images %}
-                <img src="{{ hero_images[0].image_url }}" alt="The Generation Family community" loading="lazy">
-            {% else %}
-                <div class="identity-image-placeholder"><span>THE GENERATION FAMILY</span></div>
-            {% endif %}
+            <img src="{{ url_for('static', filename='images/community/ministry-pastoral-moment.webp') }}" alt="A moment of ministry and connection at a TGF gathering" loading="lazy">
         </div>
         <div class="identity-mission-copy">
             <span class="identity-kicker">OUR MISSION</span>
@@ -96,7 +90,6 @@
     </div>
 </section>
 
-{% if hero_images and hero_images|length > 2 %}
 <section class="identity-gallery">
     <div class="wrap">
         <div class="identity-section-heading">
@@ -104,13 +97,12 @@
             <h2>A family living out the vision.</h2>
         </div>
         <div class="identity-gallery-grid">
-            {% for img in hero_images[:3] %}
-            <figure><img src="{{ img.image_url }}" alt="The Generation Family gathering" loading="lazy"></figure>
-            {% endfor %}
+            <figure><img src="{{ url_for('static', filename='images/community/gallery-community-outing.webp') }}" alt="The Generation Family community spending time together" loading="lazy"></figure>
+            <figure><img src="{{ url_for('static', filename='images/community/community-listening.webp') }}" alt="Members gathered and listening together" loading="lazy"></figure>
+            <figure><img src="{{ url_for('static', filename='images/community/community-prayer.webp') }}" alt="Members gathered in prayer" loading="lazy"></figure>
         </div>
     </div>
 </section>
-{% endif %}
 
 <section class="identity-explore">
     <div class="wrap">
