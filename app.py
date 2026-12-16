@@ -42,7 +42,7 @@ app.secret_key = os.environ['FLASK_SECRET_KEY']
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE='Lax',
-    SESSION_COOKIE_SECURE=bool(os.getenv('FLY_APP_NAME')),  # HTTPS-only on Fly
+    SESSION_COOKIE_SECURE=bool(os.getenv('RENDER')),  # HTTPS-only on Render
     MAX_CONTENT_LENGTH=50 * 1024 * 1024,
     WTF_CSRF_TIME_LIMIT=None,
 )
@@ -133,7 +133,7 @@ def podcast_rss():
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/">
 <channel>
     <title>The Generation Family Sermons</title>
-    <link>https://generation.fly.dev</link>
+    <link>https://generation-family.onrender.com</link>
     <description>Life-changing messages from The Generation Family. A spiritual and growth family raising a generation rooted in faith.</description>
     <language>en</language>
     <itunes:author>The Generation Family</itunes:author>
