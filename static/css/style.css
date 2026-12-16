@@ -5032,3 +5032,7 @@ html {
     .min-text { padding: 16px; gap: 4px; min-width: 0; }
     .min-text p { font-size: .82rem; }
 }
+
+/* Top bars stay put while the page or menu scrolls */
+.mobile-menu { overscroll-behavior: contain; }
+.mobile-menu-header { position: sticky; top: 0; z-index: 2; background: var(--black); }
