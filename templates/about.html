@@ -45,4 +45,40 @@
     </div>
 </section>
 
+<section class="about-next-steps" aria-labelledby="about-next-heading">
+    <div class="container">
+        <div class="about-next-intro">
+            <p class="about-kicker">Explore The Generation Family</p>
+            <h2 class="section-heading" id="about-next-heading">There is more to discover.</h2>
+            <p>Get to know the journey, the people who provide leadership, and the ministries that make up the family.</p>
+        </div>
+        <div class="about-pathways">
+            <a class="about-pathway" href="{{ url_for('story') }}">
+                <span class="about-pathway-number">01</span>
+                <span class="about-pathway-copy">
+                    <strong>Our Story</strong>
+                    <span>Discover the history and development of The Generation Family.</span>
+                </span>
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
+            <a class="about-pathway" href="{{ url_for('leadership_page') }}">
+                <span class="about-pathway-number">02</span>
+                <span class="about-pathway-copy">
+                    <strong>Leadership</strong>
+                    <span>Meet the people entrusted with leadership and service.</span>
+                </span>
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
+            <a class="about-pathway" href="{{ url_for('ministries') }}">
+                <span class="about-pathway-number">03</span>
+                <span class="about-pathway-copy">
+                    <strong>Our Ministries</strong>
+                    <span>Explore the different ministries within the family.</span>
+                </span>
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
 {% endblock %}
