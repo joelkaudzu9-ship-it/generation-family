@@ -34,7 +34,7 @@ import os
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from markupsafe import escape
 from werkzeug.middleware.proxy_fix import ProxyFix
-from security import hash_password, verify_password
+from security import hash_password, verify_password, login_blocked, record_failure, clear_failures
 port = int(os.environ.get('PORT', 5000))
 app = Flask(__name__)
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
@@ -58,6 +58,27 @@ def handle_csrf_error(error):
 @app.errorhandler(404)
 def page_not_found(error):
     return render_template('404.html'), 404
+
+
+# Plain HTML on purpose: the normal templates need the database, which may be what failed
+ERROR_PAGE = '''<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Something went wrong</title>
+<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;background:#0a0a0a;color:#fff;font-family:sans-serif;padding:24px">
+<div><h1 style="color:#D4AF37">Something went wrong</h1><p>Please try again in a moment.</p><p><a style="color:#D4AF37" href="/">Back to the home page</a></p></div>'''
+
+
+@app.errorhandler(500)
+def server_error(error):
+    return ERROR_PAGE, 500
+
+
+@app.template_filter('nicedate')
+def nicedate(value):
+    try:
+        d = datetime.strptime(str(value)[:10], '%Y-%m-%d')
+    except ValueError:
+        return value or ''
+    return f'{d.day} {d:%B %Y}'
 
 
 @app.context_processor
@@ -535,10 +556,15 @@ def member_login():
         email = request.form.get('email', '').strip()
         password = request.form.get('password', '').strip()
         
+        key = f'member:{request.remote_addr}:{email.lower()}'
+        if login_blocked(key):
+            return render_template('member-login.html', error='Too many attempts. Try again in 15 minutes.'), 429
+
         members = supabase_get('members', {'email': f'eq.{email}', 'is_active': 'eq.true'})
         
         ok, needs_rehash = verify_password(members[0].get('password'), password) if members else (False, False)
         if ok:
+            clear_failures(key)
             member = members[0]
             if needs_rehash:
                 supabase_update('members', member['id'], {'password': hash_password(password)})
@@ -548,6 +574,7 @@ def member_login():
             flash(f'Welcome back, {member["full_name"]}!', 'success')
             return redirect(url_for('member_dashboard'))
         
+        record_failure(key)
         return render_template('member-login.html', error='Invalid email or password.')
     
     return render_template('member-login.html')

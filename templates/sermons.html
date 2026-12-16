@@ -39,7 +39,7 @@
                     <h3>{{ sermon.title }}</h3>
                     <div class="sermon-meta">
                         {% if sermon.speaker %}<span><i class="fas fa-user gold-text"></i> {{ sermon.speaker }}</span>{% endif %}
-                        {% if sermon.date %}<span><i class="fas fa-calendar gold-text"></i> {{ sermon.date }}</span>{% endif %}
+                        {% if sermon.date %}<span><i class="fas fa-calendar gold-text"></i> {{ sermon.date|nicedate }}</span>{% endif %}
                         {% if sermon.series %}<span><i class="fas fa-folder gold-text"></i> {{ sermon.series }}</span>{% endif %}
                     </div>
                     {% if sermon.description %}<p class="sermon-desc">{{ sermon.description }}</p>{% endif %}

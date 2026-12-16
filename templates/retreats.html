@@ -27,7 +27,7 @@
                 <div class="retreat-info">
                     <h3>{{ retreat.title }}</h3>
                     <div class="retreat-meta">
-                        {% if retreat.start_date %}<span><i class="fas fa-calendar gold-text"></i> {{ retreat.start_date }}{% if retreat.end_date %} — {{ retreat.end_date }}{% endif %}</span>{% endif %}
+                        {% if retreat.start_date %}<span><i class="fas fa-calendar gold-text"></i> {{ retreat.start_date|nicedate }}{% if retreat.end_date %} — {{ retreat.end_date|nicedate }}{% endif %}</span>{% endif %}
                         {% if retreat.location %}<span><i class="fas fa-map-marker-alt gold-text"></i> {{ retreat.location }}</span>{% endif %}
                     </div>
                     <p>{{ retreat.description }}</p>

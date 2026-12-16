@@ -12,17 +12,19 @@
     
     <!-- Toast Container -->
     <div class="toast-container" id="toastContainer"></div>
+    {% if not request.headers.get('X-Requested-With') %}
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             {% for category, message in messages %}
             <script>
                 document.addEventListener('DOMContentLoaded', function() {
-                    showToast('{{ message|replace("'", "\\'") }}', '{{ category }}');
+                    showToast({{ message|tojson }}, {{ category|tojson }});
                 });
             </script>
             {% endfor %}
         {% endif %}
     {% endwith %}
+    {% endif %}
 
     {% block nav %}
     <nav class="admin-nav">
@@ -44,18 +46,6 @@
         {% include "admin/upload-progress.html" %}
         {% block content %}{% endblock %}
     </main>
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            {% for category, message in messages %}
-            <script>
-                document.addEventListener('DOMContentLoaded', function() {
-                    showToast('{{ message }}', '{{ category }}');
-                });
-            </script>
-            {% endfor %}
-        {% endif %}
-    {% endwith %}
 
     <script>
         // Toast system
@@ -202,6 +192,7 @@
                 });
                 
                 xhr.open('POST', form.action || window.location.href);
+                xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
                 xhr.send(formData);
             });
         });

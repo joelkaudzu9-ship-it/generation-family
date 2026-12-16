@@ -39,7 +39,7 @@
             <p class="next-event-label">Next Event</p>
             <h2>{{ next_event.title }}</h2>
             <p class="next-event-meta">
-                <span><i class="fas fa-calendar"></i> {{ next_event.event_date }}</span>
+                <span><i class="fas fa-calendar"></i> {{ next_event.event_date|nicedate }}</span>
                 {% if next_event.event_time %}<span><i class="fas fa-clock"></i> {{ next_event.event_time[:5] }}</span>{% endif %}
                 {% if next_event.location %}<span><i class="fas fa-map-marker-alt"></i> {{ next_event.location }}</span>{% endif %}
             </p>

@@ -1190,3 +1190,4 @@ legend {
     border-top: 1px solid #222 !important;
     color: #555 !important;
 }
+.btn-edit { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; margin-right: 4px; border: 1px solid #333; border-radius: 6px; color: var(--gold); }

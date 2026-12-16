@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, jsonify, flash, abort
 from functools import wraps
 import os
+from urllib.parse import urlparse
 from dotenv import load_dotenv
 from supabase_client import (
     supabase_get,
@@ -12,7 +13,7 @@ from supabase_client import (
     get_ministries  
 )
 from cloudinary_client import upload_image, upload_audio
-from security import hash_password, verify_password
+from security import hash_password, verify_password, login_blocked, record_failure, clear_failures
 
 load_dotenv()
 
@@ -27,7 +28,14 @@ def add_toast(response, message, type='success'):
 
 def redirect_with_toast(endpoint, message, type='success', **kwargs):
     """Redirect with toast message cookie"""
-    response = redirect(url_for(endpoint, **kwargs))
+    target = url_for(endpoint, **kwargs)
+    if endpoint == 'admin.dashboard' and request.method == 'POST':
+        # Stay on the page the person was working on
+        previous = urlparse(request.referrer or '')
+        if previous.netloc == request.host and previous.path.startswith('/admin/') and previous.path != '/admin/login':
+            flash(message, type)
+            return redirect(previous.path)
+    response = redirect(target)
     response.set_cookie('toast_message', message, max_age=5, path='/')
     response.set_cookie('toast_type', type, max_age=5, path='/')
     return response
@@ -94,11 +102,16 @@ def login():
         username = request.form.get('username', '').strip()
         password = request.form.get('password', '').strip()
         
+        key = f'admin:{request.remote_addr}:{username.lower()}'
+        if login_blocked(key):
+            return render_template('admin/login.html', error='Too many attempts. Try again in 15 minutes.'), 429
+
         # Check against database
         users = supabase_get('admin_users', {'username': f'eq.{username}', 'is_active': 'eq.true'})
         
         ok, needs_rehash = verify_password(users[0].get('password'), password) if users else (False, False)
         if ok:
+            clear_failures(key)
             user = users[0]
             if needs_rehash:
                 supabase_update('admin_users', user['id'], {'password': hash_password(password)})
@@ -122,6 +135,7 @@ def login():
             }
             return redirect_with_toast('admin.dashboard', f'Welcome back, {user["display_name"]}!', 'success')
         else:
+            record_failure(key)
             error = 'Invalid username or password.'
     
     return render_template('admin/login.html', error=error)
@@ -1302,3 +1316,64 @@ def delete_group_gallery(group_id, photo_id):
     supabase_delete('group_gallery', photo_id)
     flash('Photo removed.', 'success')
     return redirect(url_for('admin.manage_single_group', group_id=group_id))
+
+# ==================== EDIT (simple content types) ====================
+# Field format: (column, label, input type)
+EDITABLE = {
+    'family-groups': ('family_groups', 'manage_family_groups', ('admin',), 'Family Group', [
+        ('name', 'Name', 'text'), ('city', 'City', 'text'), ('leader', 'Leader', 'text'),
+        ('meeting_time', 'Meeting time', 'text'), ('meeting_location', 'Meeting location', 'text'),
+        ('location_map_url', 'Map link', 'text'), ('description', 'Description', 'textarea'),
+        ('what_to_expect', 'What to expect', 'textarea'), ('leader_bio', 'Leader bio', 'textarea'),
+        ('leader_phone', 'Leader phone', 'text'), ('contact_email', 'Contact email', 'email')]),
+    'retreats': ('retreats', 'manage_retreats', ('admin',), 'Retreat', [
+        ('title', 'Title', 'text'), ('description', 'Description', 'textarea'), ('location', 'Location', 'text'),
+        ('start_date', 'Start date', 'date'), ('end_date', 'End date', 'date'),
+        ('is_upcoming', 'Upcoming', 'checkbox'), ('image_url', 'Image link', 'text')]),
+    'prayer-rhythms': ('prayer_rhythms', 'manage_prayer_rhythms', ('admin',), 'Prayer Rhythm', [
+        ('title', 'Title', 'text'), ('description', 'Description', 'textarea'), ('schedule', 'Schedule', 'text'),
+        ('icon', 'Icon', 'text'), ('display_order', 'Display order', 'number')]),
+    'faqs': ('faqs', 'manage_faqs', ('admin',), 'FAQ', [
+        ('question', 'Question', 'text'), ('answer', 'Answer', 'textarea'), ('display_order', 'Display order', 'number')]),
+    'giving-info': ('giving_info', 'manage_giving', ('admin',), 'Giving Method', [
+        ('method', 'Method', 'text'), ('details', 'Details', 'textarea'), ('icon', 'Icon', 'text'),
+        ('display_order', 'Display order', 'number')]),
+    'story-sections': ('story_sections', 'manage_story', ('admin',), 'Story Section', [
+        ('title', 'Title', 'text'), ('content', 'Content', 'textarea'), ('display_order', 'Display order', 'number')]),
+    'creatives': ('creatives', 'manage_creatives', ('admin', 'creatives'), 'Creative', [
+        ('title', 'Title', 'text'), ('description', 'Description', 'textarea'), ('content_url', 'Content link', 'text')]),
+    'media': ('media', 'manage_media', ('admin', 'media'), 'Media', [
+        ('title', 'Title', 'text'), ('description', 'Description', 'textarea'), ('media_url', 'Media link', 'text')]),
+}
+
+@admin_bp.route('/edit/<kind>/<int:record_id>', methods=['GET', 'POST'])
+@login_required
+def edit_record(kind, record_id):
+    if kind not in EDITABLE:
+        abort(404)
+    table, list_view, roles, label, fields = EDITABLE[kind]
+    user_roles = session.get('admin_user', {}).get('roles', [])
+    if 'admin' not in user_roles and not set(roles) & set(user_roles):
+        return redirect(url_for('admin.dashboard'))
+
+    record = supabase_get_one(table, record_id)
+    if not record:
+        abort(404)
+
+    if request.method == 'POST':
+        data = {}
+        for column, _, kind_of_input in fields:
+            value = request.form.get(column, '').strip()
+            if kind_of_input == 'checkbox':
+                value = value == 'true'
+            elif kind_of_input == 'number':
+                value = int(value) if value.lstrip('-').isdigit() else 0
+            elif kind_of_input == 'date':
+                value = value or None
+            data[column] = value
+        supabase_update(table, record_id, data)
+        flash(f'{label} updated.', 'success')
+        return redirect(url_for('admin.' + list_view))
+
+    return render_template('admin/edit.html', record=record, fields=fields, label=label,
+                           back=url_for('admin.' + list_view))
