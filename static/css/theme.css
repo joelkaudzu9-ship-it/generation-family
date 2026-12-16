@@ -783,3 +783,78 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
     .story-next-links { flex-direction: column; }
     .story-next-links a { width: 100%; }
 }
+
+
+/* ---------- Leadership page refinement ---------- */
+.leadership-contents {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 0 0 42px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--darker);
+}
+.leadership-contents a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--gray-light);
+    font-size: .88rem;
+    text-decoration: none;
+    transition: border-color .2s ease, color .2s ease;
+}
+.leadership-contents a:hover,
+.leadership-contents a:focus-visible {
+    border-color: var(--gold);
+    color: var(--gold);
+}
+.governance-section,
+.organogram-section,
+.principles-section {
+    scroll-margin-top: 100px;
+}
+.principles-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+}
+.principle-card {
+    padding: 22px;
+}
+.principle-card h3 {
+    font-size: 1rem;
+    line-height: 1.4;
+}
+.principle-card p {
+    font-size: .92rem;
+}
+.principle-card:last-child {
+    grid-column: auto;
+}
+@media (max-width: 900px) {
+    .principles-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 600px) {
+    .leadership-contents {
+        gap: 7px;
+        margin-bottom: 32px;
+        padding: 12px;
+    }
+    .leadership-contents a {
+        min-height: 36px;
+        padding: 7px 10px;
+        font-size: .82rem;
+    }
+    .principles-grid {
+        grid-template-columns: 1fr;
+    }
+    .principle-card {
+        padding: 18px;
+    }
+}
