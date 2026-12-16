@@ -256,3 +256,17 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
     main .hm-actions a, main .hm-story .btn-outline, main .auth-form .btn-gold, main .contact-form .btn-gold { width: 100%; max-width: none; }
     main .hm-voices .section-heading { margin-bottom: 18px; }
 }
+
+/* ---------- Organogram ---------- */
+.og { max-width: 1140px; margin: 0 auto; text-align: center; }
+.og-top { display: inline-block; padding: 14px 40px; border-radius: 999px; background: var(--gold); color: var(--ink); font-family: var(--font-display); font-size: 1.3rem; }
+.og-top::after { content: ''; display: block; position: relative; top: 38px; margin: 0 auto -24px; width: 1px; height: 24px; background: var(--gold); }
+.og-senior { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0; padding: 20px 0; border-bottom: 1px solid var(--gold); }
+.og-senior li, .og-card { background: var(--darker); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.og-senior li { display: flex; align-items: center; justify-content: center; }
+.og-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: start; text-align: left; }
+.og-card h3 { font-size: 1.1rem; font-weight: 500; color: var(--gold); }
+.og-card ul { list-style: none; margin-top: 10px; padding-left: 12px; border-left: 1px solid rgba(212, 175, 55, .4); color: var(--gray); font-size: .9rem; }
+.og-card li { padding: 3px 0; }
+@media (max-width: 860px) { .og-senior, .og-grid { grid-template-columns: 1fr 1fr; gap: 8px; } .og-senior li { font-size: .9rem; } }
+@media (max-width: 420px) { .og-grid { grid-template-columns: 1fr; } }
