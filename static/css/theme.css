@@ -660,3 +660,41 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
 
 /* Keep dropdowns usable with a keyboard as well as a pointer. */
 .nav-dropdown:focus-within .dropdown-panel { opacity: 1; visibility: visible; transform: translateY(4px); }
+
+
+/* Homepage hero slideshow controls */
+.hm-hero .hero-dots {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    z-index: 3;
+}
+.hm-hero .hero-dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+}
+.hm-hero .hero-dot.active {
+    background: var(--gold);
+    border-color: var(--gold);
+}
+.hm-hero .hero-pause {
+    margin-left: 7px;
+    padding: 7px 10px;
+    border: 1px solid rgba(255,255,255,.55);
+    border-radius: 999px;
+    background: rgba(11,10,8,.45);
+    color: #fff;
+    font: inherit;
+    font-size: .72rem;
+    cursor: pointer;
+}
+.hm-hero .hero-dot:focus-visible,
+.hm-hero .hero-pause:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
