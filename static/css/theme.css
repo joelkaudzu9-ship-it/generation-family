@@ -393,3 +393,159 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
     .identity-value h3 { font-size: 1.1rem; }
     .identity-explore-links a { grid-template-columns: 34px 1fr auto; gap: 12px; }
 }
+
+
+/* ---------- Mobile refinement: identity homepage ---------- */
+@media (max-width: 760px) {
+    .identity-hero {
+        min-height: calc(100svh - 64px);
+        min-height: max(620px, calc(100svh - 64px));
+        align-items: flex-end;
+    }
+    .identity-hero .hm-shade {
+        background:
+            linear-gradient(0deg, rgba(11,10,8,.97) 0%, rgba(11,10,8,.78) 43%, rgba(11,10,8,.24) 100%),
+            linear-gradient(90deg, rgba(11,10,8,.22), transparent 85%);
+    }
+    .identity-hero .wrap {
+        padding-top: 76px;
+        padding-bottom: 88px;
+    }
+    .identity-eyebrow, .identity-kicker {
+        font-size: .68rem;
+        letter-spacing: .16em;
+        margin-bottom: 13px;
+    }
+    .identity-hero h1 {
+        max-width: 10ch;
+        font-size: clamp(2.8rem, 11.5vw, 4.1rem);
+        line-height: 1.02;
+        margin-bottom: 18px;
+    }
+    .identity-hero p {
+        max-width: 38ch;
+        font-size: 1rem;
+        line-height: 1.65;
+        margin-bottom: 24px;
+    }
+    .identity-hero .hm-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        max-width: 340px;
+    }
+    .identity-hero .hm-actions a,
+    .identity-cta .hm-actions a {
+        width: 100%;
+        min-height: 50px;
+    }
+    .identity-hero-caption {
+        left: 20px;
+        right: 20px;
+        bottom: 17px;
+        text-align: left;
+        font-size: .68rem;
+    }
+
+    .identity-intro, .identity-statement, .identity-mission,
+    .identity-mandate, .identity-values, .identity-gallery, .identity-explore {
+        padding: 64px 0;
+    }
+    .identity-intro-grid, .identity-mission-grid, .identity-mandate-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+    }
+    .identity-intro h2, .identity-section-heading h2 {
+        font-size: clamp(2.25rem, 9vw, 3.2rem);
+        line-height: 1.06;
+    }
+    .identity-intro-copy { padding-top: 0; }
+    .identity-intro-copy p {
+        font-size: .98rem;
+        line-height: 1.75;
+    }
+    .identity-intro-copy .identity-lead {
+        font-size: 1.35rem;
+        line-height: 1.4;
+    }
+    .identity-statement { text-align: left; }
+    .identity-statement .wrap { max-width: none; }
+    .identity-statement .identity-kicker { margin-bottom: 18px; }
+    .identity-vision {
+        font-size: clamp(1.55rem, 6.3vw, 2.25rem);
+        line-height: 1.4;
+    }
+    .identity-mission-image, .identity-mission-image img {
+        min-height: 260px;
+        max-height: 340px;
+    }
+    .identity-mission-copy h2 {
+        font-size: clamp(2.15rem, 8.5vw, 3rem);
+        line-height: 1.08;
+    }
+    .identity-mission-copy > p {
+        font-size: 1rem;
+        line-height: 1.7;
+    }
+    .identity-mandate h2 {
+        font-size: clamp(2.1rem, 8.5vw, 3.1rem);
+        line-height: 1.12;
+    }
+    .identity-motto { padding: 22px 0 0; }
+    .identity-motto h3 {
+        font-size: clamp(1.8rem, 7vw, 2.4rem);
+    }
+    .identity-section-heading { margin-bottom: 28px; }
+    .identity-section-heading p { font-size: .96rem; line-height: 1.65; }
+    .identity-values-grid { grid-template-columns: 1fr; }
+    .identity-value {
+        min-height: 0;
+        padding: 16px 18px;
+        display: grid;
+        grid-template-columns: 34px 1fr;
+        gap: 12px;
+        align-items: center;
+    }
+    .identity-value h3 {
+        margin: 0;
+        font-size: 1.12rem;
+        line-height: 1.35;
+    }
+    .identity-gallery-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .identity-gallery-grid figure,
+    .identity-gallery-grid figure:first-child {
+        min-height: 150px;
+        height: 150px;
+    }
+    .identity-gallery-grid figure:first-child { grid-column: 1 / -1; height: 220px; }
+    .identity-gallery-grid img { min-height: 0; height: 100%; }
+    .identity-explore-links a {
+        grid-template-columns: 32px minmax(0, 1fr) 18px;
+        gap: 12px;
+        padding: 19px 0;
+    }
+    .identity-explore-links strong { font-size: 1.35rem; }
+    .identity-cta { padding: 60px 0; }
+    .identity-cta h2 {
+        font-size: clamp(2rem, 8vw, 2.8rem);
+        line-height: 1.12;
+        margin-bottom: 24px;
+    }
+    .identity-cta .hm-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-width: 360px;
+    }
+}
+@media (max-width: 380px) {
+    .identity-hero .wrap { padding-left: 18px; padding-right: 18px; }
+    .identity-hero h1 { font-size: 2.65rem; }
+    .identity-intro, .identity-statement, .identity-mission,
+    .identity-mandate, .identity-values, .identity-gallery, .identity-explore {
+        padding: 54px 0;
+    }
+    .identity-value { padding: 14px; grid-template-columns: 28px minmax(0,1fr); }
+    .identity-explore-links strong { font-size: 1.22rem; }
+}
