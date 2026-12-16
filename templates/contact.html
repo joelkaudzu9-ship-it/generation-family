@@ -35,9 +35,7 @@
                 {% if success %}
                 <script>
                     document.addEventListener('DOMContentLoaded', function() {
-                        if (typeof showToast === 'function') {
-                            showToast("Message sent! We'll get back to you soon.", 'success');
-                        }
+                        showToast("Message sent! We'll get back to you soon.", 'success');
                     });
                 </script>
                 {% endif %}
