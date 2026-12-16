@@ -252,7 +252,8 @@ def faqs():
 @app.route('/ministries')
 def ministries():
     ministries = get_ministries()
-    return render_template('ministries.html', ministries=ministries)
+    section_images = get_section_images()
+    return render_template('ministries.html', ministries=ministries, section_images=section_images)
 
 
 @app.route('/ministries/<slug>')
@@ -270,11 +271,13 @@ def ministry_detail(slug):
     
     # Get attachments
     attachments = supabase_get('ministry_attachments', {'ministry_slug': f'eq.{slug}', 'order': 'created_at.desc'})
+    section_images = get_section_images()
     
     return render_template('ministry-detail.html', 
                          ministry=ministry, 
                          posts=posts,
-                         attachments=attachments)
+                         attachments=attachments,
+                         section_images=section_images)
 
 
 # ==================== SERMONS ====================
