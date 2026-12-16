@@ -60,7 +60,7 @@
                             Already in another group
                         </div>
                     {% else %}
-                        <form method="POST" action="/family-groups/{{ group.id }}/request-join" style="width:100%;">
+                        <form method="POST" action="/family-groups/{{ group.id }}/request-join" style="width:100%;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="join-btn">Request to Join</button>
                         </form>
                     {% endif %}

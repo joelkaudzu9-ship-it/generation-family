@@ -16,7 +16,7 @@
 {% block content %}
 <h1>Site Settings</h1>
 
-<form method="POST" class="admin-form">
+<form method="POST" class="admin-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <fieldset>
         <legend><i class="fas fa-home"></i> Homepage</legend>
         <div class="form-group"><label>Hero Tagline</label><input type="text" name="hero_tagline" value="{{ settings.get('hero_tagline', '') }}"></div>

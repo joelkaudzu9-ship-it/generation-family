@@ -16,7 +16,7 @@
 {% block content %}
 <h1>{% if edit_item %}Edit Item{% else %}Add Marketplace Item{% endif %}</h1>
 
-<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/marketplace">
+<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/marketplace"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if edit_item %}
     <input type="hidden" name="item_id" value="{{ edit_item.id }}">
     <input type="hidden" name="existing_image_url" value="{{ edit_item.image_url }}">
@@ -68,7 +68,7 @@
                 <td>{{ item.seller_name or '—' }}</td>
                 <td class="actions-cell">
                     <a href="/admin/marketplace/{{ item.id }}/edit" class="btn-edit"><i class="fas fa-edit"></i> Edit</a>
-                    <form method="POST" action="/admin/marketplace/{{ item.id }}/delete" class="delete-form" data-name="{{ item.title }}" style="display:inline;">
+                    <form method="POST" action="/admin/marketplace/{{ item.id }}/delete" class="delete-form" data-name="{{ item.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button>
                     </form>
                 </td>

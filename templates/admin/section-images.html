@@ -22,7 +22,7 @@
 <h1>Section Images</h1>
 <p>Upload background images for page headers. Best size: 1200 x 400px.</p>
 
-<form method="POST" enctype="multipart/form-data" class="admin-form" id="sectionImageForm">
+<form method="POST" enctype="multipart/form-data" class="admin-form" id="sectionImageForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-row">
         <div class="form-group">
             <label>Section</label>
@@ -96,7 +96,7 @@
         {% endif %}
         <h4>{{ img.section_name|replace('-', ' ')|title }}</h4>
         <div class="admin-card-actions">
-            <form method="POST" action="/admin/section-images/{{ img.id }}/delete" class="delete-form" data-name="{{ img.section_name }}">
+            <form method="POST" action="/admin/section-images/{{ img.id }}/delete" class="delete-form" data-name="{{ img.section_name }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn-delete small">Delete</button>
             </form>
         </div>

@@ -32,11 +32,11 @@
         <div class="message-body">{{ msg.message }}</div>
         <div class="message-actions">
             {% if not msg.is_read %}
-            <form method="POST" action="/admin/messages/{{ msg.id }}/read" style="display:inline;">
+            <form method="POST" action="/admin/messages/{{ msg.id }}/read" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn-edit small"><i class="fas fa-check"></i> Mark Read</button>
             </form>
             {% endif %}
-            <form method="POST" action="/admin/messages/{{ msg.id }}/delete" class="delete-form" data-name="message from {{ msg.name }}" style="display:inline;">
+            <form method="POST" action="/admin/messages/{{ msg.id }}/delete" class="delete-form" data-name="message from {{ msg.name }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn-delete small"><i class="fas fa-trash"></i> Delete</button>
             </form>
         </div>

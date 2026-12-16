@@ -5,7 +5,7 @@
 {% endblock %}
 {% block content %}
 <h1>Add Giving Method</h1>
-<form method="POST" class="admin-form">
+<form method="POST" class="admin-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-row"><div class="form-group"><label>Method *</label><input type="text" name="method" required></div><div class="form-group"><label>Icon</label><input type="text" name="icon" value="fa-hand-holding-heart"></div></div>
     <div class="form-group"><label>Details *</label><textarea name="details" rows="3" required></textarea></div>
     <div class="form-group"><label>Display Order</label><input type="number" name="display_order" value="0" min="0"></div>
@@ -15,7 +15,7 @@
 <h2>Current Methods</h2>
 {% if methods %}
 <div class="admin-table-wrapper"><table class="admin-table"><thead><tr><th>Order</th><th>Method</th><th>Details</th><th>Actions</th></tr></thead><tbody>
-{% for m in methods %}<tr><td>{{ m.display_order }}</td><td><strong>{{ m.method }}</strong></td><td>{{ m.details }}</td><td><form method="POST" action="/admin/giving-info/{{ m.id }}/delete" class="delete-form" data-name="{{ m.method }}" style="display:inline;"><button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button></form></td></tr>{% endfor %}
+{% for m in methods %}<tr><td>{{ m.display_order }}</td><td><strong>{{ m.method }}</strong></td><td>{{ m.details }}</td><td><form method="POST" action="/admin/giving-info/{{ m.id }}/delete" class="delete-form" data-name="{{ m.method }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button></form></td></tr>{% endfor %}
 </tbody></table></div>
 {% else %}<p class="empty-state">No methods yet.</p>{% endif %}
 {% endblock %}

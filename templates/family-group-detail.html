@@ -109,7 +109,7 @@
                 <!-- Logged in but NOT a member — show join form -->
                 <div class="sidebar-card">
                     <h3>Request to Join</h3>
-                    <form method="POST" action="/family-groups/{{ group.id }}/join">
+                    <form method="POST" action="/family-groups/{{ group.id }}/join"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="text" name="name" value="{{ session.get('member_name', '') }}" placeholder="Your name" required style="width:100%;padding:10px;margin-bottom:8px;background:#111;border:1px solid #333;color:#fff;border-radius:8px;">
                         <input type="email" name="email" placeholder="Your email" required style="width:100%;padding:10px;margin-bottom:8px;background:#111;border:1px solid #333;color:#fff;border-radius:8px;">
                         <input type="text" name="phone" placeholder="Phone (optional)" style="width:100%;padding:10px;margin-bottom:8px;background:#111;border:1px solid #333;color:#fff;border-radius:8px;">

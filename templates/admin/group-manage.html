@@ -31,7 +31,7 @@
         {% if group.photo_url %}
         <div class="current-photo">
             <img src="{{ group.photo_url }}" alt="{{ group.name }}" class="group-photo-preview">
-            <form method="POST" action="/admin/family-groups/{{ group.id }}/remove-photo" style="display:inline;">
+            <form method="POST" action="/admin/family-groups/{{ group.id }}/remove-photo" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn-delete small" onclick="return confirm('Remove this group photo?')">
                     <i class="fas fa-trash"></i> Remove Photo
                 </button>
@@ -44,7 +44,7 @@
         </div>
         {% endif %}
         
-        <form method="POST" enctype="multipart/form-data" action="/admin/family-groups/{{ group.id }}/upload-photo" class="inline-form">
+        <form method="POST" enctype="multipart/form-data" action="/admin/family-groups/{{ group.id }}/upload-photo" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-row">
                 <div class="form-group">
                     <input type="file" name="photo" accept="image/*" required>
@@ -83,10 +83,10 @@
                 <div class="request-date"><i class="fas fa-calendar-alt"></i> {{ req.created_at[:10] if req.created_at else '' }}</div>
             </div>
             <div class="request-actions">
-                <form method="POST" action="/admin/family-groups/{{ group.id }}/join-request/{{ req.id }}/approve">
+                <form method="POST" action="/admin/family-groups/{{ group.id }}/join-request/{{ req.id }}/approve"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn-approve"><i class="fas fa-check"></i> Approve</button>
                 </form>
-                <form method="POST" action="/admin/family-groups/{{ group.id }}/join-request/{{ req.id }}/reject">
+                <form method="POST" action="/admin/family-groups/{{ group.id }}/join-request/{{ req.id }}/reject"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn-reject"><i class="fas fa-times"></i> Reject</button>
                 </form>
             </div>
@@ -124,7 +124,7 @@
                 <p class="member-since">Joined {{ m.joined_at[:10] if m.joined_at else 'Recently' }}</p>
             </div>
             <div class="member-actions">
-                <form method="POST" action="/admin/family-groups/{{ group.id }}/member/{{ m.id }}/remove">
+                <form method="POST" action="/admin/family-groups/{{ group.id }}/member/{{ m.id }}/remove"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn-remove" onclick="return confirm('Remove {{ m.full_name }} from this group?')">
                         <i class="fas fa-user-minus"></i> Remove
                     </button>
@@ -148,7 +148,7 @@
     </div>
     
     <div id="postForm" style="display: none;">
-        <form method="POST" enctype="multipart/form-data" action="/admin/family-groups/{{ group.id }}/post" class="inline-form">
+        <form method="POST" enctype="multipart/form-data" action="/admin/family-groups/{{ group.id }}/post" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-group">
                 <input type="text" name="title" placeholder="Post Title" required>
             </div>
@@ -181,7 +181,7 @@
             </div>
             {% endif %}
             <div class="post-actions">
-                <form method="POST" action="/admin/family-groups/{{ group.id }}/post/{{ post.id }}/delete">
+                <form method="POST" action="/admin/family-groups/{{ group.id }}/post/{{ post.id }}/delete"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn-delete-small"><i class="fas fa-trash"></i> Delete</button>
                 </form>
             </div>
@@ -203,7 +203,7 @@
     </div>
     
     <div id="galleryForm" style="display: none;">
-        <form method="POST" enctype="multipart/form-data" action="/admin/family-groups/{{ group.id }}/gallery" class="inline-form">
+        <form method="POST" enctype="multipart/form-data" action="/admin/family-groups/{{ group.id }}/gallery" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-row">
                 <div class="form-group">
                     <input type="file" name="photo" accept="image/*" required>
@@ -226,7 +226,7 @@
             <img src="{{ img.image_url }}" alt="{{ img.caption or 'Group photo' }}">
             <div class="gallery-overlay">
                 <p>{{ img.caption or '' }}</p>
-                <form method="POST" action="/admin/family-groups/{{ group.id }}/gallery/{{ img.id }}/delete">
+                <form method="POST" action="/admin/family-groups/{{ group.id }}/gallery/{{ img.id }}/delete"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn-delete-icon"><i class="fas fa-trash"></i></button>
                 </form>
             </div>

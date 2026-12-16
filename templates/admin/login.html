@@ -15,7 +15,7 @@
             <p>Sign in to manage your section</p>
         </div>
         {% if error %}<div class="admin-error"><i class="fas fa-exclamation-circle"></i> {{ error }}</div>{% endif %}
-        <form method="POST" class="admin-login-form" id="loginForm">
+        <form method="POST" class="admin-login-form" id="loginForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="input-icon-wrapper"><i class="fas fa-user"></i><input type="text" name="username" placeholder="Username" required autofocus></div>
             <div class="input-icon-wrapper"><i class="fas fa-lock"></i><input type="password" name="password" placeholder="Password" required></div>
             <button type="submit" id="loginBtn"><span class="btn-text">Sign In</span></button>

@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, session, jsonify, flash
+from flask import Blueprint, render_template, request, redirect, url_for, session, jsonify, flash, abort
 from functools import wraps
 import os
 from dotenv import load_dotenv
@@ -12,12 +12,11 @@ from supabase_client import (
     get_ministries  
 )
 from cloudinary_client import upload_image, upload_audio
+from security import hash_password, verify_password
 
 load_dotenv()
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
-
-ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD', 'generation2026')
 
 # ==================== TOAST HELPER ====================
 def add_toast(response, message, type='success'):
@@ -66,6 +65,27 @@ def role_required(*allowed_roles):
         return decorated_function
     return decorator
 
+def group_leader_required(f):
+    """Admins, or the leader assigned to this family group."""
+    @wraps(f)
+    def decorated_function(group_id, **kwargs):
+        if not session.get('admin_logged_in'):
+            return redirect(url_for('admin.login'))
+        user = session.get('admin_user', {})
+        if 'admin' not in user.get('roles', []):
+            group = supabase_get_one('family_groups', group_id)
+            if not group or str(group.get('leader_user_id')) != str(user.get('id')):
+                return redirect(url_for('admin.dashboard'))
+        return f(group_id=group_id, **kwargs)
+    return decorated_function
+
+def in_group(table, record_id, group_id):
+    """Stop a leader acting on another group's records by changing the ID in the URL."""
+    record = supabase_get_one(table, record_id)
+    if not record or record.get('group_id') != group_id:
+        abort(404)
+    return record
+
 # ==================== LOGIN ====================
 @admin_bp.route('/login', methods=['GET', 'POST'])
 def login():
@@ -77,8 +97,12 @@ def login():
         # Check against database
         users = supabase_get('admin_users', {'username': f'eq.{username}', 'is_active': 'eq.true'})
         
-        if users and users[0]['password'] == password:
+        ok, needs_rehash = verify_password(users[0].get('password'), password) if users else (False, False)
+        if ok:
             user = users[0]
+            if needs_rehash:
+                supabase_update('admin_users', user['id'], {'password': hash_password(password)})
+            session.clear()
             
             # Parse roles from plain text field
             roles_str = user.get('roles', '')
@@ -271,7 +295,7 @@ def manage_marketplace():
 # ==================== GROUP PHOTO ====================
 
 @admin_bp.route('/family-groups/<int:group_id>/upload-photo', methods=['POST'])
-@login_required
+@group_leader_required
 def upload_group_photo(group_id):
     photo = request.files.get('photo')
     if photo and photo.filename:
@@ -285,7 +309,7 @@ def upload_group_photo(group_id):
 
 
 @admin_bp.route('/family-groups/<int:group_id>/remove-photo', methods=['POST'])
-@login_required
+@group_leader_required
 def remove_group_photo(group_id):
     supabase_update('family_groups', group_id, {'photo_url': None})
     flash('Group photo removed.', 'success')
@@ -293,7 +317,7 @@ def remove_group_photo(group_id):
 
 
 @admin_bp.route('/marketplace/<int:id>/edit')
-@login_required
+@role_required('admin')
 def edit_marketplace(id):
     item = supabase_get_one('marketplace_items', id)
     items = supabase_get('marketplace_items', {'order': 'created_at.desc'})
@@ -389,7 +413,7 @@ def manage_sermons():
     return render_template('admin/sermons.html', sermons=sermons)
 
 @admin_bp.route('/sermons/<int:sermon_id>/delete', methods=['POST'])
-@login_required
+@role_required('admin', 'sermons')
 def delete_sermon(sermon_id):
     supabase_delete('sermons', sermon_id)
     return redirect_with_toast('admin.dashboard', 'Sermon deleted.', 'success')
@@ -433,7 +457,7 @@ def manage_leadership():
     return render_template('admin/leadership.html', leaders=leaders)
 
 @admin_bp.route('/leadership/<int:leader_id>/delete', methods=['POST'])
-@login_required
+@role_required('admin', 'leadership')
 def delete_leader(leader_id):
     supabase_delete('leadership', leader_id)
     return redirect_with_toast('admin.dashboard', 'Leader removed.', 'success')
@@ -479,7 +503,7 @@ def manage_ministries():
     return render_template('admin/ministries.html', ministries=ministries)
 
 @admin_bp.route('/ministries/<int:ministry_id>/delete', methods=['POST'])
-@login_required
+@role_required('admin', 'ministries')
 def delete_ministry(ministry_id):
     supabase_delete('ministries', ministry_id)
     return redirect_with_toast('admin.dashboard', 'Ministry deleted.', 'success')
@@ -520,7 +544,7 @@ def manage_testimonials():
     return render_template('admin/testimonials.html', testimonials=testimonials)
 
 @admin_bp.route('/testimonials/<int:id>/delete', methods=['POST'])
-@login_required
+@role_required('admin', 'testimonials')
 def delete_testimonial(id):
     supabase_delete('testimonials', id)
     return redirect_with_toast('admin.dashboard', 'Testimonial deleted.', 'success')
@@ -566,7 +590,7 @@ def manage_events():
     return render_template('admin/events.html', events=events)
 
 @admin_bp.route('/events/<int:event_id>/delete', methods=['POST'])
-@login_required
+@role_required('admin', 'events')
 def delete_event(event_id):
     supabase_delete('events', event_id)
     return redirect_with_toast('admin.dashboard', 'Event deleted.', 'success')
@@ -614,7 +638,7 @@ def manage_blog():
     return render_template('admin/blog.html', posts=posts)
 
 @admin_bp.route('/blog/<int:post_id>/delete', methods=['POST'])
-@login_required
+@role_required('admin', 'blog')
 def delete_blog(post_id):
     supabase_delete('blog_posts', post_id)
     return redirect_with_toast('admin.dashboard', 'Blog post deleted.', 'success')
@@ -650,13 +674,13 @@ def messages():
     return render_template('admin/messages.html', submissions=submissions)
 
 @admin_bp.route('/messages/<int:id>/read', methods=['POST'])
-@login_required
+@role_required('admin')
 def mark_read(id):
     supabase_update('contact_submissions', id, {'is_read': True})
     return redirect_with_toast('admin.dashboard', 'Message marked as read.', 'success')
 
 @admin_bp.route('/messages/<int:id>/delete', methods=['POST'])
-@login_required
+@role_required('admin')
 def delete_message(id):
     supabase_delete('contact_submissions', id)
     return redirect_with_toast('admin.dashboard', 'Message deleted.', 'success')
@@ -773,7 +797,7 @@ def delete_section_image(id):
         return redirect_with_toast('admin.dashboard', f'Delete failed: {str(e)}', 'error')
     
 @admin_bp.route('/testimonials/<int:id>/edit')
-@login_required
+@role_required('admin', 'testimonials')
 def edit_testimonial(id):
     testimonial = supabase_get_one('testimonials', id)
     testimonials = supabase_get('testimonials', {'order': 'created_at.desc'})
@@ -880,7 +904,7 @@ def upload_image_endpoint():
     return jsonify({'error': 'No file'}), 400
 
 @admin_bp.route('/ministry-content/<slug>/upload-file', methods=['POST'])
-@login_required
+@role_required('admin', 'ministries')
 def upload_ministry_file(slug):
     file = request.files.get('file')
     file_name = request.form.get('file_name', 'File')
@@ -915,7 +939,7 @@ def upload_ministry_file(slug):
     return redirect(url_for('admin.manage_ministry_content', slug=slug))
 
 @admin_bp.route('/ministry-content/<slug>/delete-file/<int:file_id>', methods=['POST'])
-@login_required
+@role_required('admin', 'ministries')
 def delete_ministry_file(slug, file_id):
     supabase_delete('ministry_attachments', file_id)
     flash('File removed.', 'success')
@@ -1051,7 +1075,7 @@ def manage_users():
             
             supabase_insert('admin_users', {
                 'username': username,
-                'password': password,
+                'password': hash_password(password),
                 'display_name': display_name,
                 'role': primary_role,
                 'roles': roles_string,
@@ -1086,7 +1110,7 @@ def manage_users():
 def edit_user(user_id):
     password = request.form.get('password')
     if password:
-        supabase_update('admin_users', user_id, {'password': password})
+        supabase_update('admin_users', user_id, {'password': hash_password(password)})
         return redirect_with_toast('admin.dashboard', 'Password updated.', 'success')
     return redirect_with_toast('admin.dashboard', 'No password provided.', 'error')
 
@@ -1117,11 +1141,6 @@ def manage_single_group(group_id):
     # FIX: Get join requests - make sure we're getting all pending requests
     join_requests = supabase_get('group_join_requests', {'group_id': f'eq.{group_id}', 'is_contacted': 'eq.false', 'order': 'created_at.desc'})
     
-    # Debug: Print to console
-    print(f"Group {group_id} - Join requests found: {len(join_requests)}")
-    for req in join_requests:
-        print(f"  Request: {req.get('name')} - {req.get('email')}")
-    
     gallery = supabase_get('group_gallery', {'group_id': f'eq.{group_id}', 'order': 'uploaded_at.desc', 'limit': '12'})
     posts = supabase_get('group_posts', {'group_id': f'eq.{group_id}', 'order': 'created_at.desc', 'limit': '20'})
     
@@ -1136,7 +1155,7 @@ def manage_single_group(group_id):
     
 # ==================== GROUP POSTS ====================
 @admin_bp.route('/family-groups/<int:group_id>/post', methods=['POST'])
-@login_required
+@group_leader_required
 def add_group_post(group_id):
     title = request.form.get('title')
     content = request.form.get('content')
@@ -1163,8 +1182,9 @@ def add_group_post(group_id):
     return redirect(url_for('admin.manage_single_group', group_id=group_id))
 
 @admin_bp.route('/family-groups/<int:group_id>/post/<int:post_id>/delete', methods=['POST'])
-@login_required
+@group_leader_required
 def delete_group_post(group_id, post_id):
+    in_group('group_posts', post_id, group_id)
     supabase_delete('group_posts', post_id)
     flash('Post removed.', 'success')
     return redirect(url_for('admin.manage_single_group', group_id=group_id))
@@ -1202,10 +1222,10 @@ def mark_join_contacted(group_id, req_id):
     return redirect(url_for('admin.manage_single_group', group_id=group_id))
 
 @admin_bp.route('/family-groups/<int:group_id>/join-request/<int:req_id>/approve', methods=['POST'])
-@login_required
+@group_leader_required
 def approve_join_request(group_id, req_id):
     # Get the join request
-    join_req = supabase_get_one('group_join_requests', req_id)
+    join_req = in_group('group_join_requests', req_id, group_id)
     
     if join_req:
         # Check if member already exists by email
@@ -1242,15 +1262,17 @@ def approve_join_request(group_id, req_id):
     return redirect(url_for('admin.manage_single_group', group_id=group_id))
 
 @admin_bp.route('/family-groups/<int:group_id>/join-request/<int:req_id>/reject', methods=['POST'])
-@login_required
+@group_leader_required
 def reject_join_request(group_id, req_id):
+    in_group('group_join_requests', req_id, group_id)
     supabase_delete('group_join_requests', req_id)
     flash('Join request rejected.', 'info')
     return redirect(url_for('admin.manage_single_group', group_id=group_id))
 
 @admin_bp.route('/family-groups/<int:group_id>/member/<int:member_id>/remove', methods=['POST'])
-@login_required
+@group_leader_required
 def remove_group_member(group_id, member_id):
+    in_group('members', member_id, group_id)
     supabase_update('members', member_id, {'group_id': None})
     flash('Member removed from group.', 'success')
     return redirect(url_for('admin.manage_single_group', group_id=group_id))

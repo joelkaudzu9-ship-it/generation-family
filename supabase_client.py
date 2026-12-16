@@ -17,14 +17,14 @@ HEADERS = {
 def supabase_get(table, params=None):
     """Fetch records from a Supabase table."""
     url = f"{SUPABASE_URL}/rest/v1/{table}"
-    response = requests.get(url, headers=HEADERS, params=params)
+    response = requests.get(url, headers=HEADERS, params=params, timeout=15)
     response.raise_for_status()
     return response.json()
 
 def supabase_get_one(table, record_id):
     """Fetch a single record by ID."""
     url = f"{SUPABASE_URL}/rest/v1/{table}?id=eq.{record_id}"
-    response = requests.get(url, headers=HEADERS)
+    response = requests.get(url, headers=HEADERS, timeout=15)
     response.raise_for_status()
     data = response.json()
     return data[0] if data else None
@@ -41,9 +41,8 @@ def supabase_insert(table, data):
         else:
             processed_data[key] = value
     
-    print(f"Inserting into {table}: {processed_data}")  # Debug
     
-    response = requests.post(url, headers=HEADERS, json=processed_data)
+    response = requests.post(url, headers=HEADERS, json=processed_data, timeout=15)
     
     if response.status_code not in [200, 201]:
         print(f"Supabase insert error: {response.status_code} - {response.text}")
@@ -69,7 +68,7 @@ def supabase_update(table, record_id, data):
         else:
             processed_data[key] = value
     
-    response = requests.patch(url, headers=headers, json=processed_data)
+    response = requests.patch(url, headers=headers, json=processed_data, timeout=15)
     if response.status_code not in [200, 201, 204]:
         print(f"Supabase update error: {response.status_code} - {response.text}")
         response.raise_for_status()
@@ -119,7 +118,7 @@ def get_faqs():
 def supabase_delete(table, record_id):
     """Delete a record by ID."""
     url = f"{SUPABASE_URL}/rest/v1/{table}?id=eq.{record_id}"
-    response = requests.delete(url, headers=HEADERS)
+    response = requests.delete(url, headers=HEADERS, timeout=15)
     response.raise_for_status()
     return True
 

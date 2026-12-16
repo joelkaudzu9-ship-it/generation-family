@@ -16,7 +16,7 @@
 {% block content %}
 <h1>{% if edit_event %}Edit{% else %}Add{% endif %} Event</h1>
 
-<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/events">
+<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/events"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if edit_event %}<input type="hidden" name="event_id" value="{{ edit_event.id }}"><input type="hidden" name="existing_image_url" value="{{ edit_event.image_url }}">{% endif %}
     <div class="form-group"><label>Title *</label><input type="text" name="title" value="{{ edit_event.title if edit_event else '' }}" required></div>
     <div class="form-row">
@@ -46,7 +46,7 @@
                 <td>{{ e.location or '—' }}</td>
                 <td class="actions-cell">
                     <a href="/admin/events/{{ e.id }}/edit" class="btn-edit"><i class="fas fa-edit"></i> Edit</a>
-                    <form method="POST" action="/admin/events/{{ e.id }}/delete" class="delete-form" data-name="{{ e.title }}" style="display:inline;">
+                    <form method="POST" action="/admin/events/{{ e.id }}/delete" class="delete-form" data-name="{{ e.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button>
                     </form>
                 </td>

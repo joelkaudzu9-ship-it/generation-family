@@ -16,7 +16,7 @@
 {% block content %}
 <h1>{% if edit_testimonial %}Edit{% else %}Add{% endif %} Testimonial</h1>
 
-<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/testimonials">
+<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/testimonials"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if edit_testimonial %}
     <input type="hidden" name="testimonial_id" value="{{ edit_testimonial.id }}">
     <input type="hidden" name="existing_image_url" value="{{ edit_testimonial.image_url }}">
@@ -66,7 +66,7 @@
                 <td>{{ t.quote[:80] }}...</td>
                 <td class="actions-cell">
                     <a href="/admin/testimonials/{{ t.id }}/edit" class="btn-edit"><i class="fas fa-edit"></i> Edit</a>
-                    <form method="POST" action="/admin/testimonials/{{ t.id }}/delete" class="delete-form" data-name="testimonial from {{ t.name }}" style="display:inline;">
+                    <form method="POST" action="/admin/testimonials/{{ t.id }}/delete" class="delete-form" data-name="testimonial from {{ t.name }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button>
                     </form>
                 </td>
