@@ -94,6 +94,9 @@
             {% if error %}
             showToast({{ error|tojson }}, 'error');
             {% endif %}
+            {% if toast_message %}
+            showToast({{ toast_message|tojson }}, {{ toast_type|default('info')|tojson }});
+            {% endif %}
         });
 
         // Form loading states
