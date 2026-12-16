@@ -17,7 +17,7 @@
 <h1>Send Newsletter</h1>
 <p class="subscriber-count"><i class="fas fa-users gold-text"></i> Sending to all active subscribers via Brevo.</p>
 
-<form method="POST" class="admin-form" id="newsletterFormAdmin">
+<form method="POST" class="admin-form" id="newsletterFormAdmin"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-group"><label>Subject *</label><input type="text" name="subject" required></div>
     <div class="form-group"><label>Message *</label><textarea name="content" id="nlContent" rows="10" required></textarea></div>
     <button type="submit" class="btn-save" id="newsletterSendBtn"><i class="fas fa-paper-plane"></i> Send to All Subscribers</button>

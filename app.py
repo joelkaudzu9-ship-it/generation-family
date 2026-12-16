@@ -21,18 +21,43 @@ from supabase_client import (
     get_giving_info,
     get_faqs,
     supabase_insert,
-    supabase_get
+    supabase_get,
+    supabase_get_one,
+    supabase_update
 )
 
 from functools import wraps
 
 from admin import admin_bp
 import os
+from flask_wtf.csrf import CSRFProtect, CSRFError
+from markupsafe import escape
+from werkzeug.middleware.proxy_fix import ProxyFix
+from security import hash_password, verify_password
 port = int(os.environ.get('PORT', 5000))
 app = Flask(__name__)
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
-app.secret_key = os.getenv('FLASK_SECRET_KEY', 'generation-family-secret-key-2026')
+app.secret_key = os.environ['FLASK_SECRET_KEY']
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE='Lax',
+    SESSION_COOKIE_SECURE=bool(os.getenv('FLY_APP_NAME')),  # HTTPS-only on Fly
+    MAX_CONTENT_LENGTH=50 * 1024 * 1024,
+    WTF_CSRF_TIME_LIMIT=None,
+)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+CSRFProtect(app)
 app.register_blueprint(admin_bp)
+
+@app.errorhandler(CSRFError)
+def handle_csrf_error(error):
+    return 'Your form expired. Go back, refresh the page and try again.', 400
+
+
+@app.errorhandler(404)
+def page_not_found(error):
+    return render_template('404.html'), 404
+
 
 @app.context_processor
 def inject_settings():
@@ -65,6 +90,7 @@ def linebreaks_filter(value):
     if not value:
         return ''
     # Split into paragraphs by double newlines
+    value = str(escape(value.replace('\r\n', '\n')))
     paragraphs = value.split('\n\n')
     result = []
     for para in paragraphs:
@@ -95,37 +121,6 @@ def home():
         hero_images=hero_images,
         next_event=next_event
     )
-
-@app.route('/debug-email')
-def debug_email():
-    import requests
-    import json
-    
-    # Test Brevo API directly
-    url = "https://api.brevo.com/v3/smtp/email"
-    headers = {
-        "accept": "application/json",
-        "api-key": os.getenv('BREVO_API_KEY'),
-        "content-type": "application/json"
-    }
-    
-    data = {
-        "sender": {"name": "Test", "email": "gizmokzu@gmail.com"},
-        "to": [{"email": "gizmokzu@gmail.com"}],
-        "subject": "Test Email from Fly.io",
-        "htmlContent": "<h1>Test</h1><p>This is a test email from Fly.io deployment.</p>"
-    }
-    
-    try:
-        response = requests.post(url, headers=headers, json=data)
-        return f"""
-        <h2>Email Test Results</h2>
-        <p>Status Code: {response.status_code}</p>
-        <p>Response: {response.text}</p>
-        <p>Headers: {dict(response.headers)}</p>
-        """
-    except Exception as e:
-        return f"Error: {str(e)}"
 
 @app.route('/podcast.xml')
 def podcast_rss():
@@ -224,13 +219,6 @@ def ministry_detail(slug):
                          attachments=attachments)
 
 
-# ==================== PROGRAMS / EVENTS ====================
-@app.route('/programs')
-def programs():
-    events = get_events()
-    return render_template('programs.html', events=events)
-
-
 # ==================== SERMONS ====================
 @app.route('/sermons')
 def sermons():
@@ -268,23 +256,6 @@ def family_groups():
                          current_member=current_member,
                          pending_requests=pending_requests)
 
-@app.route('/debug-requests')
-@login_required
-def debug_requests():
-    member_id = session['member_id']
-    members = supabase_get('members', {'id': f'eq.{member_id}'})
-    member = members[0] if members else None
-    
-    if not member:
-        return jsonify({'error': 'Member not found'})
-    
-    requests = supabase_get('group_join_requests', {'email': f'eq.{member["email"]}'})
-    
-    return jsonify({
-        'member': member,
-        'requests': requests
-    })
-
 # ==================== MARKETPLACE ====================
 @app.route('/marketplace')
 def marketplace():
@@ -307,10 +278,6 @@ def creatives():
 @app.route('/resources')
 def resources():
     return render_template('resources.html')
-
-@app.route('/resources/canvas')
-def resources_canvas():
-    return render_template('canvas.html')
 
 @app.route('/resources/tgf-music')
 def tgf_music():
@@ -508,9 +475,13 @@ def member_signup():
         full_name = request.form.get('full_name')
         email = request.form.get('email', '')
         phone = request.form.get('phone', '')
-        password = request.form.get('password')
+        password = request.form.get('password', '').strip()
         group_id = request.form.get('group_id')
         
+        if not full_name or not email or len(password) < 8:
+            groups = get_family_groups()
+            return render_template('member-signup.html', groups=groups, error='Enter your name, email and a password of at least 8 characters.')
+
         if email:
             existing = supabase_get('members', {'email': f'eq.{email}'})
             if existing:
@@ -541,7 +512,7 @@ def member_signup():
             'full_name': full_name,
             'email': email,
             'phone': phone,
-            'password': password,
+            'password': hash_password(password),
             'group_id': None,  # No group until approved
             'status': 'pending',
             'is_active': False
@@ -564,8 +535,12 @@ def member_login():
         
         members = supabase_get('members', {'email': f'eq.{email}', 'is_active': 'eq.true'})
         
-        if members and members[0]['password'] == password:
+        ok, needs_rehash = verify_password(members[0].get('password'), password) if members else (False, False)
+        if ok:
             member = members[0]
+            if needs_rehash:
+                supabase_update('members', member['id'], {'password': hash_password(password)})
+            session.clear()
             session['member_id'] = member['id']
             session['member_name'] = member['full_name']
             flash(f'Welcome back, {member["full_name"]}!', 'success')
@@ -657,4 +632,4 @@ def subscribe():
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=os.getenv('FLASK_DEBUG') == '1')

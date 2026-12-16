@@ -16,7 +16,7 @@
 {% block content %}
 <h1>{% if edit_sermon %}Edit Sermon{% else %}Add New Sermon{% endif %}</h1>
 
-<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/sermons">
+<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/sermons"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if edit_sermon %}<input type="hidden" name="sermon_id" value="{{ edit_sermon.id }}">{% endif %}
     <div class="form-row">
         <div class="form-group"><label>Title *</label><input type="text" name="title" value="{{ edit_sermon.title if edit_sermon else '' }}" required></div>
@@ -49,7 +49,7 @@
                 <td>{% if sermon.audio_url %}<span class="badge badge-success">Yes</span>{% else %}<span class="badge">—</span>{% endif %}</td>
                 <td class="actions-cell">
                     <a href="/admin/sermons/{{ sermon.id }}/edit" class="btn-edit"><i class="fas fa-edit"></i> Edit</a>
-                    <form method="POST" action="/admin/sermons/{{ sermon.id }}/delete" class="delete-form" data-name="{{ sermon.title }}" style="display:inline;">
+                    <form method="POST" action="/admin/sermons/{{ sermon.id }}/delete" class="delete-form" data-name="{{ sermon.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button>
                     </form>
                 </td>

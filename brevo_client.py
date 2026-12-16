@@ -1,8 +1,7 @@
 import os
 import requests
+from markupsafe import escape
 from dotenv import load_dotenv
-import urllib3
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 load_dotenv()
 
@@ -23,6 +22,7 @@ def send_contact_notification(name, email, subject, message):
         "api-key": BREVO_API_KEY,
         "content-type": "application/json"
     }
+    safe_name, safe_email, safe_subject, safe_message = (escape(v or '') for v in (name, email, subject, message))
     data = {
         "sender": {
             "name": BREVO_FROM_NAME,
@@ -36,18 +36,18 @@ def send_contact_notification(name, email, subject, message):
         "htmlContent": f"""
         <div style="font-family: Arial, sans-serif; max-width:600px; margin:0 auto;">
             <h2 style="color:#D4AF37;">New Message from Website</h2>
-            <p><strong>Name:</strong> {name}</p>
-            <p><strong>Email:</strong> {email}</p>
-            <p><strong>Subject:</strong> {subject or 'N/A'}</p>
+            <p><strong>Name:</strong> {safe_name}</p>
+            <p><strong>Email:</strong> {safe_email}</p>
+            <p><strong>Subject:</strong> {safe_subject or 'N/A'}</p>
             <hr style="border:1px solid #eee;">
-            <p style="white-space: pre-line;">{message}</p>
+            <p style="white-space: pre-line;">{safe_message}</p>
             <hr style="border:1px solid #eee;">
             <p style="color:#999; font-size:12px;">Sent from the Generation Family website contact form.</p>
         </div>
         """
     }
     
-    response = requests.post(url, headers=headers, json=data, verify=False)
+    response = requests.post(url, headers=headers, json=data, timeout=15)
     print(f"DEBUG send_contact_notification: status={response.status_code}")
     if response.status_code not in [200, 201]:
         print(f"Brevo contact notification failed: {response.status_code} - {response.text}")
@@ -83,7 +83,7 @@ def send_subscriber_welcome(email):
         """
     }
     
-    response = requests.post(url, headers=headers, json=data, verify=False)
+    response = requests.post(url, headers=headers, json=data, timeout=15)
     print(f"DEBUG send_subscriber_welcome: status={response.status_code}")
     return response.status_code in [200, 201]
 
@@ -111,7 +111,7 @@ def add_subscriber_to_brevo(email, name=None):
             "LASTNAME": parts[1] if len(parts) > 1 else ""
         }
     
-    response = requests.post(url, headers=headers, json=data, verify=False)
+    response = requests.post(url, headers=headers, json=data, timeout=15)
     print(f"DEBUG add_subscriber_to_brevo: status={response.status_code}")
     
     if response.status_code not in [200, 201, 204]:
@@ -130,7 +130,7 @@ def send_newsletter_to_all(subject, content):
         "api-key": BREVO_API_KEY
     }
     
-    response = requests.get(list_url, headers=headers, verify=False)
+    response = requests.get(list_url, headers=headers, timeout=15)
     
     if response.status_code != 200:
         print(f"Failed to fetch contacts: {response.status_code} - {response.text}")
@@ -184,7 +184,7 @@ def send_newsletter_to_all(subject, content):
             """
         }
         
-        send_response = requests.post(send_url, headers=send_headers, json=data, verify=False)
+        send_response = requests.post(send_url, headers=send_headers, json=data, timeout=15)
         
         if send_response.status_code in [200, 201]:
             success_count += 1
@@ -217,7 +217,7 @@ def send_group_approval_email(email, name, group_name):
         </div>
         """
     }
-    response = requests.post(url, headers=headers, json=data, verify=False)
+    response = requests.post(url, headers=headers, json=data, timeout=15)
     return response.status_code in [200, 201]
 
 def send_new_sermon_notification(sermon_title, speaker, audio_url, description=''):
@@ -260,5 +260,5 @@ def send_new_sermon_notification(sermon_title, speaker, audio_url, description='
         """
     }
     
-    response = requests.post(url, headers=headers, json=data, verify=False)
+    response = requests.post(url, headers=headers, json=data, timeout=15)
     return response.status_code in [200, 201]

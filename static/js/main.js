@@ -555,6 +555,7 @@ if (newsletterForm) {
         try {
             const formData = new FormData();
             formData.append('email', email);
+            formData.append('csrf_token', document.querySelector('meta[name="csrf-token"]').content);
             const response = await fetch('/subscribe', { method: 'POST', body: formData });
             const data = await response.json();
             

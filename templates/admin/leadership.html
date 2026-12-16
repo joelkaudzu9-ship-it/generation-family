@@ -16,7 +16,7 @@
 {% block content %}
 <h1>{% if edit_leader %}Edit Leader{% else %}Add Leader{% endif %}</h1>
 
-<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/leadership">
+<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/leadership"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if edit_leader %}<input type="hidden" name="leader_id" value="{{ edit_leader.id }}"><input type="hidden" name="existing_image_url" value="{{ edit_leader.image_url }}">{% endif %}
     <div class="form-row">
         <div class="form-group"><label>Name *</label><input type="text" name="name" value="{{ edit_leader.name if edit_leader else '' }}" required></div>
@@ -43,7 +43,7 @@
         <p class="gold-text">{{ leader.title }}</p>
         <div class="admin-card-actions">
             <a href="/admin/leadership/{{ leader.id }}/edit" class="btn-edit small"><i class="fas fa-edit"></i> Edit</a>
-            <form method="POST" action="/admin/leadership/{{ leader.id }}/delete" class="delete-form" data-name="{{ leader.name }}" style="display:inline;">
+            <form method="POST" action="/admin/leadership/{{ leader.id }}/delete" class="delete-form" data-name="{{ leader.name }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn-delete small"><i class="fas fa-trash"></i></button>
             </form>
         </div>

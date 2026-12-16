@@ -21,7 +21,7 @@
 
 <h1>{% if edit_ministry %}Edit Ministry{% else %}Add Ministry{% endif %}</h1>
 
-<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/ministries">
+<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/ministries"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if edit_ministry %}
         <input type="hidden" name="ministry_id" value="{{ edit_ministry.id }}">
         <input type="hidden" name="existing_image_url" value="{{ edit_ministry.image_url }}">
@@ -115,7 +115,7 @@
                         <i class="fas fa-external-link-alt"></i> View
                     </a>
 
-                    <form method="POST" action="/admin/ministries/{{ m.id }}/delete" class="delete-form" data-name="{{ m.name }}" style="display:inline;">
+                    <form method="POST" action="/admin/ministries/{{ m.id }}/delete" class="delete-form" data-name="{{ m.name }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete">
                             <i class="fas fa-trash"></i> Delete
                         </button>

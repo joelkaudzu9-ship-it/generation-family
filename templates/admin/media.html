@@ -16,7 +16,7 @@
 {% block content %}
 <h1>Add Media</h1>
 
-<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/media">
+<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/media"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-row">
         <div class="form-group"><label>Type *</label><select name="media_type" required><option value="audio">Audio</option><option value="image">Image</option><option value="video">Video</option></select></div>
         <div class="form-group"><label>Title *</label><input type="text" name="title" required></div>
@@ -43,7 +43,7 @@
                 <td>{{ item.title }}</td>
                 <td>{{ item.created_at[:10] if item.created_at else '—' }}</td>
                 <td>
-                    <form method="POST" action="/admin/media/{{ item.id }}/delete" class="delete-form" data-name="{{ item.title }}" style="display:inline;">
+                    <form method="POST" action="/admin/media/{{ item.id }}/delete" class="delete-form" data-name="{{ item.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button>
                     </form>
                 </td>

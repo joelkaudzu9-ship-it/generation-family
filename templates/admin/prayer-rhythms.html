@@ -16,7 +16,7 @@
 {% block content %}
 <h1>Add Prayer Rhythm</h1>
 
-<form method="POST" class="admin-form">
+<form method="POST" class="admin-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-row">
         <div class="form-group">
             <label>Title *</label>
@@ -57,7 +57,7 @@
                 <td>{{ rhythm.display_order }}</td>
                 <td><strong>{{ rhythm.title }}</strong></td>
                 <td>
-                    <form method="POST" action="/admin/prayer-rhythms/{{ rhythm.id }}/delete" class="delete-form" data-name="{{ rhythm.title }}" style="display:inline;">
+                    <form method="POST" action="/admin/prayer-rhythms/{{ rhythm.id }}/delete" class="delete-form" data-name="{{ rhythm.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button>
                     </form>
                 </td>

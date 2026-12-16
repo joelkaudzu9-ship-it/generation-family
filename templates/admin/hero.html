@@ -17,7 +17,7 @@
 <h1>Hero Images</h1>
 <p>Upload images for the homepage slideshow. Best size: 1920 x 1080px.</p>
 
-<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/hero">
+<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/hero"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="action" value="add">
     <div class="form-group"><label>Add New Image</label><input type="file" name="hero_image" accept="image/*" required></div>
     <button type="submit" class="btn-save" id="heroBtn"><i class="fas fa-upload"></i> Upload</button>
@@ -31,7 +31,7 @@
     {% for img in hero_images %}
     <div class="hero-admin-card">
         <img src="{{ img.image_url }}" alt="Hero" class="hero-admin-img">
-        <form method="POST" action="/admin/hero" class="delete-form hero-delete-form" data-name="this hero image">
+        <form method="POST" action="/admin/hero" class="delete-form hero-delete-form" data-name="this hero image"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="action" value="delete">
             <input type="hidden" name="image_id" value="{{ img.id }}">
             <button type="submit" class="btn-delete small"><i class="fas fa-trash"></i> Remove</button>

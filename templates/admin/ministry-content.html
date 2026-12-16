@@ -29,7 +29,7 @@
 <p>Each post can have a title, content, and an attached file (PDF, audio, image, etc.) — just like sermons.</p>
 
 <!-- Add New Post Form -->
-<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/ministry-content/{{ ministry.slug }}/add-post">
+<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/ministry-content/{{ ministry.slug }}/add-post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <h3>➕ Add New Post</h3>
     <div class="form-row">
         <div class="form-group">
@@ -94,7 +94,7 @@
                     {% endif %}
                 </td>
                 <td class="actions-cell">
-                    <form method="POST" action="/admin/ministry-posts/{{ post.id }}/delete" class="delete-form" data-name="{{ post.title }}" style="display:inline;">
+                    <form method="POST" action="/admin/ministry-posts/{{ post.id }}/delete" class="delete-form" data-name="{{ post.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete"><i class="fas fa-trash"></i> Delete</button>
                     </form>
                 </td>

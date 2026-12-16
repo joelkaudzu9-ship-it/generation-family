@@ -16,7 +16,7 @@
 {% block content %}
 <h1>Add Family Group</h1>
 
-<form method="POST" class="admin-form">
+<form method="POST" class="admin-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-row">
         <div class="form-group"><label>Group Name *</label><input type="text" name="name" required></div>
         <div class="form-group"><label>City</label><input type="text" name="city"></div>
@@ -78,7 +78,7 @@
                 <td>{% if g.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-draft">Inactive</span>{% endif %}</td>
                 <td class="actions-cell">
                     <a href="/admin/family-groups/{{ g.id }}/manage" class="btn-edit"><i class="fas fa-cog"></i> Manage</a>
-                    <form method="POST" action="/admin/family-groups/{{ g.id }}/delete" class="delete-form" data-name="{{ g.name }}" style="display:inline;">
+                    <form method="POST" action="/admin/family-groups/{{ g.id }}/delete" class="delete-form" data-name="{{ g.name }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button>
                     </form>
                 </td>

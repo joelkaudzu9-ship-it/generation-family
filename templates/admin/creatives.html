@@ -16,7 +16,7 @@
 {% block content %}
 <h1>Add Creative Content</h1>
 
-<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/creatives">
+<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/creatives"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-row">
         <div class="form-group"><label>Section *</label>
             <select name="section" required>
@@ -47,7 +47,7 @@
                 <td>{{ item.title }}</td>
                 <td>{{ item.created_at[:10] if item.created_at else '—' }}</td>
                 <td>
-                    <form method="POST" action="/admin/creatives/{{ item.id }}/delete" class="delete-form" data-name="{{ item.title }}" style="display:inline;">
+                    <form method="POST" action="/admin/creatives/{{ item.id }}/delete" class="delete-form" data-name="{{ item.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button>
                     </form>
                 </td>
