@@ -11,7 +11,7 @@ from supabase_client import (
     get_site_settings,
     get_ministries  
 )
-from cloudinary_client import upload_image, upload_audio
+from cloudinary_client import upload_image, upload_audio, delete_upload
 from security import hash_password, verify_password
 
 load_dotenv()
@@ -691,28 +691,61 @@ def delete_message(id):
 def manage_hero():
     if request.method == 'POST':
         image_file = request.files.get('hero_image')
-        if image_file and image_file.filename:
-            try:
-                result = upload_image(image_file, folder='generation/hero')
-                supabase_insert('hero_images', {
-                    'image_url': result['url'],
-                    'public_id': result['public_id'],
-                    'is_active': True
-                })
-                return redirect_with_toast('admin.dashboard', 'Hero image added!', 'success')
-            except Exception as e:
-                return redirect_with_toast('admin.dashboard', f'Upload failed: {str(e)}', 'error')
-        else:
-            return redirect_with_toast('admin.dashboard', 'Please select an image.', 'error')
-    
-    hero_images = supabase_get('hero_images', {'order': 'created_at.desc'})
+        if not image_file or not image_file.filename:
+            return redirect_with_toast('admin.manage_hero', 'Please select an image.', 'error')
+        if not (image_file.mimetype or '').startswith('image/'):
+            return redirect_with_toast('admin.manage_hero', 'Please upload a valid image file.', 'error')
+
+        uploaded = None
+        try:
+            uploaded = upload_image(image_file, folder='generation/hero')
+            supabase_insert('hero_images', {
+                'image_url': uploaded['url'],
+                'public_id': uploaded['public_id'],
+                'is_active': True
+            })
+            return redirect_with_toast('admin.manage_hero', 'Hero image added successfully!', 'success')
+        except Exception as e:
+            if uploaded and uploaded.get('public_id'):
+                try:
+                    delete_upload(uploaded['public_id'])
+                except Exception as cleanup_error:
+                    print(f"Hero upload rollback failed for {uploaded['public_id']}: {cleanup_error}")
+            print(f"Hero image upload failed: {e}")
+            return redirect_with_toast('admin.manage_hero', f'Upload failed: {str(e)}', 'error')
+
+    try:
+        hero_images = supabase_get('hero_images', {'order': 'created_at.desc'})
+    except Exception as e:
+        print(f"Could not load hero images: {e}")
+        return redirect_with_toast('admin.dashboard', 'Could not load hero images. Please try again.', 'error')
     return render_template('admin/hero.html', hero_images=hero_images)
+
 
 @admin_bp.route('/hero/<int:id>/delete', methods=['POST'])
 @role_required('admin')
 def delete_hero_image(id):
-    supabase_delete('hero_images', id)
-    return redirect_with_toast('admin.dashboard', 'Hero image deleted.', 'success')
+    try:
+        image = supabase_get_one('hero_images', id)
+        if not image:
+            return redirect_with_toast('admin.manage_hero', 'That hero image could not be found.', 'error')
+
+        supabase_delete('hero_images', id)
+        public_id = image.get('public_id')
+        if public_id:
+            try:
+                if not delete_upload(public_id):
+                    print(f"Cloudinary did not confirm deletion for hero image {public_id}.")
+                    return redirect_with_toast('admin.manage_hero', 'Image removed from the website, but Cloudinary did not confirm file deletion.', 'error')
+            except Exception as cleanup_error:
+                print(f"Cloudinary hero image cleanup failed for {public_id}: {cleanup_error}")
+                return redirect_with_toast('admin.manage_hero', 'Image removed from the website, but Cloudinary cleanup failed. Check the Cloudinary console.', 'error')
+
+        return redirect_with_toast('admin.manage_hero', 'Hero image deleted successfully.', 'success')
+    except Exception as e:
+        print(f"Hero image deletion failed for id {id}: {e}")
+        return redirect_with_toast('admin.manage_hero', f'Delete failed: {str(e)}', 'error')
+
 
 # ==================== CREATIVES MANAGEMENT ====================
 @admin_bp.route('/creatives', methods=['GET', 'POST'])
