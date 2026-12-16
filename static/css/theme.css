@@ -549,3 +549,29 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
     .identity-value { padding: 14px; grid-template-columns: 28px minmax(0,1fr); }
     .identity-explore-links strong { font-size: 1.22rem; }
 }
+
+
+/* ---------- TGF community photo placements ---------- */
+.story-photo {
+    max-width: 900px;
+    margin: 0 auto 42px;
+}
+.story-photo img {
+    display: block;
+    width: 100%;
+    max-height: 470px;
+    object-fit: cover;
+    border-radius: 14px;
+}
+.story-photo figcaption {
+    margin-top: 10px;
+    color: var(--gray);
+    font-size: .82rem;
+    text-align: right;
+}
+.story-photo-wide { margin-top: 42px; }
+@media (max-width: 600px) {
+    .story-photo { margin-bottom: 28px; }
+    .story-photo img { max-height: 300px; }
+    .story-photo figcaption { text-align: left; }
+}
