@@ -195,6 +195,7 @@ def send_newsletter_to_all(subject, content):
     return success_count > 0
 
 def send_group_approval_email(email, name, group_name):
+    name, group_name = str(escape(name or '')), str(escape(group_name or ''))
     url = "https://api.brevo.com/v3/smtp/email"
     headers = {
         "accept": "application/json",
@@ -218,6 +219,24 @@ def send_group_approval_email(email, name, group_name):
         """
     }
     response = requests.post(url, headers=headers, json=data, timeout=15)
+    return response.status_code in [200, 201]
+
+def send_password_reset(email, name, link):
+    """Email a one-hour password reset link to a member."""
+    response = requests.post(
+        "https://api.brevo.com/v3/smtp/email",
+        headers={"accept": "application/json", "api-key": BREVO_API_KEY, "content-type": "application/json"},
+        json={
+            "sender": {"name": BREVO_FROM_NAME, "email": BREVO_FROM_EMAIL},
+            "to": [{"email": email}],
+            "subject": "Reset your password",
+            "htmlContent": f"""<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto">
+                <p>Hi {escape(name or 'there')},</p>
+                <p>Use this link to choose a new password. It works once, for one hour.</p>
+                <p><a href="{link}">Choose a new password</a></p>
+                <p>If you did not ask for this, you can ignore this email.</p></div>"""
+        },
+        timeout=15)
     return response.status_code in [200, 201]
 
 def send_new_sermon_notification(sermon_title, speaker, audio_url, description=''):

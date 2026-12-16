@@ -34,7 +34,9 @@ import os
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from markupsafe import escape
 from werkzeug.middleware.proxy_fix import ProxyFix
-from security import hash_password, verify_password
+from security import hash_password, verify_password, too_many
+from itsdangerous import URLSafeTimedSerializer, BadData
+import hashlib
 port = int(os.environ.get('PORT', 5000))
 app = Flask(__name__)
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
@@ -74,6 +76,53 @@ def inject_member():
         members = supabase_get('members', {'id': f'eq.{session["member_id"]}'})
         member = members[0] if members else None
     return {'current_member': member}
+
+
+SITE_URL = (os.getenv('SITE_URL') or os.getenv('RENDER_EXTERNAL_URL') or 'https://generation-family.onrender.com').rstrip('/')
+
+
+def find_member(email):
+    """Look up a member by email, as typed first and then in lower case."""
+    email = (email or '').strip()
+    for candidate in dict.fromkeys([email, email.lower()]):
+        found = supabase_get('members', {'email': f'eq.{candidate}'}) if candidate else []
+        if found:
+            return found[0]
+    return None
+
+
+def reset_serializer():
+    return URLSafeTimedSerializer(app.secret_key, salt='member-password-reset')
+
+
+def password_fingerprint(member):
+    # Changes when the password changes, so a reset link only works once
+    return hashlib.sha256((member.get('password') or '').encode()).hexdigest()[:16]
+
+
+@app.before_request
+def limit_form_posts():
+    """Slow down password guessing and form spam."""
+    if request.method != 'POST':
+        return
+    path, ip = request.path, request.remote_addr
+    account = (request.form.get('email') or request.form.get('username') or '').strip().lower()
+    limited = False
+    if path in ('/member/login', '/admin/login'):
+        limited = too_many(f'login:{account}', 10, 900) or too_many(f'login-ip:{ip}', 100, 900)
+    elif path == '/member/forgot-password':
+        limited = too_many(f'reset:{account}', 3, 3600) or too_many(f'reset-ip:{ip}', 30, 3600)
+    elif path in ('/contact', '/subscribe', '/member/signup') or path.endswith('/join'):
+        limited = too_many(f'form:{path}:{ip}', 30, 600)
+    if limited:
+        return 'Too many attempts. Please wait a few minutes and try again.', 429
+
+
+@app.errorhandler(500)
+def server_error(error):
+    # A plain file: the normal templates need the database, which may be what failed
+    with open(os.path.join(app.static_folder, '500.html'), encoding='utf-8') as page:
+        return page.read(), 500
 
 
 def login_required(f):
@@ -489,7 +538,7 @@ def family_group_detail(group_id):
 def member_signup():
     if request.method == 'POST':
         full_name = request.form.get('full_name')
-        email = request.form.get('email', '')
+        email = request.form.get('email', '').strip().lower()
         phone = request.form.get('phone', '')
         password = request.form.get('password', '').strip()
         group_id = request.form.get('group_id')
@@ -499,10 +548,10 @@ def member_signup():
             return render_template('member-signup.html', groups=groups, error='Enter your name, email and a password of at least 8 characters.')
 
         if email:
-            existing = supabase_get('members', {'email': f'eq.{email}'})
+            existing = find_member(email)
             if existing:
                 groups = get_family_groups()
-                return render_template('member-signup.html', groups=groups, error='Email already registered.')
+                return render_template('member-signup.html', groups=groups, error='That email already has an account. Log in, or reset your password.')
         
         # DON'T add member to members table yet
         # Instead, create a join request first
@@ -549,11 +598,13 @@ def member_login():
         email = request.form.get('email', '').strip()
         password = request.form.get('password', '').strip()
         
-        members = supabase_get('members', {'email': f'eq.{email}', 'is_active': 'eq.true'})
-        
-        ok, needs_rehash = verify_password(members[0].get('password'), password) if members else (False, False)
+        member = find_member(email)
+        # Members still awaiting approval can log in to see their status
+        if member and not (member.get('is_active') or member.get('status') == 'pending'):
+            member = None
+
+        ok, needs_rehash = verify_password(member.get('password'), password) if member else (False, False)
         if ok:
-            member = members[0]
             if needs_rehash:
                 supabase_update('members', member['id'], {'password': hash_password(password)})
             session.clear()
@@ -568,6 +619,51 @@ def member_login():
         return render_template('member-login.html', error='Invalid email or password.')
     
     return render_template('member-login.html')
+
+
+@app.route('/member/forgot-password', methods=['GET', 'POST'])
+def forgot_password():
+    if request.method != 'POST':
+        return render_template('member-forgot.html')
+
+    member = find_member(request.form.get('email'))
+    if member:
+        token = reset_serializer().dumps([member['id'], password_fingerprint(member)])
+        link = SITE_URL + url_for('reset_password', token=token)
+        try:
+            from brevo_client import send_password_reset
+            if not send_password_reset(member['email'], member.get('full_name', ''), link):
+                print('Password reset email was not accepted by Brevo')
+        except Exception as e:
+            print(f'Password reset email failed: {e}')
+    # Same answer either way, so nobody can find out who has an account
+    return render_template('member-forgot.html', sent=True)
+
+
+@app.route('/member/reset-password/<token>', methods=['GET', 'POST'])
+def reset_password(token):
+    member = None
+    try:
+        member_id, fingerprint = reset_serializer().loads(token, max_age=3600)
+        found = supabase_get('members', {'id': f'eq.{int(member_id)}'})
+        if found and password_fingerprint(found[0]) == fingerprint:
+            member = found[0]
+    except (BadData, ValueError, TypeError):
+        pass
+
+    if not member:
+        return render_template('member-reset.html', expired=True), 400
+
+    error = None
+    if request.method == 'POST':
+        password = request.form.get('password', '').strip()
+        if len(password) < 8:
+            error = 'Use at least 8 characters.'
+        else:
+            supabase_update('members', member['id'], {'password': hash_password(password)})
+            flash('Password changed. Log in with your new password.', 'success')
+            return redirect(url_for('member_login'))
+    return render_template('member-reset.html', error=error)
 
 
 @app.route('/member/logout')
@@ -586,6 +682,11 @@ def member_dashboard():
     
     members = supabase_get('members', {'id': f'eq.{member_id}'})
     member = members[0] if members else None
+
+    if not member:
+        session.pop('member_id', None)
+        session.pop('member_name', None)
+        return redirect(url_for('member_login'))
     
     # Check if member has a pending join request
     if member:

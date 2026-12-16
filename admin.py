@@ -1289,6 +1289,16 @@ def approve_join_request(group_id, req_id):
         
         # Mark request as contacted/approved
         supabase_update('group_join_requests', req_id, {'is_contacted': True})
+
+        emailed = False
+        try:
+            from brevo_client import send_group_approval_email
+            group = supabase_get_one('family_groups', group_id)
+            emailed = send_group_approval_email(join_req.get('email'), join_req.get('name'), group['name'] if group else 'your family group')
+        except Exception as e:
+            print(f'Approval email failed: {e}')
+        if not emailed:
+            flash('Approved, but the email did not send. Please tell them yourself.', 'warning')
         
         flash(f'{join_req.get("name")} has been approved and added to the group!', 'success')
     
@@ -1297,8 +1307,13 @@ def approve_join_request(group_id, req_id):
 @admin_bp.route('/family-groups/<int:group_id>/join-request/<int:req_id>/reject', methods=['POST'])
 @group_leader_required
 def reject_join_request(group_id, req_id):
-    in_group('group_join_requests', req_id, group_id)
+    join_req = in_group('group_join_requests', req_id, group_id)
     supabase_delete('group_join_requests', req_id)
+    # Remove the never-approved account so the person can apply again
+    email = (join_req or {}).get('email')
+    if email and not supabase_get('group_join_requests', {'email': f'eq.{email}', 'is_contacted': 'eq.false'}):
+        for member in supabase_get('members', {'email': f'eq.{email}', 'status': 'eq.pending', 'is_active': 'eq.false'}):
+            supabase_delete('members', member['id'])
     flash('Join request rejected.', 'info')
     return redirect(url_for('admin.manage_single_group', group_id=group_id))
 
