@@ -201,7 +201,7 @@
                     btn.textContent = originalText;
                 });
                 
-                xhr.open('POST', form.action || window.location.href);
+                xhr.open('POST', form.getAttribute('action') || window.location.href);
                 xhr.send(formData);
             });
         });
