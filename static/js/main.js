@@ -59,7 +59,9 @@ if (!overlay) {
 function openMenu() {
     if (!hamburger || !mobileMenu || !overlay) return;
     hamburger.classList.add('active');
+    hamburger.setAttribute('aria-expanded', 'true');
     mobileMenu.classList.add('active');
+    mobileMenu.setAttribute('aria-hidden', 'false');
     overlay.classList.add('active');
     
     // Store current scroll position
@@ -76,7 +78,9 @@ function openMenu() {
 function closeMenu() {
     if (!hamburger || !mobileMenu || !overlay) return;
     hamburger.classList.remove('active');
+    hamburger.setAttribute('aria-expanded', 'false');
     mobileMenu.classList.remove('active');
+    mobileMenu.setAttribute('aria-hidden', 'true');
     overlay.classList.remove('active');
     
     // Restore scroll position when closing menu
@@ -90,6 +94,7 @@ function closeMenu() {
     // Reset accordion state
     document.querySelectorAll('.mobile-accordion-btn').forEach(btn => {
         btn.classList.remove('active');
+        btn.setAttribute('aria-expanded', 'false');
     });
     document.querySelectorAll('.mobile-accordion-content').forEach(content => {
         content.style.maxHeight = null;
@@ -122,10 +127,14 @@ document.querySelectorAll('.mobile-accordion-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         const content = btn.nextElementSibling;
         const isOpen = btn.classList.contains('active');
-        document.querySelectorAll('.mobile-accordion-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.mobile-accordion-btn').forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-expanded', 'false');
+        });
         document.querySelectorAll('.mobile-accordion-content').forEach(c => c.style.maxHeight = null);
         if (!isOpen && content) {
             btn.classList.add('active');
+            btn.setAttribute('aria-expanded', 'true');
             content.style.maxHeight = content.scrollHeight + 'px';
         }
     });
