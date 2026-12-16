@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, session, jsonify, flash, abort
+from flask import Blueprint, render_template, request, redirect, url_for, session, jsonify, flash, abort, current_app
 from functools import wraps
 import os
 from dotenv import load_dotenv
@@ -1224,47 +1224,70 @@ def mark_join_contacted(group_id, req_id):
 @admin_bp.route('/family-groups/<int:group_id>/join-request/<int:req_id>/approve', methods=['POST'])
 @group_leader_required
 def approve_join_request(group_id, req_id):
-    # Get the join request
     join_req = in_group('group_join_requests', req_id, group_id)
-    
-    if join_req:
-        # Check if member already exists by email
-        existing = supabase_get('members', {'email': f'eq.{join_req.get("email")}'})
-        
-        if existing:
-            member_id = existing[0]['id']
-            # Update existing member - add to group and activate
-            supabase_update('members', member_id, {
-                'status': 'active',
-                'is_active': True,
-                'approved_at': 'now()',
-                'group_id': group_id
-            })
-        else:
-            # Create new member from join request
-            result = supabase_insert('members', {
-                'full_name': join_req.get('name'),
-                'email': join_req.get('email'),
-                'phone': join_req.get('phone', ''),
-                'password': '',  # They'll need to set password via reset
-                'group_id': group_id,
-                'status': 'active',
-                'is_active': True,
-                'approved_at': 'now()'
-            })
-            member_id = result[0]['id']
-        
-        # Mark request as contacted/approved
-        supabase_update('group_join_requests', req_id, {'is_contacted': True})
-        
-        flash(f'{join_req.get("name")} has been approved and added to the group!', 'success')
-    
+    email = join_req.get('email') or ''
+    existing = None
+    if join_req.get('member_id'):
+        existing = supabase_get_one('members', join_req['member_id'])
+    if not existing and email:
+        found = supabase_get('members', {'email': f'eq.{email}'})
+        existing = found[0] if found else None
+
+    if existing:
+        member = existing
+        supabase_update('members', member['id'], {
+            'status': 'active',
+            'is_active': True,
+            'approved_at': 'now()',
+            'group_id': group_id
+        })
+    else:
+        # Someone who only filled in the contact form: create the member with no password yet
+        result = supabase_insert('members', {
+            'full_name': join_req.get('name'),
+            'email': email,
+            'phone': join_req.get('phone', ''),
+            'password': '',
+            'group_id': group_id,
+            'status': 'active',
+            'is_active': True,
+            'approved_at': 'now()'
+        })
+        member = result[0]
+
+    supabase_update('group_join_requests', req_id, {'is_contacted': True})
+
+    # Tell the person they were approved. If they never set a password, the button lets them choose one.
+    emailed = False
+    if email:
+        try:
+            from brevo_client import send_group_approval_email
+            group = supabase_get_one('family_groups', group_id)
+            link = url_for('member_login', _external=True)
+            if not member.get('password'):
+                from security import make_reset_token
+                link = url_for('member_reset_password', token=make_reset_token(current_app.secret_key, member), _external=True)
+            emailed = send_group_approval_email(email, join_req.get('name'), (group or {}).get('name'), link)
+        except Exception as e:
+            print(f'Approval email failed: {e}')
+
+    suffix = ' We emailed them.' if emailed else ' We could not send the email, so please let them know yourself.'
+    flash(f'{join_req.get("name")} has been approved and added to the group.{suffix}', 'success')
     return redirect(url_for('admin.manage_single_group', group_id=group_id))
 
 @admin_bp.route('/family-groups/<int:group_id>/join-request/<int:req_id>/reject', methods=['POST'])
 @group_leader_required
 def reject_join_request(group_id, req_id):
-    in_group('group_join_requests', req_id, group_id)
+    join_req = in_group('group_join_requests', req_id, group_id)
+    # Remove the waiting account too, otherwise the person can never sign up again with the same email
+    pending = None
+    if join_req.get('member_id'):
+        pending = supabase_get_one('members', join_req['member_id'])
+    elif join_req.get('email'):
+        found = supabase_get('members', {'email': f'eq.{join_req["email"]}'})
+        pending = found[0] if found else None
+    if pending and pending.get('status') == 'pending':
+        supabase_delete('members', pending['id'])
     supabase_delete('group_join_requests', req_id)
     flash('Join request rejected.', 'info')
     return redirect(url_for('admin.manage_single_group', group_id=group_id))

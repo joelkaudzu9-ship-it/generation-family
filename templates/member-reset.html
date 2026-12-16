@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Choose a new password — The Generation Family{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Choose a new password</h1>
+        <p class="page-subtitle">At least 8 characters</p>
+    </div>
+</section>
+
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-box">
+            {% if error %}<div class="auth-note err">{{ error }}</div>{% endif %}
+            {% if sent %}<div class="auth-note ok">{{ sent }}</div>{% endif %}
+            <form method="POST" class="auth-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                    <label>New password *</label>
+                    <div class="pw"><input type="password" name="password" id="password" autocomplete="new-password" minlength="8" required><button type="button" class="pw-toggle" data-pw="password">Show</button></div>
+                </div>
+                <div class="form-group">
+                    <label>Type it again *</label>
+                    <div class="pw"><input type="password" name="confirm" id="confirm" autocomplete="new-password" minlength="8" required><button type="button" class="pw-toggle" data-pw="confirm">Show</button></div>
+                </div>
+                <button type="submit" class="btn-gold" style="width:100%;">Save password</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<style>
+    .auth-section { padding: 60px 0; background: var(--black); }
+    .auth-box { max-width: 500px; margin: 0 auto; background: var(--dark); border: 1px solid #222; border-radius: 20px; padding: 40px; }
+    .auth-form { display: flex; flex-direction: column; gap: 20px; }
+    .auth-redirect { text-align: center; margin-top: 24px; color: var(--gray); font-size: 0.85rem; }
+    .auth-redirect a { color: var(--gold); text-decoration: none; }
+    .auth-note { padding: 12px; border-radius: 10px; margin-bottom: 20px; font-size: 0.85rem; }
+    .auth-note.err { background: rgba(231,76,60,0.1); border: 1px solid rgba(231,76,60,0.3); color: #e74c3c; }
+    .auth-note.ok { background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.35); color: var(--gold); }
+</style>
+
+{% endblock %}

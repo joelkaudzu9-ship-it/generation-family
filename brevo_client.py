@@ -194,7 +194,9 @@ def send_newsletter_to_all(subject, content):
     print(f"Newsletter sent to {success_count}/{len(contacts)} contacts.")
     return success_count > 0
 
-def send_group_approval_email(email, name, group_name):
+def send_group_approval_email(email, name, group_name, login_url=None):
+    from html import escape as _e
+    name, group_name = _e(name or ''), _e(group_name or 'your group')
     url = "https://api.brevo.com/v3/smtp/email"
     headers = {
         "accept": "application/json",
@@ -211,7 +213,7 @@ def send_group_approval_email(email, name, group_name):
             <p style="text-align:center; font-size:16px; color:#ccc;">Hi {name},</p>
             <p style="text-align:center; font-size:16px; color:#ccc;">Your request to join <strong style="color:#D4AF37;">{group_name}</strong> has been approved. You are now part of the family!</p>
             <div style="text-align:center; margin:30px 0;">
-                <a href="https://generation-family.onrender.com/family-groups" style="background:#D4AF37; color:#000; padding:12px 30px; text-decoration:none; border-radius:50px; font-weight:bold;">View Your Groups</a>
+                <a href="{_e(login_url or 'https://generation-family.onrender.com/member/login')}" style="background:#D4AF37; color:#000; padding:12px 30px; text-decoration:none; border-radius:50px; font-weight:bold;">Log in to your group</a>
             </div>
             <p style="color:#666; font-size:12px; text-align:center;">The Generation Family — Revival in me. Awakening through us.</p>
         </div>
@@ -262,3 +264,29 @@ def send_new_sermon_notification(sermon_title, speaker, audio_url, description='
     
     response = requests.post(url, headers=headers, json=data, timeout=15)
     return response.status_code in [200, 201]
+
+def send_password_reset_email(email, name, reset_url):
+    from html import escape as _e
+    url = "https://api.brevo.com/v3/smtp/email"
+    headers = {"accept": "application/json", "api-key": BREVO_API_KEY, "content-type": "application/json"}
+    data = {
+        "sender": {"name": BREVO_FROM_NAME, "email": BREVO_FROM_EMAIL},
+        "to": [{"email": email, "name": name or email}],
+        "subject": "Reset your password",
+        "htmlContent": f"""
+        <div style="font-family: Arial, sans-serif; max-width:600px; margin:0 auto; background:#0a0a0a; color:#fff; padding:40px 30px; border-radius:12px;">
+            <h1 style="color:#D4AF37; text-align:center;">Reset your password</h1>
+            <p style="text-align:center; font-size:16px; color:#ccc;">Hi {_e(name or '')}, use the button below to choose a new password. The link works for one hour.</p>
+            <div style="text-align:center; margin:30px 0;">
+                <a href="{_e(reset_url)}" style="background:#D4AF37; color:#000; padding:12px 30px; text-decoration:none; border-radius:50px; font-weight:bold;">Choose a new password</a>
+            </div>
+            <p style="color:#888; font-size:12px; text-align:center;">If you didn't ask for this, you can ignore this email.</p>
+        </div>
+        """
+    }
+    try:
+        response = requests.post(url, headers=headers, json=data, timeout=15)
+        return response.status_code in [200, 201]
+    except requests.RequestException as e:
+        print(f"Brevo reset email failed: {e}")
+        return False
