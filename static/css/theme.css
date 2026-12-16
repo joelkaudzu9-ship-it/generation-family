@@ -594,7 +594,7 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
     white-space: nowrap;
     transition: color .2s ease, background .2s ease;
 }
-.desktop-nav > a:hover, .nav-dropdown:hover > a,
+.desktop-nav > a:hover, .nav-dropdown:hover > a, .nav-dropdown:focus-within > a,
 .desktop-nav > a.current, .nav-dropdown > a.current {
     color: var(--gold);
     background: rgba(212,175,55,.08);
@@ -657,3 +657,6 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
 @media (prefers-reduced-motion: reduce) {
     .mobile-menu, .dropdown-panel, .desktop-nav a { transition: none !important; }
 }
+
+/* Keep dropdowns usable with a keyboard as well as a pointer. */
+.nav-dropdown:focus-within .dropdown-panel { opacity: 1; visibility: visible; transform: translateY(4px); }
