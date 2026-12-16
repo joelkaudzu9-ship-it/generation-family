@@ -30,14 +30,24 @@
     <div class="hero-dots"></div>
 </section>
 
-<!-- Side Social Icons -->
-<div class="side-socials">
-    <a href="https://wa.me/265983142415" class="side-icon whatsapp" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-    <a href="mailto:gizmokzu@gmail.com" class="side-icon email" aria-label="Email"><i class="fas fa-envelope"></i></a>
-    <a href="https://www.facebook.com/profile.php?id=61563027572825" class="side-icon facebook" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-    <a href="https://www.instagram.com/thegenerationfamily/" class="side-icon instagram" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-    <a href="https://www.tiktok.com/@thegenerationfamily" class="side-icon tiktok" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
-</div>
+<a href="https://wa.me/265983142415" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><i class="fab fa-whatsapp"></i></a>
+
+{% if next_event %}
+<section class="next-event">
+    <div class="container">
+        <div class="next-event-card">
+            <p class="next-event-label">Next Event</p>
+            <h2>{{ next_event.title }}</h2>
+            <p class="next-event-meta">
+                <span><i class="fas fa-calendar"></i> {{ next_event.event_date }}</span>
+                {% if next_event.event_time %}<span><i class="fas fa-clock"></i> {{ next_event.event_time[:5] }}</span>{% endif %}
+                {% if next_event.location %}<span><i class="fas fa-map-marker-alt"></i> {{ next_event.location }}</span>{% endif %}
+            </p>
+            {% if next_event.description %}<p>{{ next_event.description }}</p>{% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
 
 <!-- Impact Numbers -->
 <section class="impact">
@@ -49,11 +59,11 @@
             </div>
             <div class="impact-card">
                 <span class="impact-number">{{ settings.get('lives_impacted', '500+') }}</span>
-                <span class="impact-label">Members</span>
+                <span class="impact-label">Lives Impacted</span>
             </div>
             <div class="impact-card">
                 <span class="impact-number">{{ settings.get('meetings_held', '1000+') }}</span>
-                <span class="impact-label">Lives Impacted</span>
+                <span class="impact-label">Meetings Held</span>
             </div>
         </div>
     </div>

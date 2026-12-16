@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from flask import Flask, render_template, request, redirect, url_for, jsonify, session, flash, make_response
 from supabase_client import (
     get_leadership,
@@ -110,7 +111,8 @@ def home():
     events = get_events()
     
     # Get the next upcoming event
-    next_event = events[0] if events else None
+    today = datetime.now(timezone(timedelta(hours=2))).date().isoformat()  # Malawi time
+    next_event = next((e for e in events if str(e.get('event_date') or '') >= today), None)
     
     return render_template(
         'index.html',

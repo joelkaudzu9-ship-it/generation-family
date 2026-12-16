@@ -67,11 +67,10 @@
     <header class="header" id="header">
         <div class="header-inner">
             <a href="/" class="logo-area">
-                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="TGF Logo" class="logo-img">
+                <img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt="TGF Logo" class="logo-img">
                 <div class="logo-text">
                     <span class="logo-name">The Generation Family</span>
                     <span class="logo-tagline">{{ settings.get('year_theme', 'Revival Generation') }}</span>
-                    <span class="service-times-header">Sun 9AM & 11AM · Wed 6PM</span>
                 </div>
             </a>
 
@@ -171,6 +170,13 @@
                 </form>
             </div>
         </div>
+    <div class="footer-socials">
+        <a href="https://wa.me/265983142415" class="side-icon" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+        <a href="mailto:gizmokzu@gmail.com" class="side-icon" target="_blank" rel="noopener" aria-label="Email"><i class="fas fa-envelope"></i></a>
+        <a href="https://www.facebook.com/profile.php?id=61563027572825" class="side-icon" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://www.instagram.com/thegenerationfamily/" class="side-icon" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="https://www.tiktok.com/@thegenerationfamily" class="side-icon" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+    </div>
         <div class="footer-bottom container">
             <p>&copy; 2026 The Generation Family. All rights reserved.</p>
             <p><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · <a href="/admin" style="color:#555;">Admin</a></p>
