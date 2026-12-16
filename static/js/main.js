@@ -28,21 +28,11 @@ function showToast(message, type = 'success') {
 
 const socialLinks = {
     whatsapp: 'https://wa.me/265983142415',
-    email: 'mailto:gizmokzu@gmail.com',
+    email: 'mailto:thegenerationfamily@gmail.com',
     facebook: 'https://www.facebook.com/profile.php?id=61563027572825',
     instagram: 'https://www.instagram.com/thegenerationfamily/',
     tiktok: 'https://www.tiktok.com/@thegenerationfamily'
 };
-
-// ==================== LOADING SCREEN ====================
-window.addEventListener('load', () => {
-    const loader = document.getElementById('loaderWrapper');
-    if (loader) {
-        setTimeout(() => {
-            loader.classList.add('hidden');
-        }, 600);
-    }
-});
 
 // ==================== HISTORY STATE MANAGEMENT ====================
 // Initialize history state for proper back button behavior
@@ -151,56 +141,6 @@ function prepareForNavigation() {
         menuWasOpenBeforeNavigation = true;
         forceCloseMenu();
     }
-}
-
-// ==================== SMOOTH PAGE TRANSITIONS ====================
-document.addEventListener('click', (e) => {
-    // Don't intercept if modifier keys are pressed (ctrl/cmd click = new tab)
-    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
-    
-    const link = e.target.closest('a');
-    if (link && link.href && link.href.startsWith(window.location.origin) && 
-        !link.hasAttribute('download') && link.target !== '_blank' && 
-        !link.closest('.mobile-menu') && !link.closest('.admin-nav')) {
-        
-        // Skip if it's a hash link on the same page
-        if (link.href.split('#')[0] === window.location.href.split('#')[0] && link.hash) {
-            return;
-        }
-        
-        e.preventDefault();
-        
-        // CLOSE MENU IMMEDIATELY before any navigation animation
-        if (mobileMenu && mobileMenu.classList.contains('active')) {
-            forceCloseMenu();
-            // Small delay to ensure DOM updates before transition
-            setTimeout(() => {
-                performNavigation(link.href);
-            }, 50);
-        } else {
-            performNavigation(link.href);
-        }
-    }
-});
-
-function performNavigation(href) {
-    // Push state before navigation
-    window.history.pushState({ 
-        pageLoaded: true,
-        url: href,
-        timestamp: Date.now()
-    }, '', href);
-    
-    const main = document.querySelector('main');
-    if (main) {
-        main.style.opacity = '0';
-        main.style.transform = 'translateY(10px)';
-        main.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-    }
-    
-    setTimeout(() => {
-        window.location.href = href;
-    }, 250);
 }
 
 // Handle browser back/forward buttons
@@ -394,62 +334,6 @@ if (slides.length) {
     buildHeroDots();
     startSlideshow();
 }
-
-// ==================== PARALLAX HERO (THROTTLED) ====================
-const hero = document.querySelector('.hero');
-if (hero) {
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-        if (!ticking) {
-            requestAnimationFrame(() => {
-                const scroll = window.pageYOffset;
-                hero.querySelectorAll('.hero-slide').forEach(slide => {
-                    slide.style.transform = `translateY(${scroll * 0.4}px)`;
-                });
-                const heroContent = hero.querySelector('.hero-content');
-                if (heroContent) heroContent.style.transform = `translateY(${scroll * 0.15}px)`;
-                ticking = false;
-            });
-            ticking = true;
-        }
-    });
-}
-
-// ==================== SCROLL REVEAL ====================
-const revealElements = document.querySelectorAll('.mvv-card, .impact-card, .leader-card, .ministry-card, .event-card, .blog-card, .sermon-card, .faq-item, .resource-card');
-const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateY(0)';
-            revealObserver.unobserve(entry.target);
-        }
-    });
-}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
-
-revealElements.forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(30px)';
-    el.style.transition = 'opacity 0.6s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1)';
-    revealObserver.observe(el);
-});
-
-const sectionHeadings = document.querySelectorAll('.section-heading, .page-title');
-sectionHeadings.forEach(heading => {
-    heading.style.opacity = '0';
-    heading.style.transform = 'translateY(20px)';
-    heading.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.5 });
-    observer.observe(heading);
-});
 
 // ==================== NUMBER COUNTER ====================
 const impactNumbers = document.querySelectorAll('.impact-number');

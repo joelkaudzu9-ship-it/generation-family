@@ -33,8 +33,7 @@
 
         <div class="sermons-list" id="sermonsList">
             {% for sermon in sermons %}
-            {% if sermon.audio_url %}
-            <div class="sermon-card" data-title="{{ sermon.title|lower }}" data-speaker="{{ sermon.speaker|lower if sermon.speaker else '' }}" data-series="{{ sermon.series|lower if sermon.series else '' }}">
+                        <div class="sermon-card" data-title="{{ sermon.title|lower }}" data-speaker="{{ sermon.speaker|lower if sermon.speaker else '' }}" data-series="{{ sermon.series|lower if sermon.series else '' }}">
                 <div class="sermon-info">
                     <h3>{{ sermon.title }}</h3>
                     <div class="sermon-meta">
@@ -44,6 +43,7 @@
                     </div>
                     {% if sermon.description %}<p class="sermon-desc">{{ sermon.description }}</p>{% endif %}
                 </div>
+                {% if sermon.audio_url %}
                 <div class="sermon-audio">
                     <audio controls>
                         <source src="{{ sermon.audio_url }}" type="audio/mpeg">
@@ -53,8 +53,8 @@
                         <i class="fas fa-download"></i> Download MP3
                     </a>
                 </div>
+                {% endif %}
             </div>
-            {% endif %}
             {% endfor %}
         </div>
 

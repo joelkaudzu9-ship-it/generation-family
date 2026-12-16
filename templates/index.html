@@ -6,25 +6,17 @@
 
 {% block content %}
 
-<!-- Hero Section -->
-<section class="hero">
-    <div class="hero-slideshow">
-        {% if hero_images %}
-            {% for img in hero_images %}
-            <div class="hero-slide {% if loop.first %}active{% endif %}" style="background-image: url('{{ img.image_url }}');"></div>
-            {% endfor %}
-        {% else %}
-            <div class="hero-slide active" style="background-image: url('https://images.unsplash.com/photo-1511649475669-e288648b2339?w=1600');"></div>
-        {% endif %}
-    </div>
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-        <p class="hero-eyebrow">Like Jesus: Heavenly minded, Earthly incredible</p>
-        <h1 class="hero-title">The Generation<br>Family</h1>
-        <p class="hero-subtitle">Revival in me. Awakening through us. On earth as in heaven.</p>
-        <div class="hero-buttons">
-            <a href="/family-groups" class="btn-gold">Join a Family Group</a>
-            <a href="/prayer-rhythms" class="btn-outline">See Prayer Rhythms</a>
+<section class="hero hm-hero">
+    {% if hero_images %}
+        {% for img in hero_images %}<div class="hero-slide {% if loop.first %}active{% endif %}" style="background-image: url('{{ img.image_url }}');"></div>{% endfor %}
+    {% endif %}
+    <div class="hm-shade"></div>
+    <div class="wrap">
+        <h1>Revival in me. Awakening through us.</h1>
+        <p>A family raising Christ-centered leaders across campuses and cities in Malawi. Like Jesus: heavenly minded, earthly incredible.</p>
+        <div class="hm-actions">
+            <a href="/family-groups" class="btn-gold">Join a family group</a>
+            <a href="/prayer-rhythms" class="btn-outline">See prayer rhythms</a>
         </div>
     </div>
     <div class="hero-dots"></div>
@@ -33,160 +25,92 @@
 <a href="https://wa.me/265983142415" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><i class="fab fa-whatsapp"></i></a>
 
 {% if next_event %}
-<section class="next-event">
-    <div class="container">
-        <div class="next-event-card">
-            <p class="next-event-label">Next Event</p>
+<section class="hm-event" aria-label="Next event">
+    <div class="wrap">
+        {% set d = next_event.event_date|string %}
+        <div class="hm-date"><b>{{ d[8:10] }}</b>{{ d|month_name }}</div>
+        <div>
             <h2>{{ next_event.title }}</h2>
-            <p class="next-event-meta">
-                <span><i class="fas fa-calendar"></i> {{ next_event.event_date }}</span>
-                {% if next_event.event_time %}<span><i class="fas fa-clock"></i> {{ next_event.event_time[:5] }}</span>{% endif %}
-                {% if next_event.location %}<span><i class="fas fa-map-marker-alt"></i> {{ next_event.location }}</span>{% endif %}
-            </p>
+            <p>Next gathering{% if next_event.event_time %} at {{ next_event.event_time[:5] }}{% endif %}{% if next_event.location %}, {{ next_event.location }}{% endif %}</p>
             {% if next_event.description %}<p>{{ next_event.description }}</p>{% endif %}
         </div>
     </div>
 </section>
 {% endif %}
 
-<!-- Impact Numbers -->
-<section class="impact">
-    <div class="container">
-        <div class="impact-grid">
-            <div class="impact-card">
-                <span class="impact-number">{{ settings.get('years_in_existence', '7') }}</span>
-                <span class="impact-label">Years of Revival</span>
-            </div>
-            <div class="impact-card">
-                <span class="impact-number">{{ settings.get('lives_impacted', '500+') }}</span>
-                <span class="impact-label">Lives Impacted</span>
-            </div>
-            <div class="impact-card">
-                <span class="impact-number">{{ settings.get('meetings_held', '1000+') }}</span>
-                <span class="impact-label">Meetings Held</span>
-            </div>
+<section class="hm-story">
+    <div class="wrap">
+        <h2>5 students. One prayer. A movement is born.</h2>
+        <div>
+            <p>It began in the prayer room at Kamuzu University of Health Sciences, with students praying for revival on their campus.</p>
+            <a href="/story" class="btn-outline">Read our story</a>
+        </div>
+        <div class="hm-facts">
+            <div><b class="impact-number">{{ settings.get('years_in_existence', '7') }}</b>Years of revival</div>
+            <div><b class="impact-number">{{ settings.get('lives_impacted', '500+') }}</b>Lives impacted</div>
+            <div><b class="impact-number">{{ settings.get('meetings_held', '1000+') }}</b>Meetings held</div>
         </div>
     </div>
 </section>
 
-<!-- Story Tagline -->
-<section class="story-tagline">
-    <div class="container">
-        <h2 class="tagline-text">5 Students. One Prayer. A Movement is born.</h2>
-        <a href="/about" class="btn-outline">Read Our Story</a>
-    </div>
-</section>
-
-<!-- Ministries Section with Section Images -->
-<section class="ministries-home">
-    <div class="container">
-        <h2 class="section-heading">Our Ministries</h2>
-        <div class="ministries-grid">
-            {% if ministries %}
-                {% for ministry in ministries[:4] %}
-                {% set section_key = 'ministries-' + ministry.slug %}
-                <a href="/ministries/{{ ministry.slug }}" class="ministry-card">
-                    {% if section_images.get(section_key) %}
-                    <div class="ministry-card-image">
-                        <img src="{{ section_images.get(section_key) }}" alt="{{ ministry.name }}">
-                        <div class="ministry-card-overlay">
-                            <div class="ministry-icon"><i class="fas {{ ministry.icon }}"></i></div>
-                            <h4>{{ ministry.name }}</h4>
-                        </div>
-                    </div>
-                    {% else %}
-                    <div class="ministry-card-no-image">
-                        <div class="ministry-icon"><i class="fas {{ ministry.icon }}"></i></div>
-                        <h4>{{ ministry.name }}</h4>
-                        <p>{{ ministry.description[:80] if ministry.description else 'Join us in this ministry' }}</p>
-                    </div>
-                    {% endif %}
-                </a>
-                {% endfor %}
-            {% endif %}
-        </div>
-        <div class="see-all">
-            <a href="/ministries" class="btn-gold">See All Ministries</a>
-        </div>
-    </div>
-</section>
-
-<!-- Resources Section -->
-<section class="resources-home">
-    <div class="container">
-        <h2 class="section-heading">Resources</h2>
-        <div class="resources-grid">
-            <a href="/sermons" class="resource-card" {% if section_images.get('sermons') %}style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)), url('{{ section_images.get('sermons') }}'); background-size: cover; background-position: center;"{% endif %}>
-                <i class="fas fa-microphone-alt"></i>
-                <h3>Sermons</h3>
-                <p>Life-changing messages from our gatherings</p>
-            </a>
-            <a href="/blog" class="resource-card" {% if section_images.get('blog') %}style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)), url('{{ section_images.get('blog') }}'); background-size: cover; background-position: center;"{% endif %}>
-                <i class="fas fa-blog"></i>
-                <h3>Blog</h3>
-                <p>Stories, teachings, and reflections</p>
-            </a>
-            <a href="/creatives" class="resource-card" {% if section_images.get('creatives') %}style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)), url('{{ section_images.get('creatives') }}'); background-size: cover; background-position: center;"{% endif %}>
-                <i class="fas fa-palette"></i>
-                <h3>Creatives</h3>
-                <p>Music, drama, poetry, and art</p>
-            </a>
-            <a href="/giving" class="resource-card" {% if section_images.get('giving') %}style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)), url('{{ section_images.get('giving') }}'); background-size: cover; background-position: center;"{% endif %}>
-                <i class="fas fa-hand-holding-heart"></i>
-                <h3>Give</h3>
-                <p>Support the movement</p>
-            </a>
-        </div>
-        <div class="see-all">
-            <a href="/resources" class="btn-gold">See All Resources</a>
-        </div>
-    </div>
-</section>
-
-<!-- Testimonials with Images -->
-{% if testimonials %}
-<section class="testimonials">
-    <div class="container">
-        <h2 class="section-heading">Testimonies</h2>
-        <div class="testimonial-slider">
-            {% for testimonial in testimonials %}
-            <div class="testimonial-slide {% if loop.first %}active{% endif %}">
-                <div class="testimony-card">
-                    {% if testimonial.image_url %}
-                    <div class="testimony-photo">
-                        <img src="{{ testimonial.image_url }}" alt="{{ testimonial.name }}">
-                    </div>
-                    {% else %}
-                    <div class="testimony-icon">
-                        <i class="fas fa-quote-right"></i>
-                    </div>
-                    {% endif %}
-                    <p class="testimonial-quote">"{{ testimonial.quote }}"</p>
-                    <p class="testimonial-author">— {{ testimonial.name }}</p>
-                    {% if testimonial.role %}
-                    <p class="testimony-role">{{ testimonial.role }}</p>
-                    {% endif %}
+{% if ministries %}
+<section class="hm-section">
+    <div class="wrap">
+        <div class="hm-head"><h2 class="section-heading">Find your place</h2><a href="/ministries">All ministries</a></div>
+        <div class="hm-mins">
+            {% for ministry in ministries[:3] %}
+            {% set image = section_images.get('ministries-' + ministry.slug) %}
+            <a href="/ministries/{{ ministry.slug }}" class="hm-min">
+                {% if image %}<img src="{{ image }}" alt="" loading="lazy">{% endif %}
+                <div>
+                    <h3>{{ ministry.name }}</h3>
+                    {% if ministry.description %}<p>{{ ministry.description|truncate(90) }}</p>{% endif %}
                 </div>
-            </div>
-            {% endfor %}
-        </div>
-        <div class="testimonial-dots">
-            {% for testimonial in testimonials %}
-            <span class="t-dot {% if loop.first %}active{% endif %}"></span>
+            </a>
             {% endfor %}
         </div>
     </div>
 </section>
 {% endif %}
 
-<!-- Final CTA with Image -->
-<section class="cta" {% if section_images.get('cta') %}style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{{ section_images.get('cta') }}'); background-size: cover; background-position: center;"{% endif %}>
-    <div class="container">
-        <h2>Revival in me. Awakening through us.</h2>
-        <p>Join a generation of passionate lovers of Jesus Christ.</p>
-        <div class="cta-buttons">
-            <a href="/family-groups" class="btn-gold">Find a Family Group</a>
-            <a href="/contact" class="btn-outline">Get Connected</a>
+<section class="hm-section" style="padding-top:0">
+    <div class="wrap">
+        <div class="hm-head"><h2 class="section-heading">Grow with us</h2><a href="/resources">All resources</a></div>
+        <div class="hm-resources">
+            {% for href, title, text in [('/sermons','Sermons','Messages from our gatherings'), ('/blog','Blog','Stories, teachings and reflections'), ('/creatives','Creatives','Music, drama, poetry and art'), ('/giving','Give','Support the movement')] %}
+            <a href="{{ href }}" class="hm-row"><h3>{{ title }}</h3><p>{{ text }}</p><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if testimonials %}
+<section class="testimonials hm-section hm-voices">
+    <div class="wrap">
+        <h2 class="section-heading">Testimonies</h2>
+        <div class="testimonial-slider">
+            {% for testimonial in testimonials %}
+            <div class="testimonial-slide {% if loop.first %}active{% endif %}">
+                <div class="testimony-card">
+                    {% if testimonial.image_url %}<div class="testimony-photo"><img src="{{ testimonial.image_url }}" alt="{{ testimonial.name }}" loading="lazy"></div>{% endif %}
+                    <p class="testimonial-quote">&ldquo;{{ testimonial.quote }}&rdquo;</p>
+                    <p class="testimonial-author">{{ testimonial.name }}</p>
+                    {% if testimonial.role %}<p class="testimony-role">{{ testimonial.role }}</p>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="testimonial-dots">{% for t in testimonials %}<span class="t-dot {% if loop.first %}active{% endif %}"></span>{% endfor %}</div>
+    </div>
+</section>
+{% endif %}
+
+<section class="hm-cta">
+    <div class="wrap">
+        <h2>Join a generation of passionate lovers of Jesus Christ.</h2>
+        <div class="hm-actions">
+            <a href="/family-groups" class="btn-gold">Find a family group</a>
+            <a href="/contact" class="btn-outline">Get connected</a>
         </div>
     </div>
 </section>

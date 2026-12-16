@@ -34,29 +34,14 @@
     <link rel="canonical" href="https://generation-family.onrender.com{{ request.path }}">
     
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+    <link rel="preload" href="{{ url_for('static', filename='fonts/fraunces-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <meta name="theme-color" content="#0b0a08">
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
 </head>
 
-<style>
-    body {
-        font-family: 'Aptos', 'Aptos Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    }
-</style>
-
 <body>
-
-    <!-- Loading Screen -->
-    <div class="loader-wrapper" id="loaderWrapper">
-        <div class="loader">
-            <div class="loader-ring"></div>
-            <div class="loader-text">
-                <span class="gold-text">The Generation Family</span>
-            </div>
-        </div>
-    </div>
 
     <!-- Back to Top Button -->
     <button class="back-to-top" id="backToTop" aria-label="Back to top">
@@ -164,33 +149,48 @@
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-grid container">
-            <div class="footer-col footer-contact">
-                <h4>Contact</h4>
-                <p><i class="fas fa-map-marker-alt"></i> {{ settings.get('church_address', '[Address]') }}</p>
-                <p><i class="fas fa-phone"></i> {{ settings.get('church_phone', '[Phone]') }}</p>
-                <p><i class="fas fa-envelope"></i> {{ settings.get('church_email', 'gizmokzu@gmail.com') }}</p>
+    <footer class="site-footer">
+        <div class="wrap ft-grid">
+            <div class="ft-brand">
+                <img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt="">
+                <p>Revival in me. Awakening through us.</p>
+                <div class="ft-social">
+                    <a href="https://wa.me/265983142415" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                    <a href="mailto:{{ settings.get('church_email', 'thegenerationfamily@gmail.com') }}" aria-label="Email"><i class="fas fa-envelope"></i></a>
+                    <a href="https://www.facebook.com/profile.php?id=61563027572825" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/thegenerationfamily/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="https://www.tiktok.com/@thegenerationfamily" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+                </div>
             </div>
-            <div class="footer-col footer-subscribe">
-                <h4>Stay Connected</h4>
+            <div>
+                <h4>Explore</h4>
+                <ul>
+                    <li><a href="/story">Our story</a></li>
+                    <li><a href="/ministries">Ministries</a></li>
+                    <li><a href="/family-groups">Family groups</a></li>
+                    <li><a href="/sermons">Sermons</a></li>
+                    <li><a href="/giving">Give</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Contact</h4>
+                <ul>
+                    {% if settings.get('church_address') %}<li>{{ settings.get('church_address') }}</li>{% endif %}
+                    {% if settings.get('church_phone') %}<li><a href="tel:{{ settings.get('church_phone')|replace(' ', '') }}">{{ settings.get('church_phone') }}</a></li>{% endif %}
+                    {% if settings.get('church_email') %}<li><a href="mailto:{{ settings.get('church_email') }}">{{ settings.get('church_email') }}</a></li>{% endif %}
+                </ul>
+            </div>
+            <div class="ft-news">
+                <h4>Get family news</h4>
                 <form class="newsletter-form" id="newsletterForm">
-                    <input type="email" name="email" id="newsletterEmail" placeholder="Your email address" required>
+                    <input type="email" name="email" id="newsletterEmail" placeholder="Your email address" aria-label="Your email address" required>
                     <button type="submit">Subscribe</button>
                 </form>
             </div>
         </div>
-    <div class="footer-socials">
-        <a href="https://wa.me/265983142415" class="side-icon" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-        <a href="mailto:gizmokzu@gmail.com" class="side-icon" target="_blank" rel="noopener" aria-label="Email"><i class="fas fa-envelope"></i></a>
-        <a href="https://www.facebook.com/profile.php?id=61563027572825" class="side-icon" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-        <a href="https://www.instagram.com/thegenerationfamily/" class="side-icon" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-        <a href="https://www.tiktok.com/@thegenerationfamily" class="side-icon" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
-    </div>
-        <div class="footer-bottom container">
-            <p>&copy; 2026 The Generation Family. All rights reserved.</p>
-            <p><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · <a href="/admin" style="color:#555;">Admin</a></p>
+        <div class="wrap ft-bottom">
+            <span>&copy; 2026 The Generation Family</span>
+            <span><a href="/privacy">Privacy</a> &nbsp; <a href="/terms">Terms</a></span>
         </div>
     </footer>
 
@@ -220,19 +220,5 @@
         <button class="lightbox-next" id="lightboxNext"><i class="fas fa-chevron-right"></i></button>
         <div class="lightbox-content" id="lightboxContent"></div>
     </div>
-    
-    <script>
-        var mobileSearchInput = document.getElementById('mobileSearchInput');
-        if (mobileSearchInput) {
-            mobileSearchInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    var query = this.value.trim();
-                    if (query) {
-                        window.location.href = '/search?q=' + encodeURIComponent(query);
-                    }
-                }
-            });
-        }
-    </script>
 </body>
 </html>

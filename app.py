@@ -101,6 +101,13 @@ def linebreaks_filter(value):
             result.append(f'<p>{para}</p>')
     return ''.join(result)
 
+@app.template_filter('month_name')
+def month_name_filter(value):
+    try:
+        return datetime.fromisoformat(str(value)[:10]).strftime('%b')
+    except ValueError:
+        return ''
+
 @app.route('/')
 def home():
     settings = get_site_settings()
