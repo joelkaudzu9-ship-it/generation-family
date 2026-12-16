@@ -123,6 +123,9 @@ function forceCloseMenu() {
 if (hamburger) hamburger.addEventListener('click', openMenu);
 if (mobileClose) mobileClose.addEventListener('click', closeMenu);
 if (overlay) overlay.addEventListener('click', closeMenu);
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && mobileMenu && mobileMenu.classList.contains('active')) closeMenu();
+});
 
 // Mobile accordion
 document.querySelectorAll('.mobile-accordion-btn').forEach(btn => {

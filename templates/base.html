@@ -115,36 +115,47 @@
     <!-- Mobile Menu Overlay -->
     <div class="mobile-menu" id="mobileMenu">
         <div class="mobile-menu-header">
-            <span class="gold-text">Menu</span>
-            <button class="mobile-menu-close" id="mobileClose">&times;</button>
+            <a href="/" class="menu-brand">
+                <img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt="">
+                <span>The Generation Family</span>
+            </a>
+            <button type="button" class="mobile-menu-close" id="mobileClose" aria-label="Close menu">&times;</button>
         </div>
-        <div class="mobile-search">
-            <i class="fas fa-search"></i>
-            <input type="text" placeholder="Search..." class="mobile-search-input" id="mobileSearchInput">
-        </div>
-        <div class="mobile-menu-body">
-            <a href="/">Home</a>
-            <a href="/about">About Us</a>
-            <a href="/story">Our Story</a>
-            <a href="/leadership">Leadership</a>
-            <a href="/ministries">Ministries</a>
-            <a href="/family-groups">Family Groups</a>
-            
+        <nav class="mobile-menu-body">
+            <a href="/" class="menu-link{% if request.path == '/' %} current{% endif %}">Home</a>
             <div class="mobile-accordion">
-                <button class="mobile-accordion-btn">Resources <i class="fas fa-plus"></i></button>
+                <button type="button" class="mobile-accordion-btn menu-link">About <i class="fas fa-plus"></i></button>
                 <div class="mobile-accordion-content">
-                    <a href="/sermons">Sermons</a>
-                    <a href="/blog">Blog</a>
-                    <a href="/creatives">Creatives</a>
-                    <a href="/resources/media">Media</a>
-                    <a href="/marketplace">Marketplace</a>
+                    <a href="/about" class="menu-sublink{% if request.path == '/about' %} current{% endif %}">Who We Are</a>
+                    <a href="/story" class="menu-sublink{% if request.path == '/story' %} current{% endif %}">Our Story</a>
+                    <a href="/leadership" class="menu-sublink{% if request.path == '/leadership' %} current{% endif %}">Leadership</a>
                 </div>
             </div>
-            
-            <a href="/testimonials">Testimonies</a>
-            <a href="/giving">Give</a>
-            <a href="/contact">Contact</a>
-            
+            <a href="/ministries" class="menu-link{% if request.path == '/ministries' %} current{% endif %}">Ministries</a>
+            <a href="/family-groups" class="menu-link{% if request.path == '/family-groups' %} current{% endif %}">Family Groups</a>
+            <div class="mobile-accordion">
+                <button type="button" class="mobile-accordion-btn menu-link">Resources <i class="fas fa-plus"></i></button>
+                <div class="mobile-accordion-content">
+                    <a href="/sermons" class="menu-sublink{% if request.path == '/sermons' %} current{% endif %}">Sermons</a>
+                    <a href="/blog" class="menu-sublink{% if request.path == '/blog' %} current{% endif %}">Blog</a>
+                    <a href="/creatives" class="menu-sublink{% if request.path == '/creatives' %} current{% endif %}">Creatives</a>
+                    <a href="/resources/media" class="menu-sublink{% if request.path == '/resources/media' %} current{% endif %}">Media</a>
+                    <a href="/marketplace" class="menu-sublink{% if request.path == '/marketplace' %} current{% endif %}">Marketplace</a>
+                </div>
+            </div>
+            <a href="/testimonials" class="menu-link{% if request.path == '/testimonials' %} current{% endif %}">Testimonies</a>
+            <a href="/contact" class="menu-link{% if request.path == '/contact' %} current{% endif %}">Contact</a>
+        </nav>
+        <div class="menu-footer">
+            <a href="/family-groups" class="btn-gold">Join a Family Group</a>
+            <a href="/giving" class="btn-outline">Give</a>
+            <a href="/member/login" class="menu-login">Member Login</a>
+            <div class="menu-socials">
+                <a href="https://wa.me/265983142415" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                <a href="https://www.facebook.com/profile.php?id=61563027572825" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/thegenerationfamily/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.tiktok.com/@thegenerationfamily" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+            </div>
         </div>
     </div>
 
