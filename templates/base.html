@@ -51,7 +51,7 @@
     <!-- Header -->
     <header class="header" id="header">
         <div class="header-inner">
-            <a href="/" class="logo-area">
+            <a href="/" class="logo-area" aria-label="The Generation Family home">
                 <img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt="TGF Logo" class="logo-img">
                 <div class="logo-text">
                     <span class="logo-name">The Generation Family</span>
@@ -59,21 +59,27 @@
                 </div>
             </a>
 
-            <!-- DESKTOP NAVIGATION -->
-            <nav class="desktop-nav">
-                <a href="/">Home</a>
+            <nav class="desktop-nav" aria-label="Main navigation">
+                <a href="/" class="{% if request.path == '/' %}current{% endif %}">Home</a>
                 <div class="nav-dropdown">
-                    <a href="/about">About Us <i class="fas fa-chevron-down"></i></a>
+                    <a href="/about" class="{% if request.path in ['/about', '/story', '/leadership'] %}current{% endif %}" aria-haspopup="true">About <i class="fas fa-chevron-down" aria-hidden="true"></i></a>
                     <div class="dropdown-panel">
-                        <a href="/about">Profile</a>
+                        <a href="/about">Who We Are</a>
                         <a href="/story">Our Story</a>
                         <a href="/leadership">Leadership</a>
                     </div>
                 </div>
-                <a href="/ministries">Ministries</a>
-                <a href="/family-groups">Family Groups</a>
+                <a href="/ministries" class="{% if request.path.startswith('/ministries') %}current{% endif %}">Ministries</a>
                 <div class="nav-dropdown">
-                    <a href="/resources">Resources <i class="fas fa-chevron-down"></i></a>
+                    <a href="/family-groups" class="{% if request.path in ['/family-groups', '/testimonials', '/contact'] %}current{% endif %}" aria-haspopup="true">Get Connected <i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                    <div class="dropdown-panel">
+                        <a href="/family-groups">Family Groups</a>
+                        <a href="/testimonials">Testimonies</a>
+                        <a href="/contact">Contact</a>
+                    </div>
+                </div>
+                <div class="nav-dropdown">
+                    <a href="/resources" class="{% if request.path.startswith('/resources') or request.path in ['/sermons', '/blog', '/creatives', '/marketplace'] %}current{% endif %}" aria-haspopup="true">Resources <i class="fas fa-chevron-down" aria-hidden="true"></i></a>
                     <div class="dropdown-panel">
                         <a href="/sermons">Sermons</a>
                         <a href="/blog">Blog</a>
@@ -82,13 +88,10 @@
                         <a href="/marketplace">Marketplace</a>
                     </div>
                 </div>
-                <a href="/testimonials">Testimonies</a>
-                <a href="/giving">Give</a>
-                <a href="/contact">Contact</a>
-            </nav>           
-            <!-- HAMBURGER (Mobile Only) -->
+            </nav>
             <div class="header-actions">
-                <button class="hamburger" id="hamburger" aria-label="Menu">
+                <a href="/giving" class="header-give">Give</a>
+                <button class="hamburger" id="hamburger" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">
                     <span></span>
                     <span></span>
                     <span></span>
@@ -98,7 +101,7 @@
     </header>
 
     <!-- Mobile Menu Overlay -->
-    <div class="mobile-menu" id="mobileMenu">
+    <div class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation" aria-hidden="true">
         <div class="mobile-menu-header">
             <a href="/" class="menu-brand">
                 <img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt="">
@@ -106,20 +109,27 @@
             </a>
             <button type="button" class="mobile-menu-close" id="mobileClose" aria-label="Close menu">&times;</button>
         </div>
-        <nav class="mobile-menu-body">
+        <nav class="mobile-menu-body" aria-label="Mobile main navigation">
             <a href="/" class="menu-link{% if request.path == '/' %} current{% endif %}">Home</a>
             <div class="mobile-accordion">
-                <button type="button" class="mobile-accordion-btn menu-link">About <i class="fas fa-plus"></i></button>
+                <button type="button" class="mobile-accordion-btn menu-link{% if request.path in ['/about', '/story', '/leadership'] %} current{% endif %}" aria-expanded="false">About <i class="fas fa-plus" aria-hidden="true"></i></button>
                 <div class="mobile-accordion-content">
                     <a href="/about" class="menu-sublink{% if request.path == '/about' %} current{% endif %}">Who We Are</a>
                     <a href="/story" class="menu-sublink{% if request.path == '/story' %} current{% endif %}">Our Story</a>
                     <a href="/leadership" class="menu-sublink{% if request.path == '/leadership' %} current{% endif %}">Leadership</a>
                 </div>
             </div>
-            <a href="/ministries" class="menu-link{% if request.path == '/ministries' %} current{% endif %}">Ministries</a>
-            <a href="/family-groups" class="menu-link{% if request.path == '/family-groups' %} current{% endif %}">Family Groups</a>
+            <a href="/ministries" class="menu-link{% if request.path.startswith('/ministries') %} current{% endif %}">Ministries</a>
             <div class="mobile-accordion">
-                <button type="button" class="mobile-accordion-btn menu-link">Resources <i class="fas fa-plus"></i></button>
+                <button type="button" class="mobile-accordion-btn menu-link{% if request.path in ['/family-groups', '/testimonials', '/contact'] %} current{% endif %}" aria-expanded="false">Get Connected <i class="fas fa-plus" aria-hidden="true"></i></button>
+                <div class="mobile-accordion-content">
+                    <a href="/family-groups" class="menu-sublink{% if request.path == '/family-groups' %} current{% endif %}">Family Groups</a>
+                    <a href="/testimonials" class="menu-sublink{% if request.path == '/testimonials' %} current{% endif %}">Testimonies</a>
+                    <a href="/contact" class="menu-sublink{% if request.path == '/contact' %} current{% endif %}">Contact</a>
+                </div>
+            </div>
+            <div class="mobile-accordion">
+                <button type="button" class="mobile-accordion-btn menu-link{% if request.path.startswith('/resources') or request.path in ['/sermons', '/blog', '/creatives', '/marketplace'] %} current{% endif %}" aria-expanded="false">Resources <i class="fas fa-plus" aria-hidden="true"></i></button>
                 <div class="mobile-accordion-content">
                     <a href="/sermons" class="menu-sublink{% if request.path == '/sermons' %} current{% endif %}">Sermons</a>
                     <a href="/blog" class="menu-sublink{% if request.path == '/blog' %} current{% endif %}">Blog</a>
@@ -128,8 +138,6 @@
                     <a href="/marketplace" class="menu-sublink{% if request.path == '/marketplace' %} current{% endif %}">Marketplace</a>
                 </div>
             </div>
-            <a href="/testimonials" class="menu-link{% if request.path == '/testimonials' %} current{% endif %}">Testimonies</a>
-            <a href="/contact" class="menu-link{% if request.path == '/contact' %} current{% endif %}">Contact</a>
         </nav>
         <div class="menu-footer">
             <a href="/family-groups" class="btn-gold">Join a Family Group</a>
