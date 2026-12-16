@@ -858,3 +858,112 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
         padding: 18px;
     }
 }
+
+
+/* ---------- Testimonies page refinement ---------- */
+.testimonies-eyebrow {
+    margin: 0 0 12px;
+    color: var(--gold);
+    font-size: .76rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+.testimonials-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+}
+.testimony-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 28px;
+}
+.testimony-photo {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 22px;
+    overflow: hidden;
+    border: 1px solid rgba(212,175,55,.45);
+    border-radius: 50%;
+    background: var(--dark);
+}
+.testimony-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.testimony-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 22px;
+    border: 1px solid rgba(212,175,55,.35);
+    border-radius: 50%;
+    color: var(--gold);
+}
+.testimony-quote {
+    flex: 1;
+    margin: 0 0 24px;
+    color: var(--ivory);
+    font-size: 1.12rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+.testimony-attribution {
+    display: grid;
+    gap: 4px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+.testimony-name {
+    color: var(--ivory);
+    font-style: normal;
+    font-weight: 650;
+}
+.testimony-role {
+    color: var(--gray);
+    font-size: .88rem;
+}
+.testimonies-empty {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 54px 28px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--darker);
+    text-align: center;
+}
+.testimonies-empty-mark {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 18px;
+    border: 1px solid rgba(212,175,55,.35);
+    border-radius: 50%;
+    color: var(--gold);
+}
+.testimonies-empty h2 {
+    margin: 0 0 10px;
+    font-size: 1.55rem;
+    font-weight: 400;
+}
+.testimonies-empty p {
+    max-width: 42ch;
+    margin: 0 auto;
+    color: var(--gray);
+    line-height: 1.65;
+}
+@media (max-width: 900px) {
+    .testimonials-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .testimonials-grid { grid-template-columns: 1fr; gap: 14px; }
+    main .testimony-card { padding: 22px; }
+    .testimony-photo, .testimony-icon { margin-bottom: 16px; }
+    .testimony-quote { font-size: 1.04rem; }
+    .testimonies-empty { padding: 38px 22px; }
+}
