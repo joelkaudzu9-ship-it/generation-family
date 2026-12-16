@@ -145,7 +145,7 @@ h1, h2, h3, .logo-name, .menu-brand { font-family: var(--font-display); letter-s
 .about-section { padding-top: 48px; }
 
 /* ---------- Action pages ---------- */
-.tabbar, .header-account { display: none; }
+.header-give { display: none; }
 main .auth-section { padding: 40px 0 72px; }
 main .auth-box { max-width: 460px; }
 main .auth-form input, main .auth-form select, main .group-sidebar input { min-height: 50px; font-size: 16px; width: 100%; }
@@ -160,19 +160,14 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
 
 /* ---------- Phones ---------- */
 @media (max-width: 860px) {
-    body { padding-top: 58px; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-    .header-inner { min-height: 58px; padding: 8px 20px; }
+    body { padding-top: 64px; }
+    .header-inner { min-height: 64px; padding: 8px 20px; gap: 8px; }
+    .logo-area { gap: 8px; margin-right: auto; }
     .logo-img { width: 34px; height: 34px; }
-    .logo-name { font-size: 1.05rem; }
-    .logo-tagline, .hamburger, .back-to-top { display: none !important; }
-    .header-account { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; color: var(--gold); font-size: 1.15rem; margin-right: -10px; }
-
-    .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0 0; z-index: 997; background: rgba(19, 17, 9, .97); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-    .tabbar a, .tabbar button { min-height: 63px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: 0; color: var(--gray); font: inherit; font-size: .72rem; font-weight: 500; cursor: pointer; }
-    .tabbar i { font-size: 1.15rem; }
-    .tabbar [aria-current] { color: var(--gold); }
-    .whatsapp-float { bottom: calc(76px + env(safe-area-inset-bottom)); right: 16px; }
-    .toast-container { bottom: calc(76px + env(safe-area-inset-bottom)); }
+    .logo-name { font-size: 1rem; }
+    .logo-tagline, .back-to-top, .whatsapp-float { display: none !important; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .header-give { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--gold); color: var(--gold); font-size: .85rem; font-weight: 600; }
 
     .wrap, .container, .pg-wrap { padding-left: 20px; padding-right: 20px; }
     main .page-header, main .pg-hero { padding: 28px 0 22px; }
@@ -182,7 +177,7 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
     .section-heading { font-size: 1.65rem; }
 
     /* Home */
-    .hm-hero { min-height: calc(100svh - 122px); }
+    .hm-hero { min-height: calc(100svh - 64px); }
     .hm-hero .wrap { padding-top: 32px; padding-bottom: 32px; }
     .hm-hero h1 { font-size: clamp(2.9rem, 14vw, 4.2rem); margin-bottom: 16px; }
     .hm-hero p { font-size: 1rem; margin-bottom: 24px; }
@@ -195,8 +190,8 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
     .hm-story .btn-outline { width: 100%; }
     .hm-facts { padding-top: 20px; font-size: .85rem; }
     .hm-head { margin-bottom: 18px; }
-    .hm-mins { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 4px; scroll-padding: 0 20px; scrollbar-width: none; }
-    .hm-min { flex: 0 0 78%; min-height: 300px; scroll-snap-align: start; }
+    .hm-mins { grid-template-columns: 1fr; gap: 14px; }
+    .hm-min { min-height: 220px; }
     .hm-row { grid-template-columns: 1fr auto; padding: 18px 0; }
     .hm-row p { font-size: .88rem; }
     main .hm-voices .testimonial-slider { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; min-height: 0; }
@@ -258,7 +253,6 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
 }
 .hm-head .section-heading::before, .hm-voices .section-heading::before { display: none; }
 @media (max-width: 860px) {
-    .whatsapp-float { display: none; }
     main .hm-actions a, main .hm-story .btn-outline, main .auth-form .btn-gold, main .contact-form .btn-gold { width: 100%; max-width: none; }
     main .hm-voices .section-heading { margin-bottom: 18px; }
 }

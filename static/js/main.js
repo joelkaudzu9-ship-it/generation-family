@@ -111,8 +111,6 @@ function forceCloseMenu() {
 }
 
 if (hamburger) hamburger.addEventListener('click', openMenu);
-const tabMenu = document.getElementById('tabMenu');
-if (tabMenu) tabMenu.addEventListener('click', openMenu);
 if (mobileClose) mobileClose.addEventListener('click', closeMenu);
 if (overlay) overlay.addEventListener('click', closeMenu);
 document.addEventListener('keydown', e => {
