@@ -28,7 +28,7 @@
                 <i class="fas fa-search"></i>
                 <input type="text" id="sermonSearch" placeholder="Search by title, speaker, or series...">
             </div>
-            <span class="sermon-count" id="sermonCount">{{ sermons|length }} sermons</span>
+            <span class="sermon-count" id="sermonCount">{{ sermons|length }} sermon{{ '' if sermons|length == 1 else 's' }}</span>
         </div>
 
         <div class="sermons-list" id="sermonsList">

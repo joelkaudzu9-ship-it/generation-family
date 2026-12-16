@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     
     <!-- Primary Meta Tags -->
     <title>{% block title %}The Generation Family | Revival in me. Awakening through us.{% endblock %}</title>
@@ -88,6 +88,7 @@
             </nav>           
             <!-- HAMBURGER (Mobile Only) -->
             <div class="header-actions">
+                <a class="header-account" href="{{ url_for('member_dashboard') if current_member else url_for('member_login') }}" aria-label="{{ 'My account' if current_member else 'Member login' }}"><i class="far fa-user"></i></a>
                 <button class="hamburger" id="hamburger" aria-label="Menu">
                     <span></span>
                     <span></span>
@@ -193,6 +194,13 @@
             <span><a href="/privacy">Privacy</a> &nbsp; <a href="/terms">Terms</a></span>
         </div>
     </footer>
+    <nav class="tabbar" aria-label="Main">
+        {% for href, icon, label in [('/', 'fa-house', 'Home'), ('/sermons', 'fa-microphone-lines', 'Sermons'), ('/family-groups', 'fa-people-group', 'Groups'), ('/giving', 'fa-hand-holding-heart', 'Give')] %}
+        <a href="{{ href }}" {% if request.path == href or (href != '/' and request.path.startswith(href)) %}aria-current="page"{% endif %}><i class="fas {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>
+        {% endfor %}
+        <button type="button" id="tabMenu"><i class="fas fa-bars" aria-hidden="true"></i><span>Menu</span></button>
+    </nav>
+
 
     <div class="toast-container" id="toastContainer"></div>
 

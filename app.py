@@ -470,8 +470,15 @@ def family_group_detail(group_id):
     # Get members directly from members table (one-to-one)
     members = supabase_get('members', {'group_id': f'eq.{group_id}', 'is_active': 'eq.true'})
     
+    viewer = None
+    if session.get('member_id'):
+        found = supabase_get('members', {'id': f'eq.{session["member_id"]}'})
+        viewer = found[0] if found else None
+    is_member = bool(viewer and viewer.get('status') == 'active' and viewer.get('group_id') == group_id)
+
     return render_template('family-group-detail.html',
                          group=group,
+                         is_member=is_member,
                          announcements=announcements,
                          members=members,
                          gallery=gallery,
@@ -553,6 +560,9 @@ def member_login():
             session['member_id'] = member['id']
             session['member_name'] = member['full_name']
             flash(f'Welcome back, {member["full_name"]}!', 'success')
+            target = request.args.get('redirect', '')
+            if target.startswith('/') and not target.startswith('//') and '\\' not in target:
+                return redirect(target)
             return redirect(url_for('member_dashboard'))
         
         return render_template('member-login.html', error='Invalid email or password.')

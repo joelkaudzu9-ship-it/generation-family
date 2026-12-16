@@ -22,12 +22,12 @@
             <form method="POST" class="auth-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="form-group">
                     <label>Email *</label>
-                    <input type="email" name="email" required>
+                    <input type="email" name="email" autocomplete="email" inputmode="email" value="{{ request.form.get('email', '') }}" required>
                 </div>
                 
                 <div class="form-group">
                     <label>Password *</label>
-                    <input type="password" name="password" required>
+                    <div class="pw"><input type="password" name="password" id="password" autocomplete="current-password" required><button type="button" class="pw-toggle" data-pw="password">Show</button></div>
                 </div>
                 
                 <button type="submit" class="btn-gold" style="width:100%;">Login</button>

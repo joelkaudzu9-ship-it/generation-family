@@ -111,6 +111,8 @@ function forceCloseMenu() {
 }
 
 if (hamburger) hamburger.addEventListener('click', openMenu);
+const tabMenu = document.getElementById('tabMenu');
+if (tabMenu) tabMenu.addEventListener('click', openMenu);
 if (mobileClose) mobileClose.addEventListener('click', closeMenu);
 if (overlay) overlay.addEventListener('click', closeMenu);
 document.addEventListener('keydown', e => {
@@ -192,9 +194,6 @@ window.addEventListener('pageshow', (event) => {
     document.body.style.top = '';
     document.body.style.width = '';
     
-    // ALWAYS scroll to top when arriving at a page
-    window.scrollTo(0, 0);
-    
     // Fade in content if coming from history navigation
     if (event.persisted) {
         const main = document.querySelector('main');
@@ -223,8 +222,6 @@ window.addEventListener('hashchange', () => {
 
 // Initialize on load - ensure we always start at top
 window.addEventListener('load', () => {
-    // Force scroll to top on initial load
-    window.scrollTo(0, 0);
     
     // Handle initial hash if present
     if (window.location.hash) {
@@ -334,33 +331,6 @@ if (slides.length) {
     buildHeroDots();
     startSlideshow();
 }
-
-// ==================== NUMBER COUNTER ====================
-const impactNumbers = document.querySelectorAll('.impact-number');
-const countObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const el = entry.target;
-            const target = el.textContent;
-            const numericPart = target.replace(/[^0-9]/g, '');
-            if (numericPart) {
-                const suffix = target.replace(/[0-9]/g, '');
-                let current = 0;
-                const increment = Math.ceil(parseInt(numericPart) / 40);
-                const timer = setInterval(() => {
-                    current += increment;
-                    if (current >= parseInt(numericPart)) {
-                        current = parseInt(numericPart);
-                        clearInterval(timer);
-                    }
-                    el.textContent = current.toLocaleString() + suffix;
-                }, 30);
-            }
-            countObserver.unobserve(el);
-        }
-    });
-}, { threshold: 0.5 });
-impactNumbers.forEach(num => countObserver.observe(num));
 
 // ==================== TESTIMONIAL SLIDER ====================
 const tSlides = document.querySelectorAll('.testimonial-slide');
@@ -674,3 +644,18 @@ if (mobileSearchInput) {
         }
     });
 }
+
+// Show/hide password and copy giving details
+document.addEventListener('click', async e => {
+    const pw = e.target.closest('.pw-toggle');
+    if (pw) {
+        const input = document.getElementById(pw.dataset.pw);
+        input.type = input.type === 'password' ? 'text' : 'password';
+        pw.textContent = input.type === 'password' ? 'Show' : 'Hide';
+    }
+    const copy = e.target.closest('.copy-btn');
+    if (copy) {
+        try { await navigator.clipboard.writeText(copy.dataset.copy); showToast('Copied'); }
+        catch { showToast('Press and hold the details to copy them', 'info'); }
+    }
+});

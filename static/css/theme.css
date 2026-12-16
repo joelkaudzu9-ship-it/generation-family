@@ -143,3 +143,122 @@ h1, h2, h3, .logo-name, .menu-brand { font-family: var(--font-display); letter-s
 .testimonials-grid { display: grid; row-gap: 20px; }
 .resource-link i { font-size: .8rem; }
 .about-section { padding-top: 48px; }
+
+/* ---------- Action pages ---------- */
+.tabbar, .header-account { display: none; }
+main .auth-section { padding: 40px 0 72px; }
+main .auth-box { max-width: 460px; }
+main .auth-form input, main .auth-form select, main .group-sidebar input { min-height: 50px; font-size: 16px; width: 100%; }
+.pw { position: relative; }
+.pw input { padding-right: 72px; }
+.pw-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-height: 44px; padding: 0 12px; background: none; border: 0; color: var(--gold); font: inherit; font-size: .85rem; cursor: pointer; }
+.form-group label small { color: var(--gray); font-weight: 400; margin-left: 6px; }
+main .auth-redirect { font-size: .95rem; }
+.giving-details { white-space: pre-line; user-select: all; }
+.copy-btn { margin-top: 12px; min-height: 44px; padding: 0 22px; border-radius: 999px; background: none; border: 1px solid var(--gold); color: var(--gold); font: inherit; font-weight: 600; cursor: pointer; }
+main .group-info-card, main .sidebar-card { background: var(--darker); border: 1px solid var(--line); border-radius: 14px; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 860px) {
+    body { padding-top: 58px; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+    .header-inner { min-height: 58px; padding: 8px 20px; }
+    .logo-img { width: 34px; height: 34px; }
+    .logo-name { font-size: 1.05rem; }
+    .logo-tagline, .hamburger, .back-to-top { display: none !important; }
+    .header-account { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; color: var(--gold); font-size: 1.15rem; margin-right: -10px; }
+
+    .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0 0; z-index: 997; background: rgba(19, 17, 9, .97); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .tabbar a, .tabbar button { min-height: 63px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: 0; color: var(--gray); font: inherit; font-size: .72rem; font-weight: 500; cursor: pointer; }
+    .tabbar i { font-size: 1.15rem; }
+    .tabbar [aria-current] { color: var(--gold); }
+    .whatsapp-float { bottom: calc(76px + env(safe-area-inset-bottom)); right: 16px; }
+    .toast-container { bottom: calc(76px + env(safe-area-inset-bottom)); }
+
+    .wrap, .container, .pg-wrap { padding-left: 20px; padding-right: 20px; }
+    main .page-header, main .pg-hero { padding: 28px 0 22px; }
+    main .page-title, main .pg-hero h1 { font-size: 2.1rem; margin-bottom: 8px; }
+    .page-subtitle, .pg-sub { font-size: .98rem; line-height: 1.55; }
+    main .about-section, main .sermons-section, main .blog-section, main .resources-section, main .giving-section, main .contact-section, main .testimonials-grid-section, main .leadership-structure, main .group-detail, main .auth-section, main .pg-body { padding-top: 24px; padding-bottom: 40px; }
+    .section-heading { font-size: 1.65rem; }
+
+    /* Home */
+    .hm-hero { min-height: calc(100svh - 122px); }
+    .hm-hero .wrap { padding-top: 32px; padding-bottom: 32px; }
+    .hm-hero h1 { font-size: clamp(2.9rem, 14vw, 4.2rem); margin-bottom: 16px; }
+    .hm-hero p { font-size: 1rem; margin-bottom: 24px; }
+    .hm-hero .hm-actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .hm-hero .hero-dots { display: none; }
+    .hm-event .wrap { gap: 16px; padding-top: 18px; padding-bottom: 18px; }
+    .hm-date { width: 64px; }
+    .hm-story, .hm-section, .hm-cta { padding: 48px 0; }
+    .hm-story h2 { font-size: 2.3rem; }
+    .hm-story .btn-outline { width: 100%; }
+    .hm-facts { padding-top: 20px; font-size: .85rem; }
+    .hm-head { margin-bottom: 18px; }
+    .hm-mins { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 4px; scroll-padding: 0 20px; scrollbar-width: none; }
+    .hm-min { flex: 0 0 78%; min-height: 300px; scroll-snap-align: start; }
+    .hm-row { grid-template-columns: 1fr auto; padding: 18px 0; }
+    .hm-row p { font-size: .88rem; }
+    main .hm-voices .testimonial-slider { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; min-height: 0; }
+    main .hm-voices .testimonial-slide { display: block; opacity: 1; visibility: visible; position: static; transform: none; flex: 0 0 90%; scroll-snap-align: center; }
+    .hm-voices .testimonial-quote { font-size: 1.3rem; }
+    .hm-voices .testimonial-dots { display: none; }
+    .hm-cta .hm-actions { display: grid; }
+
+    /* Footer */
+    .site-footer { padding: 36px 0 24px; }
+    .ft-grid { grid-template-columns: 1fr; gap: 26px; }
+    .ft-brand, .ft-news { grid-column: auto; }
+    .ft-brand img { display: none; }
+    .ft-social { gap: 8px; margin: 10px 0 0 -10px; }
+    .ft-social a { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+    .site-footer ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
+    .site-footer ul li { padding: 7px 0; }
+    .ft-grid > div:nth-child(3) ul { grid-template-columns: 1fr; overflow-wrap: anywhere; }
+    .ft-bottom { margin-top: 24px; padding-top: 18px; }
+
+    /* Inner pages */
+    main .about-mvv { gap: 12px; margin-top: 0; }
+    main .about-mvv-item { padding: 18px; }
+    main .about-mvv-item p { font-size: .95rem; line-height: 1.6; }
+    main .about-divider { margin: 28px 0; }
+    main .values-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    main .value-card { padding: 10px 16px; border-radius: 999px; }
+    main .principles-grid { gap: 12px; }
+    main .principle-card { padding: 18px; }
+    main .org-connector { margin: 2px 0; font-size: .7rem; }
+    main .org-level { gap: 8px; }
+
+    main .resources-full-grid { grid-template-columns: 1fr; gap: 10px; }
+    main .resource-detail-card { display: grid; grid-template-columns: 44px 1fr 16px; gap: 2px 14px; align-items: center; text-align: left; padding: 16px; }
+    main .resource-detail-card > i { grid-row: 1 / 3; font-size: 1.4rem; margin: 0; text-align: center; }
+    main .resource-detail-card h3 { margin: 0; font-size: 1.15rem; }
+    main .resource-detail-card p { grid-column: 2; margin: 0; font-size: .85rem; line-height: 1.45; }
+    main .resource-link { grid-column: 3; grid-row: 1 / 3; font-size: 0; }
+    main .resource-link i { font-size: .9rem; }
+
+    main .podcast-subscribe-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0; background: none; margin-top: 16px; }
+    main .podcast-label { display: none; }
+    main .podcast-btn { justify-content: center; min-height: 44px; margin: 0; }
+    main .sermon-search-bar { flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 16px; }
+    main .sermon-search-bar input { font-size: 16px; min-height: 48px; }
+    main .sermon-card { padding: 18px; }
+    main .sermon-card audio { width: 100%; }
+
+    main .testimony-card { padding: 22px; }
+    main .testimony-icon { display: none; }
+    main .testimony-quote { font-size: 1.05rem; }
+    main .contact-grid { gap: 32px; }
+    main .contact-form .btn-gold { width: 100%; }
+    main .giving-content h2 { font-size: 1.5rem; }
+    main .auth-box { background: none; border: 0; padding: 0; }
+    main .pending-section { padding: 32px 0; min-height: 0; }
+    main .group-detail-grid { grid-template-columns: 1fr; gap: 14px; }
+    main .group-info-card, main .sidebar-card { padding: 18px; }
+}
+.hm-head .section-heading::before, .hm-voices .section-heading::before { display: none; }
+@media (max-width: 860px) {
+    .whatsapp-float { display: none; }
+    main .hm-actions a, main .hm-story .btn-outline, main .auth-form .btn-gold, main .contact-form .btn-gold { width: 100%; max-width: none; }
+    main .hm-voices .section-heading { margin-bottom: 18px; }
+}

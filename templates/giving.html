@@ -20,7 +20,8 @@
                 <div class="giving-method">
                     <i class="fas {{ method.icon or 'fa-hand-holding-heart' }}"></i>
                     <h3>{{ method.method }}</h3>
-                    <p>{{ method.details }}</p>
+                    <p class="giving-details">{{ method.details }}</p>
+                    <button type="button" class="copy-btn" data-copy="{{ method.details }}">Copy details</button>
                 </div>
                 {% endfor %}
             </div>
