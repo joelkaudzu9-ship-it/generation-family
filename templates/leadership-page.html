@@ -1,58 +1,125 @@
 {% extends "base.html" %}
-{% block title %}Leadership — The Generation Family{% endblock %}
+{% block title %}Leadership & Governance — The Generation Family{% endblock %}
 
 {% block content %}
 
 <section class="page-header" {% if section_images.get('leadership') %}style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{{ section_images.get('leadership') }}'); background-size: cover; background-position: center;"{% endif %}>
     <div class="container">
-        <h1 class="page-title">Leadership</h1>
+        <h1 class="page-title">Leadership &amp; Governance</h1>
         <p class="page-subtitle">Biblical authority. Accountable leadership. Generational impact.</p>
     </div>
 </section>
 
 <section class="leadership-structure">
     <div class="container">
-        <!-- Organogram -->
-        <div class="og">
-            <div class="og-top">The Bible</div>
-            <ul class="og-senior"><li>Senior Leader</li><li>Snr Associate Leader</li><li>Jnr Associate Senior Leader</li><li>Administrator</li></ul>
-            <div class="og-grid">
-            <div class="og-card"><h3>Foundation School</h3></div>
-            <div class="og-card"><h3>Advance</h3><ul><li>Advance Ministries</li><li>Business Development Ministry</li><li>Social Enterprising</li><li>Digital Technologies Ministries</li><li>Family Groups</li></ul></div>
-            <div class="og-card"><h3>Men’s Ministry</h3></div>
-            <div class="og-card"><h3>Ladies’ Ministry</h3></div>
-            <div class="og-card"><h3>Campus Ministry</h3><ul><li>KUHeS BT</li><li>KUHeS LL</li><li>KUHeS Kameza</li><li>MUST</li><li>UNIMA</li><li>MUBAS</li><li>MZUNI</li><li>LUANAR</li></ul></div>
-            <div class="og-card"><h3>Canvas</h3><ul><li>Music Ministry</li><li>Poetry &amp; Spoken Word</li><li>Drama Ministry</li></ul></div>
-            <div class="og-card"><h3>Worship Ministry</h3></div>
-            <div class="og-card"><h3>Media Ministry</h3></div>
-            </div>
-        </div>
+
+        <section class="governance-section" aria-labelledby="leadership-structure-title">
+            <p class="governance-eyebrow">The Generation Family</p>
+            <h2 class="section-heading" id="leadership-structure-title">Leadership structure</h2>
+            <p class="governance-intro">The structure below follows the leadership order set out by The Generation Family.</p>
+            <ol class="governance-levels">
+                <li class="governance-level governance-bible"><span class="governance-level-name">The Bible</span><span class="governance-level-note">The final authority</span></li>
+                <li class="governance-level"><span class="governance-level-name">Advisory Board</span><span class="governance-level-note">Independent accountability</span></li>
+                <li class="governance-level"><span class="governance-level-name">Senior Leadership Team <abbr title="Senior Leadership Team">(SLT)</abbr></span></li>
+                <li class="governance-level"><span class="governance-level-name">Middle Leadership Team <abbr title="Middle Leadership Team">(MLT)</abbr></span><span class="governance-level-note">Ministry Heads</span></li>
+                <li class="governance-level"><span class="governance-level-name">Technical Leadership Team <abbr title="Technical Leadership Team">(TLT)</abbr></span></li>
+                <li class="governance-level"><span class="governance-level-name">Foundation School Graduates <abbr title="Foundation School Graduates">(FSG Members)</abbr></span></li>
+                <li class="governance-level governance-last"><span class="governance-level-name">Affiliate Members</span></li>
+            </ol>
+        </section>
 
         <hr class="about-divider">
-        
-        <h2 class="section-heading">Foundational Principles</h2>
-        <div class="principles-grid">
-            <div class="principle-card">
-                <h3>1. Biblical Authority</h3>
-                <p>All leadership decisions at every level must be grounded in Scripture. God's Word remains the ultimate authority over the movement.</p>
+
+        <section class="organogram-section" aria-labelledby="organogram-title">
+            <p class="governance-eyebrow">How the ministry is organised</p>
+            <h2 class="section-heading" id="organogram-title">The Generation Organogram</h2>
+            <p class="governance-intro">This organisational view is reproduced separately from the leadership structure so that the ministry roles and ministry areas remain clear.</p>
+
+            <div class="org-chart">
+                <div class="org-chart-root">The Bible</div>
+                <div class="org-chart-connector" aria-hidden="true"></div>
+
+                <div class="org-chart-leaders" aria-label="Leadership roles">
+                    <div class="org-chart-leader">Senior Leader</div>
+                    <div class="org-chart-leader">Snr Associate Leader</div>
+                    <div class="org-chart-leader">Jnr Associate Senior Leader</div>
+                    <div class="org-chart-leader">Administrator</div>
+                </div>
+
+                <div class="org-chart-connector org-chart-connector-wide" aria-hidden="true"></div>
+
+                <div class="org-chart-ministries">
+                    <article class="org-unit">
+                        <h3>Foundation School</h3>
+                    </article>
+
+                    <article class="org-unit">
+                        <h3>Advance</h3>
+                        <ul class="org-subunits">
+                            <li>Advance Ministries<ul><li>Family Groups</li></ul></li>
+                            <li>Business Development</li>
+                            <li>Social Enterprising</li>
+                            <li>Digital Technologies Ministries</li>
+                        </ul>
+                    </article>
+
+                    <article class="org-unit"><h3>Men’s Ministry</h3></article>
+                    <article class="org-unit"><h3>Ladies’ Ministry</h3></article>
+
+                    <article class="org-unit">
+                        <h3>Campus Ministry</h3>
+                        <ol class="org-subunits org-campus-list">
+                            <li>KUHeS BT</li>
+                            <li>KUHeS LL</li>
+                            <li>KUHeS Kameza</li>
+                            <li>MUST</li>
+                            <li>UNIMA</li>
+                        </ol>
+                    </article>
+
+                    <article class="org-unit">
+                        <h3>Canvas</h3>
+                        <ul class="org-subunits">
+                            <li>Music Ministry</li>
+                            <li>Poetry &amp; Spoken Word</li>
+                            <li>Drama Ministry</li>
+                        </ul>
+                    </article>
+
+                    <article class="org-unit"><h3>Worship Ministry</h3></article>
+                    <article class="org-unit"><h3>Media Ministry</h3></article>
+                </div>
             </div>
-            <div class="principle-card">
-                <h3>2. Vision Above Individual Interests</h3>
-                <p>The vision of The Generation takes precedence over personal preferences, departmental agendas, or group interests.</p>
+        </section>
+
+        <hr class="about-divider">
+
+        <section class="principles-section" aria-labelledby="principles-title">
+            <h2 class="section-heading" id="principles-title">Foundational principles of the structure</h2>
+            <div class="principles-grid">
+                <article class="principle-card">
+                    <h3>1. Biblical Authority as the Final Standard</h3>
+                    <p>All leadership decisions at every level must be grounded in Scripture. Meetings, policies, and resolutions should demonstrate clear biblical inference, ensuring that God’s Word remains the ultimate authority over the movement.</p>
+                </article>
+                <article class="principle-card">
+                    <h3>2. Vision Above Individual or Group Interests</h3>
+                    <p>The vision of The Generation takes precedence over personal preferences, departmental agendas, or group interests. Every member and leader must submit to the vision, and all decisions must be evaluated based on how well they advance, protect, and preserve that vision.</p>
+                </article>
+                <article class="principle-card">
+                    <h3>3. Independent Advisory Board for Accountability</h3>
+                    <p>The actions, conduct, and performance of the Senior Leadership Team are guided by an Independent Advisory Board. Its areas of accountability include theological accuracy; abuse of any kind, including financial, sexual, authority-related, and relational abuse; and progress and performance toward periodic organisational goals.</p>
+                    <p class="board-contact-note">The client document states that the Board’s membership and contact information will be published here to support transparent reporting. Those details have not been supplied in the profile document and should be added once confirmed by TGF.</p>
+                </article>
+                <article class="principle-card">
+                    <h3>4. Ministry Heads Above Technical Teams</h3>
+                    <p>Ministry Heads are positioned above technical teams. The technical team refers to the individuals who function under each Ministry Head. Group Heads serve as pastoral and leadership overseers, offering spiritual direction, mentorship, and governance.</p>
+                </article>
+                <article class="principle-card">
+                    <h3>5. Two Membership Categories: Affiliate &amp; FSG Members</h3>
+                    <p>TGF members are divided into two distinct classifications: Foundation School Graduates (FSG Members) and Affiliate Members. Only FSG Members are eligible for appointments into leadership roles across the organisation.</p>
+                </article>
             </div>
-            <div class="principle-card">
-                <h3>3. Independent Advisory Board</h3>
-                <p>The actions, conduct, and performance of the Senior Leadership Team are guided by an Independent Advisory Board. Areas of accountability include theological accuracy, abuse of any kind, and progress toward organizational goals. Board membership and contact information will be published on this website, so that misconduct or abuse can be reported openly.</p>
-            </div>
-            <div class="principle-card">
-                <h3>4. Ministry Heads Above Technical Teams</h3>
-                <p>Ministry Heads serve as pastoral and leadership overseers, offering spiritual direction, mentorship, and governance to their technical teams.</p>
-            </div>
-            <div class="principle-card">
-                <h3>5. Two Membership Categories</h3>
-                <p><strong>Foundation School Graduates (FSG Members)</strong> and <strong>Affiliate Members</strong>. Only FSG Members are eligible for appointments into leadership roles across the organization.</p>
-            </div>
-        </div>
+        </section>
     </div>
 </section>
 

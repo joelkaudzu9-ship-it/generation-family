@@ -270,3 +270,43 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
 .og-card li { padding: 3px 0; }
 @media (max-width: 860px) { .og-senior, .og-grid { grid-template-columns: 1fr 1fr; gap: 8px; } .og-senior li { font-size: .9rem; } }
 @media (max-width: 420px) { .og-grid { grid-template-columns: 1fr; } }
+
+
+/* ---------- Client-approved leadership and governance structure ---------- */
+.governance-section, .organogram-section, .principles-section { margin: 0 0 12px; }
+.governance-eyebrow { margin: 0 0 8px; color: var(--gold); font-size: .76rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.governance-intro { max-width: 66ch; margin: 0 0 28px; color: var(--gray); line-height: 1.7; }
+.governance-levels { position: relative; display: grid; gap: 0; max-width: 680px; margin: 0 auto; padding: 0; list-style: none; }
+.governance-levels::before { content: ''; position: absolute; top: 42px; bottom: 42px; left: 22px; width: 1px; background: rgba(212,175,55,.55); }
+.governance-level { position: relative; display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; padding: 17px 20px 17px 58px; border: 1px solid var(--line); border-radius: 12px; background: var(--darker); text-align: left; }
+.governance-level::before { content: ''; position: absolute; z-index: 1; left: 15px; top: 25px; width: 14px; height: 14px; border: 2px solid var(--gold); border-radius: 50%; background: var(--darker); }
+.governance-level-name { color: var(--ivory); font-family: var(--font-display); font-size: 1.12rem; }
+.governance-level-note { color: var(--gray); font-size: .88rem; }
+.governance-bible { border-color: rgba(212,175,55,.55); background: rgba(212,175,55,.1); }
+.governance-bible::before { background: var(--gold); }
+.governance-last { margin-bottom: 0; }
+.governance-level abbr { text-decoration: none; }
+.org-chart { overflow: hidden; padding: 28px; border: 1px solid var(--line); border-radius: 18px; background: rgba(19,17,9,.55); text-align: center; }
+.org-chart-root { display: inline-flex; align-items: center; justify-content: center; min-width: 150px; min-height: 56px; padding: 12px 24px; border-radius: 12px; background: var(--gold); color: var(--ink); font-family: var(--font-display); font-size: 1.15rem; }
+.org-chart-connector { width: 1px; height: 28px; margin: 0 auto; background: var(--gold); }
+.org-chart-leaders { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; max-width: 900px; margin: 0 auto; }
+.org-chart-leader, .org-unit { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--darker); color: var(--ivory); }
+.org-chart-leader { display: flex; align-items: center; justify-content: center; min-height: 68px; font-size: .92rem; }
+.org-chart-connector-wide { height: 34px; }
+.org-chart-ministries { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; text-align: left; }
+.org-unit h3 { margin: 0; color: var(--gold); font-size: 1.08rem; font-weight: 500; }
+.org-subunits { margin: 12px 0 0; padding: 0 0 0 17px; border-left: 1px solid rgba(212,175,55,.4); color: var(--gray); font-size: .88rem; line-height: 1.6; }
+.org-subunits li { padding: 3px 0; }
+.org-subunits ul { margin: 3px 0 0; padding-left: 17px; }
+.org-campus-list { list-style: decimal; }
+.board-contact-note { margin-top: 12px; padding-left: 14px; border-left: 2px solid var(--gold); color: var(--gray); font-size: .9rem; }
+@media (max-width: 760px) {
+    .org-chart { padding: 18px 12px; }
+    .org-chart-leaders { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .org-chart-ministries { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+    .org-chart-leader, .org-unit { padding: 13px; }
+}
+@media (max-width: 420px) {
+    .org-chart-ministries { grid-template-columns: 1fr; }
+    .governance-level { padding-right: 13px; }
+}
