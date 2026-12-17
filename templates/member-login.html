@@ -1,79 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Login — The Generation Family{% endblock %}
+{% import "_auth.html" as au %}
+{% block title %}Log in — The Generation Family{% endblock %}
 
 {% block content %}
-
-<section class="page-header">
-    <div class="container">
-        <h1 class="page-title">Login</h1>
-        <p class="page-subtitle">Welcome back to The Generation Family</p>
-    </div>
-</section>
-
-<section class="auth-section">
-    <div class="container">
-        <div class="auth-box">
-            {% if error %}
-            <script>
-                document.addEventListener('DOMContentLoaded', function() {
-                    showToast({{ error|tojson }}, 'error');
-                });
-            </script>
-            {% endif %}
-            <form method="POST" class="auth-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <div class="form-group">
-                    <label>Email *</label>
-                    <input type="email" name="email" autocomplete="email" inputmode="email" value="{{ request.form.get('email', '') }}" required>
-                </div>
-                
-                <div class="form-group">
-                    <label>Password *</label>
-                    <div class="pw"><input type="password" name="password" id="password" autocomplete="current-password" required><button type="button" class="pw-toggle" data-pw="password">Show</button></div>
-                </div>
-                
-                <a class="forgot-link" href="/member/forgot-password">Forgot your password?</a>
-                <button type="submit" class="btn-gold" style="width:100%;">Login</button>
-            </form>
-            
-            <p class="auth-redirect">
-                Don't have an account? <a href="/member/signup{% if request.args.get('redirect') %}?redirect={{ request.args.get('redirect') }}{% endif %}">Create one here</a>
-            </p>
+<div class="au">
+    {{ au.hero('community-celebration', 'Welcome back', 'Log in to see your family group.') }}
+    <div class="au-col au-main">
+        <form method="POST" class="au-card"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {{ au.error_box(error) }}
+            {{ au.field('email', 'Email', 'fa-envelope', 'email', request.form.get('email', ''), 'email') }}
+            {{ au.field('password', 'Password', 'fa-lock', 'password', '', 'current-password', link=('Forgot it?', url_for('forgot_password'))) }}
+            <button type="submit" class="au-submit"><i class="fas fa-right-to-bracket" aria-hidden="true"></i>Log in</button>
+        </form>
+        <div class="au-alt">
+            <p>New to the family?</p>
+            <a class="au-outline" href="{{ url_for('member_signup', redirect=request.args.get('redirect') or None) }}"><i class="fas fa-user-plus" aria-hidden="true"></i>Create an account</a>
         </div>
     </div>
-</section>
-
-<style>
-    .auth-section {
-        padding: 60px 0;
-        background: var(--black);
-    }
-    
-    .auth-box {
-        max-width: 500px;
-        margin: 0 auto;
-        background: var(--dark);
-        border: 1px solid #222;
-        border-radius: 20px;
-        padding: 40px;
-    }
-    
-    .auth-form {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-    }
-    
-    .auth-redirect {
-        text-align: center;
-        margin-top: 24px;
-        color: var(--gray);
-        font-size: 0.85rem;
-    }
-    
-    .auth-redirect a {
-        color: var(--gold);
-        text-decoration: none;
-    }
-</style>
-
+</div>
 {% endblock %}

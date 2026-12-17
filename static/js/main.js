@@ -707,6 +707,15 @@ if (mobileSearchInput) {
 
 // Show/hide password and copy giving details
 document.addEventListener('click', async e => {
+    const eye = e.target.closest('.au-eye');
+    if (eye) {
+        const input = document.getElementById(eye.dataset.eye);
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        eye.setAttribute('aria-pressed', String(show));
+        eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        eye.firstElementChild.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+    }
     const pw = e.target.closest('.pw-toggle');
     if (pw) {
         const input = document.getElementById(pw.dataset.pw);

@@ -1,79 +1,29 @@
 {% extends "base.html" %}
-{% block title %}Membership Pending — The Generation Family{% endblock %}
+{% import "_auth.html" as au %}
+{% block title %}Waiting for approval — The Generation Family{% endblock %}
 
 {% block content %}
-
-<section class="pending-section">
-    <div class="container">
-        <div class="pending-card">
-            <i class="fas fa-clock"></i>
-            <h1>Membership Pending Approval</h1>
-            <p>Thank you for joining <strong>{{ member.full_name }}</strong>!</p>
-            <p>The group leader has been notified and will review your membership request.</p>
-            <p>You'll receive an email once your membership is approved.</p>
-            <div class="pending-details">
-                <p><i class="fas fa-envelope"></i> {{ member.email }}</p>
-            </div>
-            <a href="/member/logout" class="btn-gold">Logout</a>
+<div class="au">
+    {{ au.hero('community-prayer', 'Almost there, ' ~ (member.full_name or 'friend').split()[0], 'Your request is with the group leader.' if group else 'Your account is waiting for approval.') }}
+    <div class="au-col au-main">
+        <ol class="au-card au-steps">
+            <li class="done">
+                <span class="au-dot"><i class="fas fa-check" aria-hidden="true"></i></span>
+                <div><strong>Request sent</strong><p>{{ 'To ' ~ group.name if group else 'Your account has been created.' }}</p></div>
+            </li>
+            <li class="now" aria-current="step">
+                <span class="au-dot"><i class="fas fa-hourglass-half" aria-hidden="true"></i></span>
+                <div><strong>Waiting for your leader</strong><p>They may get in touch with you first.</p></div>
+            </li>
+            <li>
+                <span class="au-dot"><i class="fas fa-people-group" aria-hidden="true"></i></span>
+                <div><strong>You're in</strong><p>We'll email {{ member.email }} when you're approved.</p></div>
+            </li>
+        </ol>
+        <div class="au-alt">
+            <a class="au-outline" href="{{ url_for('family_groups') }}"><i class="fas fa-people-roof" aria-hidden="true"></i>See family groups</a>
+            <a class="au-quiet" href="{{ url_for('member_logout') }}">Sign out</a>
         </div>
     </div>
-</section>
-
-<style>
-.pending-section {
-    padding: 100px 0;
-    background: var(--black);
-    min-height: 70vh;
-    display: flex;
-    align-items: center;
-}
-
-.pending-card {
-    max-width: 500px;
-    margin: 0 auto;
-    background: var(--dark);
-    border: 1px solid #222;
-    border-radius: 20px;
-    padding: 48px 32px;
-    text-align: center;
-}
-
-.pending-card i {
-    font-size: 3rem;
-    color: var(--gold);
-    margin-bottom: 20px;
-}
-
-.pending-card h1 {
-    font-size: 1.5rem;
-    margin-bottom: 16px;
-    color: var(--white);
-}
-
-.pending-card p {
-    color: var(--gray);
-    margin-bottom: 12px;
-    line-height: 1.6;
-}
-
-.pending-details {
-    background: var(--darker);
-    border-radius: 12px;
-    padding: 16px;
-    margin: 20px 0;
-    text-align: left;
-}
-
-.pending-details p {
-    margin-bottom: 8px;
-    font-size: 0.85rem;
-}
-
-.pending-details i {
-    font-size: 0.85rem;
-    margin-right: 8px;
-    margin-bottom: 0;
-}
-</style>
-
+</div>
 {% endblock %}

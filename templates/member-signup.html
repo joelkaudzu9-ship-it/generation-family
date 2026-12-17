@@ -1,164 +1,53 @@
 {% extends "base.html" %}
-{% block title %}Create Account — The Generation Family{% endblock %}
+{% import "_auth.html" as au %}
+{% block title %}Create account — The Generation Family{% endblock %}
 
 {% block content %}
-
-<section class="page-header">
-    <div class="container">
-        <h1 class="page-title">Create Account</h1>
-        <p class="page-subtitle">Join The Generation Family community</p>
-    </div>
-</section>
-
-<section class="auth-section">
-    <div class="container">
-        <div class="auth-box">
-            {% if error %}
-            <script>
-                document.addEventListener('DOMContentLoaded', function() {
-                    showToast({{ error|tojson }}, 'error');
-                });
-            </script>
+{% set wanted = request.form.get('group_id') or request.args.get('group_id') %}
+{% set matches = groups|selectattr('id', 'in', [request.args.get('group_id', 0)|int])|list %}
+{% set chosen = matches[0] if matches else none %}
+<div class="au">
+    {{ au.hero('community-prayer', 'Join the family', 'Your group leader approves every new member.') }}
+    <div class="au-col au-main">
+        {% if chosen %}
+        <div class="au-group">
+            {% if chosen.photo_url %}
+            <img src="{{ chosen.photo_url.replace('/upload/', '/upload/c_fill,w_200,h_200,q_auto,f_auto/') }}" alt="">
+            {% else %}
+            <img src="{{ url_for('static', filename='images/community/community-prayer.webp') }}" alt="">
             {% endif %}
-            <form method="POST" class="auth-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <div class="form-group">
-                    <label>Full Name *</label>
-                    <input type="text" name="full_name" autocomplete="name" value="{{ request.form.get('full_name', '') }}" required>
+            <div><span>You're joining</span><strong>{{ chosen.name }}</strong></div>
+            <a href="{{ url_for('member_signup') }}">Change</a>
+        </div>
+        {% endif %}
+        <form method="POST" class="au-card"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {{ au.error_box(error) }}
+            {% if chosen %}
+            <input type="hidden" name="group_id" value="{{ chosen.id }}">
+            {% else %}
+            <div class="au-field">
+                <div class="au-label"><label for="au-group">Family group</label></div>
+                <div class="au-input">
+                    <i class="fas fa-people-roof" aria-hidden="true"></i>
+                    <select id="au-group" name="group_id" required>
+                        <option value="">Choose your group</option>
+                        {% for g in groups %}
+                        <option value="{{ g.id }}" {% if wanted == g.id|string %}selected{% endif %}>{{ g.name }}{% if g.city %} — {{ g.city }}{% endif %}</option>
+                        {% endfor %}
+                    </select>
                 </div>
-                
-                <div class="form-group">
-                    <label>Email *</label>
-                    <input type="email" name="email" autocomplete="email" inputmode="email" value="{{ request.form.get('email', '') }}" required>
-                </div>
-                
-                <div class="form-group">
-                    <label>Phone Number</label>
-                    <input type="tel" name="phone" autocomplete="tel" value="{{ request.form.get('phone', '') }}">
-                </div>
-                
-                <div class="form-group">
-                    <label>Password * <small>at least 8 characters</small></label>
-                    <div class="pw"><input type="password" name="password" id="password" autocomplete="new-password" minlength="8" required><button type="button" class="pw-toggle" data-pw="password">Show</button></div>
-                </div>
-                
-                <!-- Group Selection - Hidden when pre-selected from URL -->
-                {% if request.args.get('group_id') %}
-                    <input type="hidden" name="group_id" value="{{ request.args.get('group_id') }}">
-                    <div class="form-group">
-                        <label>Family Group</label>
-                        <div class="group-display">
-                            <i class="fas fa-home gold-text"></i>
-                            <span>
-                                {% for group in groups %}
-                                    {% if group.id|string == request.args.get('group_id') %}
-                                        {{ group.name }} — {{ group.city }}
-                                    {% endif %}
-                                {% endfor %}
-                            </span>
-                        </div>
-                    </div>
-                {% else %}
-                    <div class="form-group">
-                        <label>Select Your Family Group *</label>
-                        <select name="group_id" required>
-                            <option value="">— Select a Family Group —</option>
-                            {% for group in groups %}
-                            <option value="{{ group.id }}">{{ group.name }} — {{ group.city }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                {% endif %}
-                
-                <button type="submit" class="btn-gold" style="width:100%;">Create Account & Join Group</button>
-            </form>
-            
-            <p class="auth-redirect">
-                Already have an account? <a href="/member/login">Login here</a>
-            </p>
+            </div>
+            {% endif %}
+            {{ au.field('full_name', 'Full name', 'fa-user', 'text', request.form.get('full_name', ''), 'name') }}
+            {{ au.field('email', 'Email', 'fa-envelope', 'email', request.form.get('email', ''), 'email') }}
+            {{ au.field('phone', 'Phone', 'fa-phone', 'tel', request.form.get('phone', ''), 'tel', required=False, note='Optional') }}
+            {{ au.field('password', 'Password', 'fa-lock', 'password', '', 'new-password', note='8 characters or more', minlength=8) }}
+            <button type="submit" class="au-submit"><i class="fas fa-paper-plane" aria-hidden="true"></i>Create account</button>
+        </form>
+        <div class="au-alt">
+            <p>Already have an account?</p>
+            <a class="au-outline" href="{{ url_for('member_login') }}"><i class="fas fa-right-to-bracket" aria-hidden="true"></i>Log in</a>
         </div>
     </div>
-</section>
-
-<style>
-.auth-section {
-    padding: 60px 0;
-    background: var(--black);
-}
-
-.auth-box {
-    max-width: 500px;
-    margin: 0 auto;
-    background: var(--dark);
-    border: 1px solid #222;
-    border-radius: 20px;
-    padding: 40px;
-}
-
-.auth-form {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.form-group label {
-    font-size: 0.85rem;
-    color: var(--gray-light);
-    font-weight: 500;
-}
-
-.form-group input,
-.form-group select {
-    padding: 12px 16px;
-    background: var(--darker);
-    border: 1px solid #333;
-    border-radius: 10px;
-    color: var(--white);
-    font-size: 0.9rem;
-    outline: none;
-}
-
-.form-group input:focus,
-.form-group select:focus {
-    border-color: var(--gold);
-}
-
-.group-display {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 16px;
-    background: var(--darker);
-    border: 1px solid var(--gold);
-    border-radius: 10px;
-    color: var(--gray-light);
-    font-size: 0.9rem;
-}
-
-.group-display i {
-    font-size: 1.1rem;
-}
-
-.auth-redirect {
-    text-align: center;
-    margin-top: 24px;
-    color: var(--gray);
-    font-size: 0.85rem;
-}
-
-.auth-redirect a {
-    color: var(--gold);
-    text-decoration: none;
-}
-
-.auth-redirect a:hover {
-    text-decoration: underline;
-}
-</style>
-
+</div>
 {% endblock %}

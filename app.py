@@ -553,11 +553,6 @@ def member_signup():
             'is_contacted': False
         })
         
-        if group_id:
-            flash('Join request sent! The group leader will review and approve your membership.', 'info')
-        else:
-            flash('Welcome to the family! Browse groups to join one.', 'success')
-        
         # Log them in but with no group (pending approval)
         # We'll create a member record but keep them inactive until approved
         result = supabase_insert('members', {
@@ -603,7 +598,7 @@ def member_login():
                 return redirect(target)
             return redirect(url_for('member_dashboard'))
         
-        return render_template('member-login.html', error='Invalid email or password.')
+        return render_template('member-login.html', error="That email and password don't match.")
     
     return render_template('member-login.html')
 
@@ -675,21 +670,12 @@ def member_dashboard():
         session.pop('member_name', None)
         return redirect(url_for('member_login'))
     
-    # Check if member has a pending join request
-    if member:
-        pending_requests = supabase_get('group_join_requests', {
-            'email': f'eq.{member["email"]}',
-            'is_contacted': 'eq.false'
-        })
-        
-        if pending_requests and member.get('status') == 'pending':
-            flash('Your membership request is pending approval by the group leader.', 'warning')
-            return render_template('member-pending.html', member=member, pending_request=pending_requests[0])
-    
-    # Check if member is approved
-    if member and member.get('status') != 'active':
-        flash('Your membership is pending approval by the group leader.', 'warning')
-        return render_template('member-pending.html', member=member)
+    # Not approved yet: show where their request has got to
+    if member.get('status') != 'active':
+        requests = supabase_get('group_join_requests', {'email': f'eq.{member["email"]}', 'order': 'created_at.desc'})
+        wanted = requests[0].get('group_id') if requests else None
+        group = next((g for g in get_family_groups() if g['id'] == wanted), None)
+        return render_template('member-pending.html', member=member, group=group)
     
     # One page for "inside my group"
     if any(g['id'] == member.get('group_id') for g in get_family_groups()):
