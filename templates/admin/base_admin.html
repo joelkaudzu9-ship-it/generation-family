@@ -23,7 +23,10 @@
     </header>
 
     <aside class="sidebar" id="sidebar">
-        <a href="/admin" class="brand"><img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt=""> TGF Admin</a>
+        <div class="side-head">
+            <a href="/admin" class="brand"><img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt=""> TGF Admin</a>
+            <button type="button" class="icon-button side-close" id="menuClose" aria-label="Close menu"><i class="fas fa-xmark"></i></button>
+        </div>
         <nav>
             <a href="/admin" class="side-link{% if here in ('/admin', '/admin/') %} current{% endif %}"><i class="fas fa-chart-simple"></i> Dashboard</a>
             {% for heading, items in admin_nav %}
@@ -245,6 +248,7 @@
                 if (el) el.addEventListener('click', function () { set(true); });
             });
             document.getElementById('scrim').addEventListener('click', function () { set(false); });
+            document.getElementById('menuClose').addEventListener('click', function () { set(false); });
             document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
         })();
 

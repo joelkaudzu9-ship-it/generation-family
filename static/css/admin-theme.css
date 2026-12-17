@@ -97,3 +97,19 @@ a.stat:hover { border-color: var(--gold); }
 
 .admin-main h1 { font-family: inherit; font-weight: 700; color: var(--white); }
 @media (max-width: 900px) { .admin-main { padding-top: 18px !important; } }
+
+/* Phone menu fills the screen; only the links scroll, the top bars stay put */
+.side-head { display: flex; align-items: center; justify-content: space-between; }
+.side-close { display: none; }
+@media (max-width: 900px) {
+    .topbar { position: fixed; top: 0; left: 0; right: 0; height: 61px; }
+    .admin-main { padding-top: 78px !important; }
+    .sidebar { inset: 0; width: 100%; height: 100vh; height: 100dvh; z-index: 220; gap: 0; padding: 0; overflow: hidden; border: 0; transform: translateY(-12px); opacity: 0; transition: opacity .25s, transform .25s, visibility .25s; }
+    body.menu-open .sidebar { transform: none; opacity: 1; }
+    .side-head { flex-shrink: 0; height: 61px; padding: 0 14px; border-bottom: 1px solid var(--line); }
+    .side-head .brand { padding: 0; }
+    .side-close { display: flex; }
+    .sidebar nav { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 18px 20px; }
+    .sidebar .side-link { font-size: 1.05rem; }
+    .side-foot { flex-shrink: 0; display: grid; grid-template-columns: 1fr 1fr; padding: 8px 18px calc(10px + env(safe-area-inset-bottom)); }
+}
