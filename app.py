@@ -481,52 +481,6 @@ def submit_join_request(group_id):
         flash('Request sent. The group leader will get in touch.', 'success')
     return redirect(url_for('family_group_detail', group_id=group_id))
 
-@app.route('/family-groups/<int:group_id>/request-join', methods=['POST'])
-@login_required
-def request_join_group(group_id):
-    member_id = session['member_id']
-    
-    # Get member details
-    members = supabase_get('members', {'id': f'eq.{member_id}'})
-    member = members[0] if members else None
-    
-    if not member:
-        flash('Member not found.', 'error')
-        return redirect(url_for('family_groups'))
-    
-    # Check if already has a group
-    if member.get('group_id'):
-        flash('You are already a member of a family group.', 'error')
-        return redirect(url_for('family_groups'))
-    
-    # Check if already requested this group
-    existing = supabase_get('group_join_requests', {
-        'email': f'eq.{member["email"]}',
-        'group_id': f'eq.{group_id}'
-    })
-    
-    if existing and len(existing) > 0:
-        flash('You already have a pending request for this group.', 'info')
-        return redirect(url_for('family_groups'))
-    
-    # Get group info for the flash message
-    group = supabase_get_one('family_groups', group_id)
-    group_name = group['name'] if group else 'the group'
-    
-    # Create join request
-    supabase_insert('group_join_requests', {
-        'group_id': group_id,
-        'name': member['full_name'],
-        'email': member['email'],
-        'phone': member.get('phone', ''),
-        'member_id': member_id,
-        'message': f'Member {member["full_name"]} requested to join {group_name}.',
-        'is_contacted': False
-    })
-    
-    flash(f'Join request sent to {group_name}! The group leader will review your request.', 'success')
-    return redirect(url_for('family_groups'))
-
 @app.route('/family-groups/<int:group_id>')
 def family_group_detail(group_id):
     groups = get_family_groups()

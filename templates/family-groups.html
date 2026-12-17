@@ -1,77 +1,80 @@
 {% extends "base.html" %}
 {% block title %}Family Groups — The Generation Family{% endblock %}
 
-{% block content %}
-<section class="pg-hero" {% if section_images.get('family-groups') %}style="background-image: linear-gradient(90deg, rgba(10,10,10,.94), rgba(10,10,10,.6)), url('{{ section_images.get('family-groups') }}');"{% endif %}>
-    <div class="pg-wrap">
-        <p class="pg-eyebrow">Belong somewhere</p>
-        <h1>Family Groups</h1>
-        <p class="pg-sub">Small gatherings across cities where we pray, study the Word and share life.</p>
-    </div>
-</section>
+{% macro small(url, width) %}{{ url|replace('/image/upload/', '/image/upload/f_auto,q_auto,c_limit,w_' ~ width ~ '/') }}{% endmacro %}
 
-<section class="pg-body">
-    <div class="pg-wrap">
-        {% if groups %}
-        <div class="grp-grid">
-            {% for group in groups %}
-            <article class="grp-card">
-                {% if group.photo_url %}<img class="grp-photo" src="{{ group.photo_url }}" alt="" loading="lazy">{% endif %}
-                <div class="grp-body">
-                    {% if group.city %}<p class="pg-eyebrow">{{ group.city }}</p>{% endif %}
-                    <h2><a href="/family-groups/{{ group.id }}">{{ group.name }}</a></h2>
-                    <ul>
-                        {% if group.meeting_time %}<li><i class="fas fa-clock"></i> {{ group.meeting_time }}</li>{% endif %}
-                        {% if group.leader %}<li><i class="fas fa-user"></i> Led by {{ group.leader }}</li>{% endif %}
-                    </ul>
-                </div>
-                <div class="grp-actions">
-                <!-- Different buttons based on user state -->
-                {% if session.get('member_id') %}
-                    {% set current_member = current_member if current_member else None %}
-                    
-                    {% set has_pending = false %}
-                    {% if pending_requests and group.id in pending_requests %}
-                        {% set has_pending = true %}
-                    {% endif %}
-                    
-                    {% if current_member and current_member.group_id == group.id %}
-                        <a href="/member/dashboard" class="member-badge-link">
-                            <i class="fas fa-check-circle"></i> Your Group → Go to Dashboard
-                        </a>
-                    {% elif has_pending %}
-                        <div class="pending-badge">
-                            <i class="fas fa-clock"></i> Request Sent - Pending Approval
-                        </div>
-                    {% elif current_member and current_member.group_id %}
-                        <div class="other-group-badge">
-                            Already in another group
-                        </div>
-                    {% else %}
-                        <form method="POST" action="/family-groups/{{ group.id }}/request-join" style="width:100%;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="join-btn">Request to Join</button>
-                        </form>
-                    {% endif %}
-                {% else %}
-                    <a href="/member/signup?group_id={{ group.id }}" class="join-btn">Join This Group</a>
-                {% endif %}
-                </div>
-            </article>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="empty-state-page">
-            <i class="fas fa-users"></i>
-            <h3>Family Groups Launching Soon</h3>
-            <p>Connect with a group near you. Groups will appear here as they form.</p>
+{% block content %}
+{% set fallbacks = ['community-prayer', 'community-celebration', 'community-listening', 'ministry-singing', 'ministry-worship-stage'] %}
+{% set mine = None %}
+{% if current_member and current_member.status == 'active' %}
+    {% set mine = groups|selectattr('id', 'equalto', current_member.group_id)|first|default(None) %}
+{% endif %}
+{% set others = groups|rejectattr('id', 'equalto', mine.id if mine else None)|list %}
+{% set cities = others|map(attribute='city')|select|unique|sort|list %}
+
+<div class="gl">
+    <div class="gl-wrap">
+        <header class="gl-head">
+            <h1>Find your family</h1>
+            <p>Small gatherings where we pray, study the Word and share life. Choose the one near you.</p>
+        </header>
+
+        {% if mine %}
+        <a class="gl-mine" href="{{ url_for('family_group_detail', group_id=mine.id) }}">
+            <img src="{{ small(mine.photo_url, 200) if mine.photo_url else url_for('static', filename='images/community/community-prayer.webp') }}" alt="">
+            <span><small>Your family group</small><b>{{ mine.name }}</b></span>
+            <span class="gl-go"><i class="fas fa-arrow-right"></i></span>
+        </a>
+        {% endif %}
+
+        {% if others %}
+        {% if cities|length > 1 %}
+        <div class="gl-chips" role="group" aria-label="Filter by city">
+            <button type="button" class="gl-chip" data-city="" aria-pressed="true">All</button>
+            {% for city in cities %}<button type="button" class="gl-chip" data-city="{{ city }}" aria-pressed="false">{{ city }}</button>{% endfor %}
         </div>
         {% endif %}
 
-        <div class="pg-cta">
-            <h2>Don't see a group near you?</h2>
-            <p>We're planting new groups regularly. Contact us to start one in your area.</p>
-            <a href="/contact" class="btn-outline">Contact Us</a>
+        <div class="gl-cards">
+            {% for group in others %}
+            {% set photo = small(group.photo_url, 800) if group.photo_url else url_for('static', filename='images/community/' ~ fallbacks[loop.index0 % fallbacks|length] ~ '.webp') %}
+            <a class="gl-card" data-city="{{ group.city or '' }}" href="{{ url_for('family_group_detail', group_id=group.id) }}">
+                <div class="gl-pic">
+                    <img src="{{ photo }}" alt="" loading="lazy">
+                    {% if group.city %}<span class="gl-city"><i class="fas fa-location-dot"></i>{{ group.city }}</span>{% endif %}
+                    <h2>{{ group.name }}</h2>
+                </div>
+                <div class="gl-facts">
+                    {% if group.meeting_time %}<div><i class="fas fa-calendar-day"></i><span>{{ group.meeting_time }}</span></div>{% endif %}
+                    {% if group.meeting_location %}<div><i class="fas fa-map-pin"></i><span>{{ group.meeting_location }}</span></div>{% endif %}
+                    {% if group.leader %}<div><i class="fas fa-user"></i><span>Led by {{ group.leader }}</span></div>{% endif %}
+                </div>
+                <div class="gl-foot">
+                    {% if pending_requests and group.id in pending_requests %}<span class="gl-waiting"><i class="fas fa-hourglass-half"></i>Waiting for approval</span>{% else %}<span>View group</span>{% endif %}
+                    <span class="gl-go"><i class="fas fa-arrow-right"></i></span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% elif not mine %}
+        <p class="gl-empty">No groups are listed yet. They will appear here as they form.</p>
+        {% endif %}
+
+        <div class="gl-none">
+            <h2>No group near you?</h2>
+            <p>Tell us where you are and we'll help you start one.</p>
+            <a class="btn-gold" href="{{ url_for('contact') }}"><i class="fas fa-envelope"></i>Contact us</a>
         </div>
     </div>
-</section>
+</div>
+
+<script>
+document.querySelectorAll('.gl-chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+        var city = chip.dataset.city;
+        document.querySelectorAll('.gl-chip').forEach(function (other) { other.setAttribute('aria-pressed', other === chip); });
+        document.querySelectorAll('.gl-card').forEach(function (card) { card.hidden = city !== '' && card.dataset.city !== city; });
+    });
+});
+</script>
 {% endblock %}
