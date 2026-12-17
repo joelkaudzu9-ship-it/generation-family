@@ -15,6 +15,7 @@
 
 {% block content %}
 <h1>{% if edit_event %}Edit{% else %}Add{% endif %} Event</h1>
+<p class="page-note">Keep upcoming gatherings clear, accurate and easy for the community to find.</p>
 
 <form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/events"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if edit_event %}<input type="hidden" name="event_id" value="{{ edit_event.id }}"><input type="hidden" name="existing_image_url" value="{{ edit_event.image_url }}">{% endif %}
@@ -32,7 +33,7 @@
 
 <hr class="admin-divider">
 
-<h2>All Events ({{ events|length }})</h2>
+<div class="admin-list-heading"><div><p class="eyebrow">CALENDAR</p><h2>All Events <span class="heading-count">{{ events|length }}</span></h2></div><p class="muted">Manage event details and dates.</p></div>
 {% if events %}
 <div class="admin-table-wrapper">
     <table class="admin-table">
@@ -40,11 +41,11 @@
         <tbody>
             {% for e in events %}
             <tr>
-                <td><strong>{{ e.title }}</strong></td>
-                <td>{{ e.event_date or '—' }}</td>
-                <td>{{ e.event_time or '—' }}</td>
-                <td>{{ e.location or '—' }}</td>
-                <td class="actions-cell">
+                <td data-label="Title"><strong>{{ e.title }}</strong></td>
+                <td data-label="Date">{{ e.event_date or '—' }}</td>
+                <td data-label="Time">{{ e.event_time or '—' }}</td>
+                <td data-label="Location">{{ e.location or '—' }}</td>
+                <td class="actions-cell" data-label="Actions">
                     <a href="/admin/events/{{ e.id }}/edit" class="btn-edit"><i class="fas fa-edit"></i> Edit</a>
                     <form method="POST" action="/admin/events/{{ e.id }}/delete" class="delete-form" data-name="{{ e.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button>
