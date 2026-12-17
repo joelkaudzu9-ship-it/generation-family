@@ -226,6 +226,7 @@ def send_group_approval_email(email, name, group_name):
             <h1 style="color:#D4AF37; text-align:center;">Welcome to {group_name}!</h1>
             <p style="text-align:center; font-size:16px; color:#ccc;">Hi {name},</p>
             <p style="text-align:center; font-size:16px; color:#ccc;">Your request to join <strong style="color:#D4AF37;">{group_name}</strong> has been approved. You are now part of the family!</p>
+            <p style="text-align:center; font-size:14px; color:#ccc;">Log in with this email to see your group. If you have not set a password yet, use <a href="https://generation-family.onrender.com/member/forgot-password" style="color:#D4AF37;">Forgot your password</a>.</p>
             <div style="text-align:center; margin:30px 0;">
                 <a href="https://generation-family.onrender.com/family-groups" style="background:#D4AF37; color:#000; padding:12px 30px; text-decoration:none; border-radius:50px; font-weight:bold;">View Your Groups</a>
             </div>

@@ -1,159 +1,142 @@
 {% extends "base.html" %}
 {% block title %}{{ group.name }} — Family Groups{% endblock %}
 
+{% macro small(url, width) %}{{ url|replace('/image/upload/', '/image/upload/f_auto,q_auto,c_limit,w_' ~ width ~ '/') }}{% endmacro %}
+{% macro initials(name) %}{% for part in (name or '?').split()[:2] %}{{ part[0]|upper }}{% endfor %}{% endmacro %}
+
 {% block content %}
+{% set leader = group.leader or 'your group leader' %}
+{% set map_url = group.location_map_url if group.location_map_url and group.location_map_url.startswith('http') else None %}
+{% set can_ask = state in ('guest', 'open') %}
+{% set has_details = group.meeting_time or group.meeting_location %}
 
-<section class="page-header" {% if section_images.get('family-groups') %}style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{{ section_images.get('family-groups') }}'); background-size: cover; background-position: center;"{% endif %}>
-    <div class="container">
-        <h1 class="page-title">{{ group.name }}</h1>
-        <p class="page-subtitle">{{ group.city }}{% if group.leader %} — Led by {{ group.leader }}{% endif %}</p>
-    </div>
-</section>
+<div class="fg">
+    <header class="fg-head">
+        <a class="fg-back" href="{{ url_for('family_groups') }}">← All family groups</a>
+        {% if group.photo_url %}<img class="fg-cover" src="{{ small(group.photo_url, 1200) }}" alt="">{% endif %}
+        <h1>{{ group.name }}</h1>
+        <div class="fg-lead">
+            {% if group.leader_photo %}<img class="fg-av" src="{{ small(group.leader_photo, 120) }}" alt="">{% else %}<span class="fg-av" aria-hidden="true">{{ initials(group.leader) }}</span>{% endif %}
+            <span>{{ group.city }}{% if group.leader %} · Led by {{ group.leader }}{% endif %}</span>
+        </div>
+        <div class="fg-actions">
+            {% if state == 'member' and group.whatsapp_link %}<a class="btn-gold" href="{{ group.whatsapp_link }}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i>&nbsp;Open WhatsApp</a>{% endif %}
+            {% if can_ask %}<a class="btn-gold" href="#join">Ask to join</a>{% endif %}
+            {% if map_url %}<a class="btn-outline" href="{{ map_url }}" target="_blank" rel="noopener">Directions</a>{% endif %}
+        </div>
+    </header>
 
-<section class="group-detail">
-    <div class="container">
-        <div class="group-detail-grid">
-            <div class="group-main">
-                <!-- Public: Always visible -->
-                <div class="group-info-card">
-                    <h3>Meeting Details</h3>
-                    {% if group.meeting_time %}<p><i class="fas fa-clock gold-text"></i> {{ group.meeting_time }}</p>{% endif %}
-                    {% if group.meeting_location %}<p><i class="fas fa-map-marker-alt gold-text"></i> {{ group.meeting_location }}</p>{% endif %}
-                    {% if group.location_map_url %}
-                    <a href="{{ group.location_map_url }}" target="_blank" class="btn-outline" style="margin-top:12px;display:inline-flex;align-items:center;gap:6px;">
-                        <i class="fas fa-map"></i> Open in Maps
-                    </a>
-                    {% endif %}
-                </div>
+    <div class="fg-grid">
+        {% if state == 'member' and announcements %}
+        <aside class="fg-side">
+            <div class="fg-panel">
+                <h2>{{ announcements[0].title }}</h2>
+                {% if announcements[0].content %}<p>{{ announcements[0].content }}</p>{% endif %}
+                <small>Announcement{% if announcements[0].created_at %}, {{ announcements[0].created_at|nice_date }}{% endif %}</small>
+            </div>
+        </aside>
+        {% elif state != 'member' and has_details %}
+        <aside class="fg-side">
+            <div class="fg-panel">
+                <h2>When and where</h2>
+                {% if group.meeting_time %}<div class="fg-row"><i class="fas fa-clock"></i><span>{{ group.meeting_time }}</span></div>{% endif %}
+                {% if group.meeting_location %}<div class="fg-row"><i class="fas fa-map-marker-alt"></i><span>{{ group.meeting_location }}</span></div>{% endif %}
+            </div>
+        </aside>
+        {% endif %}
 
-                {% if group.what_to_expect %}
-                <div class="group-info-card">
-                    <h3>What to Expect</h3>
-                    <p>{{ group.what_to_expect }}</p>
-                </div>
-                {% endif %}
+        <div class="fg-main">
+        {% if state == 'member' %}
+            {% if announcements|length > 1 %}
+            <section>
+                <h2>Earlier announcements</h2>
+                {% for a in announcements[1:] %}
+                <article class="fg-post">
+                    <h3>{{ a.title }}</h3>
+                    {% if a.created_at %}<small>{{ a.created_at|nice_date }}</small>{% endif %}
+                    {% if a.content %}<p>{{ a.content }}</p>{% endif %}
+                </article>
+                {% endfor %}
+            </section>
+            {% endif %}
 
-                {% if group.description %}
-                <div class="group-info-card">
-                    <h3>About This Group</h3>
-                    <p>{{ group.description }}</p>
-                </div>
-                {% endif %}
+            {% if posts %}
+            <section>
+                <h2>Updates</h2>
+                {% for post in posts %}
+                <article class="fg-post">
+                    {% if post.image_url %}<img src="{{ small(post.image_url, 1000) }}" alt="" loading="lazy">{% endif %}
+                    <h3>{{ post.title }}</h3>
+                    <small>{{ post.author_name }}{% if post.created_at %}, {{ post.created_at|nice_date }}{% endif %}</small>
+                    {% if post.content %}<p>{{ post.content }}</p>{% endif %}
+                </article>
+                {% endfor %}
+            </section>
+            {% endif %}
 
-                <!-- Private: Only visible to members -->
-                {% if is_member %}
-                {% if announcements %}
-                <div class="group-info-card">
-                    <h3>Announcements</h3>
-                    {% for a in announcements %}
-                    <div class="announcement-item">
-                        <strong>{{ a.title }}</strong>
-                        <span class="announcement-date">{{ a.created_at[:10] if a.created_at else '' }}</span>
-                        {% if a.content %}<p>{{ a.content }}</p>{% endif %}
-                    </div>
+            {% if gallery %}
+            <section>
+                <h2>Photos</h2>
+                <div class="fg-photos">
+                    {% for img in gallery %}
+                    <a href="{{ img.image_url }}" target="_blank" rel="noopener"><img src="{{ small(img.image_url, 400) }}" alt="{{ img.caption or 'Group photo' }}" loading="lazy"></a>
                     {% endfor %}
                 </div>
-                {% endif %}
+            </section>
+            {% endif %}
 
-                {% if posts %}
-                <div class="group-info-card">
-                    <h3>Posts & Updates</h3>
-                    <div class="group-posts-list">
-                        {% for post in posts %}
-                        <div class="group-post-item">
-                            {% if post.image_url %}
-                            <img src="{{ post.image_url }}" alt="{{ post.title }}" class="group-post-image">
-                            {% endif %}
-                            <h4>{{ post.title }}</h4>
-                            <div class="group-post-meta">
-                                <span>{{ post.author_name }}</span>
-                                <span>{{ post.created_at[:10] if post.created_at else '' }}</span>
-                            </div>
-                            {% if post.content %}<p>{{ post.content }}</p>{% endif %}
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-                {% endif %}
-                {% endif %}
-            </div>
+            {% if not announcements and not posts and not gallery %}
+            <p>Nothing has been posted yet. Updates from {{ leader }} will appear here.</p>
+            {% endif %}
 
-            <div class="group-sidebar">
-                <!-- Leader Info: Always visible -->
-                <div class="sidebar-card">
-                    <h3>Group Leader</h3>
-                    {% if group.leader_photo %}
-                    <img src="{{ group.leader_photo }}" alt="{{ group.leader }}" class="leader-photo">
+            {% if members %}
+            <section>
+                <h2>Members</h2>
+                <details class="fg-people">
+                    <summary>
+                        {% for m in members[:4] %}<span class="fg-av" aria-hidden="true">{{ initials(m.full_name) }}</span>{% endfor %}
+                        <span class="fg-count">See all {{ members|length }}</span>
+                    </summary>
+                    <ul>{% for m in members %}<li>{{ m.full_name }}</li>{% endfor %}</ul>
+                </details>
+            </section>
+            {% endif %}
+
+            {% if has_details %}
+            <section>
+                <h2>When and where</h2>
+                <p>{% if group.meeting_time %}{{ group.meeting_time }}<br>{% endif %}{{ group.meeting_location or '' }}</p>
+            </section>
+            {% endif %}
+        {% else %}
+            {% if group.what_to_expect %}<section><h2>What to expect</h2><p>{{ group.what_to_expect }}</p></section>{% endif %}
+            {% if group.description %}<section><h2>About this group</h2><p>{{ group.description }}</p></section>{% endif %}
+            {% if group.leader_bio %}<section><h2>Your leader</h2><p>{{ group.leader_bio }}</p></section>{% endif %}
+
+            <section id="join" class="fg-panel">
+            {% if state == 'waiting' %}
+                <h2>Waiting for approval</h2>
+                <p>Your request has been sent. {{ group.leader or 'The group leader' }} will review it and get in touch.</p>
+            {% elif state == 'elsewhere' %}
+                <h2>You belong to another group</h2>
+                <p>You can be in one family group at a time. <a href="{{ url_for('contact') }}">Contact us</a> if you want to move.</p>
+            {% else %}
+                <h2>Ask to join</h2>
+                <p>{{ group.leader or 'The group leader' }} will review your request and get in touch.</p>
+                <form method="POST" action="/family-groups/{{ group.id }}/join">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    {% if state == 'guest' %}
+                    <input type="text" name="name" placeholder="Your name" aria-label="Your name" autocomplete="name" required>
+                    <input type="email" name="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
+                    <input type="tel" name="phone" placeholder="Phone (optional)" aria-label="Phone (optional)" autocomplete="tel">
                     {% endif %}
-                    <h4>{{ group.leader or 'TBA' }}</h4>
-                    {% if group.leader_bio %}<p>{{ group.leader_bio }}</p>{% endif %}
-                </div>
-
-                <!-- Member Status -->
-                {% if not session.get('member_id') %}
-                <!-- Not logged in at all -->
-                <div class="sidebar-card">
-                    <h3>Login to Continue</h3>
-                    <p style="color:var(--gray);font-size:0.85rem;margin-bottom:12px;">Login or create an account to join this group.</p>
-                    <a href="/member/login?redirect=/family-groups/{{ group.id }}" class="btn-gold" style="width:100%;display:block;text-align:center;margin-bottom:8px;">Login</a>
-                    <a href="/member/signup" style="color:var(--gold);font-size:0.85rem;text-align:center;display:block;">Create Account</a>
-                </div>
-                
-                {% elif is_member %}
-                <!-- Logged in and IS a member -->
-                <div class="sidebar-card" style="background:rgba(76,175,80,0.1);border-color:rgba(76,175,80,0.3);">
-                    <p style="color:#4caf50;text-align:center;font-size:0.9rem;"><i class="fas fa-check-circle"></i> You are a member</p>
-                </div>
-                
-                {% else %}
-                <!-- Logged in but NOT a member — show join form -->
-                <div class="sidebar-card">
-                    <h3>Request to Join</h3>
-                    <form method="POST" action="/family-groups/{{ group.id }}/join"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <input type="text" name="name" value="{{ session.get('member_name', '') }}" placeholder="Your name" required style="width:100%;padding:10px;margin-bottom:8px;background:#111;border:1px solid #333;color:#fff;border-radius:8px;">
-                        <input type="email" name="email" placeholder="Your email" required style="width:100%;padding:10px;margin-bottom:8px;background:#111;border:1px solid #333;color:#fff;border-radius:8px;">
-                        <input type="text" name="phone" placeholder="Phone (optional)" style="width:100%;padding:10px;margin-bottom:8px;background:#111;border:1px solid #333;color:#fff;border-radius:8px;">
-                        <button type="submit" class="btn-gold" style="width:100%;">Request to Join</button>
-                    </form>
-                </div>
-                {% endif %}
-
-                <!-- WhatsApp: Always visible -->
-                {% if group.whatsapp_link %}
-                <a href="{{ group.whatsapp_link }}" target="_blank" class="whatsapp-join-btn" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;background:#25D366;color:#fff;border-radius:50px;font-weight:600;font-size:0.85rem;text-decoration:none;">
-                    <i class="fab fa-whatsapp"></i> Join WhatsApp Group
-                </a>
-                {% endif %}
-
-                <!-- Members: Only visible to members -->
-                {% if is_member and members %}
-                <div class="sidebar-card">
-                    <h3>Members ({{ members|length }})</h3>
-                    <div class="members-grid">
-                        {% for m in members %}
-                        <div class="member-item">
-                            {% if m.photo_url %}<img src="{{ m.photo_url }}" alt="{{ m.full_name }}">{% else %}<div class="member-placeholder"><i class="fas fa-user"></i></div>{% endif %}
-                            <span>{{ m.full_name }}</span>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-                {% endif %}
-
-                <!-- Gallery: Only visible to members -->
-                {% if is_member and gallery %}
-                <div class="sidebar-card">
-                    <h3>Gallery</h3>
-                    <div class="gallery-grid">
-                        {% for img in gallery %}
-                        <img src="{{ img.image_url }}" alt="{{ img.caption or 'Group photo' }}" class="gallery-thumb">
-                        {% endfor %}
-                    </div>
-                </div>
-                {% endif %}
-            </div>
+                    <button type="submit" class="btn-gold">Send request</button>
+                </form>
+                {% if state == 'guest' %}<p class="fg-login">Already a member? <a href="/member/login?redirect=/family-groups/{{ group.id }}">Log in</a></p>{% endif %}
+            {% endif %}
+            </section>
+        {% endif %}
         </div>
     </div>
-</section>
-
+</div>
 {% endblock %}

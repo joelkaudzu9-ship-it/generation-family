@@ -151,6 +151,15 @@ def linebreaks_filter(value):
             result.append(f'<p>{para}</p>')
     return ''.join(result)
 
+@app.template_filter('nice_date')
+def nice_date_filter(value):
+    try:
+        day = datetime.fromisoformat(str(value)[:10])
+    except ValueError:
+        return ''
+    return f'{day.day} {day:%B}' + ('' if day.year == datetime.now().year else f' {day.year}')
+
+
 @app.template_filter('month_name')
 def month_name_filter(value):
     try:
@@ -440,23 +449,37 @@ def contact():
     success = request.args.get('success') == '1'
     return render_template('contact.html', settings=settings, success=success)
 
+def pending_request(group_id, email):
+    """True if this email already has an unanswered request for this group."""
+    return bool(email) and bool(supabase_get('group_join_requests', {
+        'group_id': f'eq.{group_id}', 'email': f'eq.{email}', 'is_contacted': 'eq.false'}))
+
+
 @app.route('/family-groups/<int:group_id>/join', methods=['POST'])
 def submit_join_request(group_id):
-    name = request.form.get('name')
-    email = request.form.get('email')
-    phone = request.form.get('phone')
-    message = request.form.get('message')
-    
-    if name:
-        supabase_insert('group_join_requests', {
-            'group_id': group_id,
-            'name': name,
-            'email': email,
-            'phone': phone,
-            'message': message
-        })
-        flash('Join request sent! The group leader will contact you.', 'success')
-    return redirect(url_for('family_groups'))
+    if not any(g['id'] == group_id for g in get_family_groups()):
+        return render_template('404.html'), 404
+
+    member = None
+    if session.get('member_id'):
+        found = supabase_get('members', {'id': f'eq.{session["member_id"]}'})
+        member = found[0] if found else None
+
+    if member:
+        data = {'name': member['full_name'], 'email': member['email'], 'phone': member.get('phone') or '', 'member_id': member['id']}
+    else:
+        data = {'name': request.form.get('name', '').strip(), 'email': request.form.get('email', '').strip().lower(),
+                'phone': request.form.get('phone', '').strip()}
+
+    if member and member.get('status') == 'active' and member.get('group_id'):
+        flash('You are already in a family group.', 'info')
+    elif not data['name'] or not data['email']:
+        flash('Enter your name and email.', 'error')
+    else:
+        if not pending_request(group_id, data['email']):
+            supabase_insert('group_join_requests', dict(data, group_id=group_id, is_contacted=False))
+        flash('Request sent. The group leader will get in touch.', 'success')
+    return redirect(url_for('family_group_detail', group_id=group_id))
 
 @app.route('/family-groups/<int:group_id>/request-join', methods=['POST'])
 @login_required
@@ -516,26 +539,32 @@ def family_group_detail(group_id):
     if not group:
         return render_template('404.html'), 404
     
-    announcements = supabase_get('group_announcements', {'group_id': f'eq.{group_id}', 'order': 'created_at.desc', 'limit': '5'})
-    posts = supabase_get('group_posts', {'group_id': f'eq.{group_id}', 'order': 'created_at.desc', 'limit': '10'})
-    gallery = supabase_get('group_gallery', {'group_id': f'eq.{group_id}', 'order': 'uploaded_at.desc', 'limit': '12'})
-    
-    # Get members directly from members table (one-to-one)
-    members = supabase_get('members', {'group_id': f'eq.{group_id}', 'is_active': 'eq.true'})
-    
     viewer = None
     if session.get('member_id'):
         found = supabase_get('members', {'id': f'eq.{session["member_id"]}'})
         viewer = found[0] if found else None
-    is_member = bool(viewer and viewer.get('status') == 'active' and viewer.get('group_id') == group_id)
 
-    return render_template('family-group-detail.html',
-                         group=group,
-                         is_member=is_member,
-                         announcements=announcements,
-                         members=members,
-                         gallery=gallery,
-                         posts=posts)
+    if not viewer:
+        state = 'guest'
+    elif viewer.get('status') == 'active' and viewer.get('group_id') == group_id:
+        state = 'member'
+    elif viewer.get('status') == 'active' and viewer.get('group_id'):
+        state = 'elsewhere'
+    elif pending_request(group_id, viewer.get('email')):
+        state = 'waiting'
+    else:
+        state = 'open'
+
+    # Private content is only loaded for members of this group
+    announcements = posts = gallery = members = []
+    if state == 'member':
+        announcements = supabase_get('group_announcements', {'group_id': f'eq.{group_id}', 'order': 'created_at.desc', 'limit': '5'})
+        posts = supabase_get('group_posts', {'group_id': f'eq.{group_id}', 'order': 'created_at.desc', 'limit': '10'})
+        gallery = supabase_get('group_gallery', {'group_id': f'eq.{group_id}', 'order': 'uploaded_at.desc', 'limit': '12'})
+        members = supabase_get('members', {'group_id': f'eq.{group_id}', 'is_active': 'eq.true'})
+
+    return render_template('family-group-detail.html', group=group, state=state,
+                           announcements=announcements, posts=posts, gallery=gallery, members=members)
 
 # ==================== MEMBER AUTH ====================
 @app.route('/member/signup', methods=['GET', 'POST'])
