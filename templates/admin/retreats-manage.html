@@ -17,7 +17,7 @@
 <h2>All Retreats</h2>
 {% if retreats %}
 <div class="admin-table-wrapper"><table class="admin-table"><thead><tr><th>Title</th><th>Dates</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-{% for r in retreats %}<tr><td><strong>{{ r.title }}</strong></td><td>{{ r.start_date or '—' }}{% if r.end_date %} — {{ r.end_date }}{% endif %}</td><td>{{ r.location or '—' }}</td><td>{% if r.is_upcoming %}<span class="badge badge-success">Upcoming</span>{% else %}<span class="badge">Past</span>{% endif %}</td><td><form method="POST" action="/admin/retreats/{{ r.id }}/delete" class="delete-form" data-name="{{ r.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button></form></td></tr>{% endfor %}
+{% for r in retreats %}<tr><td><strong>{{ r.title }}</strong></td><td>{{ r.start_date or '—' }}{% if r.end_date %} — {{ r.end_date }}{% endif %}</td><td>{{ r.location or '—' }}</td><td>{% if r.is_upcoming %}<span class="badge badge-success">Upcoming</span>{% else %}<span class="badge">Past</span>{% endif %}</td><td><a href="/admin/edit/retreats/{{ r.id }}" class="btn-edit" aria-label="Edit"><i class="fas fa-pen"></i></a> <form method="POST" action="/admin/retreats/{{ r.id }}/delete" class="delete-form" data-name="{{ r.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button></form></td></tr>{% endfor %}
 </tbody></table></div>
 {% else %}<p class="empty-state">No retreats yet.</p>{% endif %}
 {% endblock %}

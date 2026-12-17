@@ -1,0 +1,122 @@
+"""Numbers and navigation for the admin area."""
+from datetime import datetime, timedelta, timezone
+
+from supabase_client import supabase_get
+
+# (group heading, [(label, path, icon, roles)])
+NAV = [
+    ('People', [
+        ('Messages', '/admin/messages', 'fa-inbox', ('admin',)),
+        ('Family Groups', '/admin/family-groups', 'fa-people-roof', ('admin',)),
+        ('Newsletter', '/admin/newsletter', 'fa-paper-plane', ('admin',)),
+        ('Users', '/admin/users', 'fa-user-shield', ('admin',)),
+    ]),
+    ('Content', [
+        ('Sermons', '/admin/sermons', 'fa-microphone-lines', ('admin', 'sermons')),
+        ('Events', '/admin/events', 'fa-calendar-days', ('admin', 'events')),
+        ('Blog', '/admin/blog', 'fa-pen-nib', ('admin', 'blog')),
+        ('Testimonials', '/admin/testimonials', 'fa-quote-left', ('admin', 'testimonials')),
+        ('Ministries', '/admin/ministries', 'fa-church', ('admin', 'ministries')),
+        ('Leadership', '/admin/leadership', 'fa-user-tie', ('admin', 'leadership')),
+        ('Creatives', '/admin/creatives', 'fa-palette', ('admin', 'creatives')),
+        ('Media', '/admin/media', 'fa-photo-film', ('admin', 'media')),
+        ('Marketplace', '/admin/marketplace', 'fa-store', ('admin',)),
+        ('Retreats', '/admin/retreats', 'fa-mountain-sun', ('admin',)),
+    ]),
+    ('Website', [
+        ('Hero Images', '/admin/hero', 'fa-images', ('admin',)),
+        ('Page Banners', '/admin/section-images', 'fa-panorama', ('admin',)),
+        ('Our Story', '/admin/story-sections', 'fa-book-open', ('admin',)),
+        ('Prayer Rhythms', '/admin/prayer-rhythms', 'fa-hands-praying', ('admin',)),
+        ('Giving', '/admin/giving-info', 'fa-hand-holding-heart', ('admin',)),
+        ('FAQs', '/admin/faqs-manage', 'fa-circle-question', ('admin',)),
+        ('Settings', '/admin/settings', 'fa-gear', ('admin',)),
+    ]),
+]
+
+
+def nav_for(roles):
+    groups = []
+    for heading, items in NAV:
+        allowed = [i for i in items if 'admin' in roles or set(i[3]) & set(roles)]
+        if allowed:
+            groups.append((heading, allowed))
+    return groups
+
+
+def _rows(table, params=None):
+    """A failed or missing table shows as unknown instead of breaking the dashboard."""
+    try:
+        return supabase_get(table, params)
+    except Exception:
+        return None
+
+
+def _count(rows):
+    return len(rows) if rows is not None else '–'
+
+
+def _day(row, column='created_at'):
+    return str(row.get(column) or '')[:10]
+
+
+def dashboard_data(roles):
+    today = datetime.now(timezone(timedelta(hours=2))).date()  # Malawi time
+    admin = 'admin' in roles
+    can = lambda role: admin or role in roles
+    data = {'today': f'{today:%A}, {today.day} {today:%B %Y}', 'cards': [], 'growth': [],
+            'groups': [], 'requests': [], 'messages': [], 'events': []}
+
+    def card(label, value, icon, link, note=''):
+        data['cards'].append(dict(label=label, value=value, icon=icon, link=link, note=note))
+
+    if admin:
+        members = _rows('members', {'select': '*'})
+        groups = _rows('family_groups', {'order': 'name.asc'})
+        requests = _rows('group_join_requests', {'order': 'created_at.desc'})
+        messages = _rows('contact_submissions', {'order': 'created_at.desc'})
+        subscribers = _rows('newsletter_subscribers')
+
+        since = (today - timedelta(days=30)).isoformat()
+        new = sum(1 for m in members or [] if _day(m) >= since)
+        card('Members', _count(members), 'fa-users', None, f'{new} new in 30 days' if new else '')
+        card('Family groups', _count(groups), 'fa-people-roof', '/admin/family-groups')
+        unread = None if messages is None else sum(1 for m in messages if not m.get('is_read'))
+        card('Unread messages', '–' if unread is None else unread, 'fa-inbox', '/admin/messages',
+             f'{len(messages)} in total' if messages else '')
+        card('Subscribers', _count(subscribers), 'fa-paper-plane', '/admin/newsletter')
+
+        # Sign-ups per month, last six months
+        year, month, months = today.year, today.month, []
+        for _ in range(6):
+            months.append((year, month))
+            year, month = (year, month - 1) if month > 1 else (year - 1, 12)
+        for year, month in reversed(months):
+            key = f'{year}-{month:02d}'
+            data['growth'].append(dict(label=datetime(year, month, 1).strftime('%b'),
+                                       value=sum(1 for m in members or [] if _day(m).startswith(key))))
+
+        for g in groups or []:
+            data['groups'].append(dict(name=g.get('name'), id=g.get('id'),
+                                       value=sum(1 for m in members or [] if m.get('group_id') == g.get('id'))))
+        data['groups'] = sorted(data['groups'], key=lambda g: -g['value'])[:6]
+
+        # Requests waiting: the person is not yet in the group they asked for
+        names = {g.get('id'): g.get('name') for g in groups or []}
+        joined = {((m.get('email') or '').lower(), m.get('group_id')) for m in members or []}
+        data['requests'] = [dict(r, group=names.get(r.get('group_id'))) for r in requests or []
+                            if r.get('group_id') in names and not r.get('is_contacted')
+                            and ((r.get('email') or '').lower(), r.get('group_id')) not in joined]
+        data['messages'] = (messages or [])[:4]
+
+    if can('sermons'):
+        card('Sermons', _count(_rows('sermons')), 'fa-microphone-lines', '/admin/sermons')
+    if can('events'):
+        events = _rows('events', {'order': 'event_date.asc'})
+        data['events'] = [e for e in events or [] if _day(e, 'event_date') >= today.isoformat()][:4]
+        card('Upcoming events', '–' if events is None else
+             sum(1 for e in events if _day(e, 'event_date') >= today.isoformat()), 'fa-calendar-days', '/admin/events')
+
+    data['growth_max'] = max([g['value'] for g in data['growth']] + [1])
+    data['group_max'] = max([g['value'] for g in data['groups']] + [1])
+    return data

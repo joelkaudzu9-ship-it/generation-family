@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}TGF Admin{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-theme.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
 </head>
@@ -14,28 +15,49 @@
     <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
 
 
-    {% block nav %}
-    <nav class="admin-nav">
-        <h2><a href="/admin"><i class="fas fa-crown gold-text"></i> TGF Admin</a></h2>
-        <button class="hamburger admin-hamburger" id="adminHamburger" aria-label="Menu">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
-        <div class="admin-nav-links" id="adminNavLinks">
-            <a href="/admin">Dashboard</a>
-            <a href="/">View Site</a>
-            <a href="/admin/logout" class="logout-link">Logout</a>
+    {% set here = request.path %}
+    <header class="topbar">
+        <button type="button" class="icon-button" id="menuOpen" aria-label="Open menu" aria-controls="sidebar"><i class="fas fa-bars"></i></button>
+        <a href="/admin" class="brand"><img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt=""> TGF Admin</a>
+        <a href="/" class="icon-button" target="_blank" rel="noopener" aria-label="View site"><i class="fas fa-arrow-up-right-from-square"></i></a>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <a href="/admin" class="brand"><img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt=""> TGF Admin</a>
+        <nav>
+            <a href="/admin" class="side-link{% if here in ('/admin', '/admin/') %} current{% endif %}"><i class="fas fa-chart-simple"></i> Dashboard</a>
+            {% for heading, items in admin_nav %}
+            <p class="side-heading">{{ heading }}</p>
+            {% for label, path, icon, roles in items %}
+            <a href="{{ path }}" class="side-link{% if here.startswith(path) %} current{% endif %}"><i class="fas {{ icon }}"></i> {{ label }}</a>
+            {% endfor %}
+            {% endfor %}
+        </nav>
+        <div class="side-foot">
+            <a href="/" class="side-link" target="_blank" rel="noopener"><i class="fas fa-globe"></i> View site</a>
+            <a href="/admin/logout" class="side-link logout-link"><i class="fas fa-right-from-bracket"></i> Log out</a>
         </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <nav class="tabbar" aria-label="Shortcuts">
+        <a href="/admin" {% if here in ('/admin', '/admin/') %}class="current"{% endif %}><i class="fas fa-chart-simple"></i> Home</a>
+        {% set shortcuts = [] %}
+        {% for heading, items in admin_nav %}{% for item in items %}{% if shortcuts|length < 3 %}{% set _ = shortcuts.append(item) %}{% endif %}{% endfor %}{% endfor %}
+        {% for label, path, icon, roles in shortcuts %}
+        <a href="{{ path }}" {% if here.startswith(path) %}class="current"{% endif %}><i class="fas {{ icon }}"></i> {{ label.split(' ')[-1] }}</a>
+        {% endfor %}
+        <button type="button" id="menuMore"><i class="fas fa-ellipsis"></i> More</button>
     </nav>
-    {% endblock %}
 
     <main class="admin-main">
         {% include "admin/upload-progress.html" %}
         {% block content %}{% endblock %}
     </main>
 
+    {% if not request.headers.get('X-Requested-With') %}
     <script type="application/json" id="adminServerToastMessages">{{ get_flashed_messages(with_categories=true)|tojson }}</script>
+    {% endif %}
 
     <script>
         function showToast(message, type) {
@@ -208,29 +230,40 @@
                 });
                 
                 xhr.open('POST', form.getAttribute('action') || window.location.href);
+                xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
                 xhr.send(formData);
             });
         });
     </script>
     <script>
-        // Admin mobile hamburger menu
-        var adminHamburger = document.getElementById('adminHamburger');
-        var adminNavLinks = document.getElementById('adminNavLinks');
-        
-        if (adminHamburger && adminNavLinks) {
-            adminHamburger.addEventListener('click', function() {
-                this.classList.toggle('active');
-                adminNavLinks.classList.toggle('active');
+        // Slide-in menu on small screens
+        (function () {
+            var body = document.body;
+            function set(open) { body.classList.toggle('menu-open', open); }
+            ['menuOpen', 'menuMore'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) el.addEventListener('click', function () { set(true); });
             });
-            
-            // Close menu when clicking a link
-            adminNavLinks.querySelectorAll('a').forEach(function(link) {
-                link.addEventListener('click', function() {
-                    adminHamburger.classList.remove('active');
-                    adminNavLinks.classList.remove('active');
-                });
+            document.getElementById('scrim').addEventListener('click', function () { set(false); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+        })();
+
+        // Label table cells so rows can stack as cards on phones
+        document.querySelectorAll('.admin-table').forEach(function (table) {
+            var heads = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+            table.querySelectorAll('tbody tr').forEach(function (row) {
+                Array.prototype.forEach.call(row.children, function (cell, i) { cell.setAttribute('data-label', heads[i] || ''); });
             });
-        }
+        });
+
+        // Ask before deleting anything
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (/(delete|remove)/.test(form.getAttribute('action') || '') &&
+                !window.confirm('Delete ' + (form.dataset.name || 'this item') + '? This cannot be undone.')) {
+                e.preventDefault();
+            }
+        }, true);
     </script>
 </body>
 </html>

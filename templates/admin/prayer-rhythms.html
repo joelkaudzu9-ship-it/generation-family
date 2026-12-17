@@ -57,7 +57,7 @@
                 <td>{{ rhythm.display_order }}</td>
                 <td><strong>{{ rhythm.title }}</strong></td>
                 <td>
-                    <form method="POST" action="/admin/prayer-rhythms/{{ rhythm.id }}/delete" class="delete-form" data-name="{{ rhythm.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <a href="/admin/edit/prayer-rhythms/{{ rhythm.id }}" class="btn-edit" aria-label="Edit"><i class="fas fa-pen"></i></a> <form method="POST" action="/admin/prayer-rhythms/{{ rhythm.id }}/delete" class="delete-form" data-name="{{ rhythm.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button>
                     </form>
                 </td>

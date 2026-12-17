@@ -15,7 +15,7 @@
 <h2>Current Methods</h2>
 {% if methods %}
 <div class="admin-table-wrapper"><table class="admin-table"><thead><tr><th>Order</th><th>Method</th><th>Details</th><th>Actions</th></tr></thead><tbody>
-{% for m in methods %}<tr><td>{{ m.display_order }}</td><td><strong>{{ m.method }}</strong></td><td>{{ m.details }}</td><td><form method="POST" action="/admin/giving-info/{{ m.id }}/delete" class="delete-form" data-name="{{ m.method }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button></form></td></tr>{% endfor %}
+{% for m in methods %}<tr><td>{{ m.display_order }}</td><td><strong>{{ m.method }}</strong></td><td>{{ m.details }}</td><td><a href="/admin/edit/giving-info/{{ m.id }}" class="btn-edit" aria-label="Edit"><i class="fas fa-pen"></i></a> <form method="POST" action="/admin/giving-info/{{ m.id }}/delete" class="delete-form" data-name="{{ m.method }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button></form></td></tr>{% endfor %}
 </tbody></table></div>
 {% else %}<p class="empty-state">No methods yet.</p>{% endif %}
 {% endblock %}

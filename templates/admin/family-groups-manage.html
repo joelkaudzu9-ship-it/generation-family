@@ -78,7 +78,7 @@
                 <td>{% if g.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-draft">Inactive</span>{% endif %}</td>
                 <td class="actions-cell">
                     <a href="/admin/family-groups/{{ g.id }}/manage" class="btn-edit"><i class="fas fa-cog"></i> Manage</a>
-                    <form method="POST" action="/admin/family-groups/{{ g.id }}/delete" class="delete-form" data-name="{{ g.name }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <a href="/admin/edit/family-groups/{{ g.id }}" class="btn-edit" aria-label="Edit"><i class="fas fa-pen"></i></a> <form method="POST" action="/admin/family-groups/{{ g.id }}/delete" class="delete-form" data-name="{{ g.name }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button>
                     </form>
                 </td>

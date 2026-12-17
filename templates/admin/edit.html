@@ -1,0 +1,22 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Edit {{ label }} — TGF Admin{% endblock %}
+{% block content %}
+<h1>Edit {{ label }}</h1>
+<form method="POST" class="admin-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for column, text, type in fields %}
+    <div class="form-group">
+        {% if type == 'checkbox' %}
+        <label class="checkbox-label"><input type="checkbox" name="{{ column }}" value="true" {% if record.get(column) %}checked{% endif %}> {{ text }}</label>
+        {% elif type == 'textarea' %}
+        <label for="{{ column }}">{{ text }}</label>
+        <textarea id="{{ column }}" name="{{ column }}" rows="5">{{ record.get(column) or '' }}</textarea>
+        {% else %}
+        <label for="{{ column }}">{{ text }}</label>
+        <input id="{{ column }}" type="{{ type }}" name="{{ column }}" value="{{ record.get(column) if record.get(column) is not none else '' }}">
+        {% endif %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn-save">Save changes</button>
+    <a href="{{ back }}" class="btn-cancel">Cancel</a>
+</form>
+{% endblock %}
