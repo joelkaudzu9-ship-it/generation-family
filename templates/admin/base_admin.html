@@ -30,11 +30,11 @@
             <button type="button" class="icon-button side-close" id="menuClose" aria-label="Close menu"><i class="fas fa-xmark"></i></button>
         </div>
         <nav>
-            <a href="/admin" class="side-link{% if here in ('/admin', '/admin/') %} current{% endif %}"><i class="fas fa-chart-simple"></i> Dashboard</a>
+            <a href="/admin" class="side-link{% if here in ('/admin', '/admin/') %} current{% endif %}"{% if here in ('/admin', '/admin/') %} aria-current="page"{% endif %}><i class="fas fa-chart-simple"></i> Dashboard</a>
             {% for heading, items in admin_nav %}
             <p class="side-heading">{{ heading }}</p>
             {% for label, path, icon, roles in items %}
-            <a href="{{ path }}" class="side-link{% if here.startswith(path) %} current{% endif %}"><i class="fas {{ icon }}"></i> {{ label }}</a>
+            <a href="{{ path }}" class="side-link{% if here.startswith(path) %} current{% endif %}"{% if here.startswith(path) %} aria-current="page"{% endif %}><i class="fas {{ icon }}"></i> {{ label }}</a>
             {% endfor %}
             {% endfor %}
         </nav>
