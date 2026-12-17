@@ -56,7 +56,7 @@
 <h2>All Users ({{ users|length }})</h2>
 {% if users %}
 <div class="admin-table-wrapper">
-    <table class="admin-table">
+    <table class="admin-table" data-mobile-cards>
         <thead><tr><th>Name</th><th>Username</th><th>Roles</th><th>Department</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
             {% for user in users %}
