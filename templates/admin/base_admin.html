@@ -17,12 +17,12 @@
 
     {% set here = request.path %}
     <header class="topbar">
-        <button type="button" class="icon-button" id="menuOpen" aria-label="Open menu" aria-controls="sidebar"><i class="fas fa-bars"></i></button>
+        <button type="button" class="icon-button" id="menuOpen" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><i class="fas fa-bars"></i></button>
         <a href="/admin" class="brand"><img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt=""> TGF Admin</a>
         <a href="/" class="icon-button" target="_blank" rel="noopener" aria-label="View site"><i class="fas fa-arrow-up-right-from-square"></i></a>
     </header>
 
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
         <div class="side-head">
             <a href="/admin" class="brand"><img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt=""> TGF Admin</a>
             <button type="button" class="icon-button side-close" id="menuClose" aria-label="Close menu"><i class="fas fa-xmark"></i></button>
@@ -38,7 +38,7 @@
         </nav>
         <div class="side-foot">
             <a href="/" class="side-link" target="_blank" rel="noopener"><i class="fas fa-globe"></i> View site</a>
-            <a href="/admin/logout" class="side-link logout-link"><i class="fas fa-right-from-bracket"></i> Log out</a>
+            <form method="POST" action="/admin/logout" class="logout-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="side-link logout-link"><i class="fas fa-right-from-bracket"></i> Log out</button></form>
         </div>
     </aside>
     <div class="scrim" id="scrim"></div>
@@ -52,6 +52,18 @@
         {% endfor %}
         <button type="button" id="menuMore"><i class="fas fa-ellipsis"></i> More</button>
     </nav>
+
+    <dialog class="admin-modal" id="adminConfirmModal" aria-labelledby="adminModalTitle" aria-describedby="adminModalMessage">
+        <form method="dialog" class="admin-modal-card">
+            <div class="admin-modal-icon"><i class="fas fa-shield-halved" aria-hidden="true"></i></div>
+            <h2 id="adminModalTitle">Are you sure?</h2>
+            <p id="adminModalMessage">Please confirm this action.</p>
+            <div class="admin-modal-actions">
+                <button type="submit" value="cancel" class="btn-modal-secondary">Cancel</button>
+                <button type="submit" value="confirm" class="btn-modal-danger" id="adminModalConfirm">Continue</button>
+            </div>
+        </form>
+    </dialog>
 
     <main class="admin-main">
         {% include "admin/upload-progress.html" %}
@@ -242,7 +254,15 @@
         // Slide-in menu on small screens
         (function () {
             var body = document.body;
-            function set(open) { body.classList.toggle('menu-open', open); }
+            var opener = document.getElementById('menuOpen');
+            var closer = document.getElementById('menuClose');
+            function set(open) {
+                var wasOpen = body.classList.contains('menu-open');
+                body.classList.toggle('menu-open', open);
+                if (opener) opener.setAttribute('aria-expanded', String(open));
+                if (open && closer) closer.focus();
+                if (!open && wasOpen && opener) opener.focus();
+            }
             ['menuOpen', 'menuMore'].forEach(function (id) {
                 var el = document.getElementById(id);
                 if (el) el.addEventListener('click', function () { set(true); });
@@ -260,14 +280,70 @@
             });
         });
 
-        // Ask before deleting anything
-        document.addEventListener('submit', function (e) {
-            var form = e.target;
-            if (/(delete|remove)/.test(form.getAttribute('action') || '') &&
-                !window.confirm('Delete ' + (form.dataset.name || 'this item') + '? This cannot be undone.')) {
-                e.preventDefault();
+        // Accessible in-app confirmation modal. Never use native browser dialogs.
+        (function () {
+            var dialog = document.getElementById('adminConfirmModal');
+            if (!dialog) return;
+            var title = document.getElementById('adminModalTitle');
+            var message = document.getElementById('adminModalMessage');
+            var confirmButton = document.getElementById('adminModalConfirm');
+            var pendingForm = null;
+            var pendingButton = null;
+            function openConfirm(form, button) {
+                var action = (form.getAttribute('action') || '').toLowerCase();
+                var destructive = /(delete|remove|reject|disable)/.test(action) ||
+                    (button && button.hasAttribute('data-confirm'));
+                if (!destructive && !form.hasAttribute('data-confirm')) return false;
+                pendingForm = form;
+                pendingButton = button || null;
+                title.textContent = form.dataset.confirmTitle || (action.indexOf('reject') >= 0 ? 'Reject request' : 'Confirm this action');
+                message.textContent = form.dataset.confirm || (button && button.dataset.confirm) ||
+                    ('Are you sure you want to ' + (action.indexOf('remove') >= 0 ? 'remove' : 'delete') +
+                    ' ' + (form.dataset.name || 'this item') + '? This cannot be undone.');
+                confirmButton.textContent = form.dataset.confirmAction || 'Yes, continue';
+                dialog.showModal();
+                confirmButton.focus();
+                return true;
             }
-        }, true);
+            dialog.addEventListener('close', function () {
+                if (dialog.returnValue === 'confirm' && pendingForm) {
+                    var form = pendingForm;
+                    pendingForm = null;
+                    pendingButton = null;
+                    HTMLFormElement.prototype.submit.call(form);
+                    return;
+                }
+                pendingForm = null;
+                pendingButton = null;
+            });
+            document.addEventListener('submit', function (event) {
+                var form = event.target;
+                if (!(form instanceof HTMLFormElement) || form.dataset.confirmed === 'true') return;
+                var submitter = event.submitter;
+                if (openConfirm(form, submitter)) event.preventDefault();
+            }, true);
+            document.addEventListener('click', function (event) {
+                var toggle = event.target.closest('[data-toggle-panel]');
+                var close = event.target.closest('[data-close-panel]');
+                var control = toggle || close;
+                if (!control) return;
+                var id = control.dataset.togglePanel || control.dataset.closePanel;
+                var panel = document.getElementById(id);
+                if (!panel) return;
+                var open = toggle ? panel.hidden : false;
+                panel.hidden = !open;
+                if (toggle) {
+                    control.setAttribute('aria-expanded', String(open));
+                    if (open) {
+                        var field = panel.querySelector('input:not([type=hidden]),textarea,select');
+                        if (field) field.focus();
+                    }
+                }
+            });
+            dialog.addEventListener('click', function (event) {
+                if (event.target === dialog) dialog.close('cancel');
+            });
+        })();
     </script>
     <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
 </body>

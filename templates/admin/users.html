@@ -20,7 +20,7 @@
     <input type="hidden" name="action" value="add">
     <div class="form-row">
         <div class="form-group"><label>Username *</label><input type="text" name="username" required></div>
-        <div class="form-group"><label>Password *</label><input type="text" name="password" required></div>
+        <div class="form-group"><label>Password *</label><input type="password" name="password" minlength="12" autocomplete="new-password" required></div>
     </div>
     <div class="form-row">
         <div class="form-group"><label>Display Name *</label><input type="text" name="display_name" required></div>
@@ -36,6 +36,7 @@
                 <label class="checkbox-label"><input type="checkbox" name="roles" value="testimonials"> Testimonials</label>
                 <label class="checkbox-label"><input type="checkbox" name="roles" value="creatives"> Creatives</label>
                 <label class="checkbox-label"><input type="checkbox" name="roles" value="media"> Media</label>
+                <label class="checkbox-label"><input type="checkbox" name="roles" value="group_leader"> Family Group Leader</label>
             </div>
         </div>
     </div>
@@ -64,18 +65,18 @@
                 <td>{{ user.department or '—' }}</td>
                 <td>{% if user.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-draft">Disabled</span>{% endif %}</td>
                 <td class="actions-cell">
-                    <form method="POST" action="/admin/users" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <form method="POST" action="/admin/users" data-confirm="{% if user.is_active %}Disable {{ user.display_name|e }}? They will be signed out on their next request.{% else %}Enable {{ user.display_name|e }}?{% endif %}" data-confirm-title="{% if user.is_active %}Disable account{% else %}Enable account{% endif %}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="action" value="toggle"><input type="hidden" name="user_id" value="{{ user.id }}">
                         <button type="submit" class="btn-edit small">{% if user.is_active %}Disable{% else %}Enable{% endif %}</button>
                     </form>
                     {% if user.role != 'admin' %}
-                    <form method="POST" action="/admin/users" class="delete-form" data-name="{{ user.display_name }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <form method="POST" action="/admin/users" class="delete-form" data-name="{{ user.display_name }}" data-confirm="Permanently remove {{ user.display_name|e }}? This cannot be undone." data-confirm-title="Remove admin user" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="action" value="delete"><input type="hidden" name="user_id" value="{{ user.id }}">
                         <button type="submit" class="btn-delete small"><i class="fas fa-trash"></i></button>
                     </form>
                     {% endif %}
                     <form method="POST" action="/admin/users/{{ user.id }}/edit" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <input type="password" name="password" placeholder="New password" style="width:120px;padding:4px 8px;margin-right:4px;background:#111;border:1px solid #333;color:#fff;border-radius:4px;font-size:0.7rem;" required>
+                        <input type="password" name="password" minlength="12" autocomplete="new-password" placeholder="New password" style="width:120px;padding:4px 8px;margin-right:4px;background:#111;border:1px solid #333;color:#fff;border-radius:4px;font-size:0.7rem;" required>
                         <button type="submit" class="btn-edit small">Change PW</button>
                     </form>
                 </td>
