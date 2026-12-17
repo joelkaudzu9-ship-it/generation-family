@@ -5,7 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Login — TGF</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-theme.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style id="premium-login-style">
+.admin-login-body{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,rgba(216,184,79,.13),transparent 38rem),#0b0b09}
+.admin-login-box{width:min(100%,440px);padding:clamp(28px,5vw,44px);border:1px solid rgba(226,203,133,.18);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.035),transparent 45%),#14130f;box-shadow:0 30px 100px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.04);animation:adminPageEnter .55s cubic-bezier(.2,.75,.25,1) both}
+.admin-login-logo{width:58px;height:58px;border:1px solid rgba(216,184,79,.25);border-radius:18px;background:rgba(216,184,79,.1);color:#e8ca69;display:grid;place-items:center;font-size:1.35rem;margin:0 auto 18px}
+.admin-login-header h1{color:#f4f0e5;letter-spacing:-.04em;font-size:1.8rem}
+.admin-login-header p{color:#a39c8b}
+.admin-login-form{display:grid;gap:14px;margin-top:28px}
+.input-icon-wrapper{min-height:52px;border:1px solid #383326;border-radius:12px;background:#0d0d0a;transition:border-color .2s,box-shadow .2s}
+.input-icon-wrapper:focus-within{border-color:#d8b84f;box-shadow:0 0 0 3px rgba(216,184,79,.1)}
+.input-icon-wrapper input{min-height:50px;color:#f4f0e5;font-size:16px}
+.admin-login-form button{min-height:50px;border-radius:999px;background:linear-gradient(135deg,#e6c75e,#c49d31);color:#17140a;font-weight:750;box-shadow:0 8px 24px rgba(216,184,79,.15);transition:transform .2s,filter .2s}
+.admin-login-form button:hover{filter:brightness(1.06);transform:translateY(-2px)}
+.back-to-site{color:#b4ad9d}
+@media(prefers-reduced-motion:reduce){.admin-login-box{animation:none}.admin-login-form button{transition:none}}
+</style>
 </head>
 <body class="admin-login-body">
     <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
