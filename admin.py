@@ -187,6 +187,16 @@ def settings():
     current_settings = get_site_settings()
     return render_template('admin/settings.html', settings=current_settings, error=error)
 
+# ==================== EMAIL TEST ====================
+@admin_bp.route('/email-test', methods=['GET', 'POST'])
+@role_required('admin')
+def email_test():
+    ok, lines = None, []
+    if request.method == 'POST':
+        from brevo_client import check_email_setup
+        ok, lines = check_email_setup(request.form.get('email', '').strip())
+    return render_template('admin/email-test.html', ok=ok, lines=lines)
+
 # ==================== PRAYER RHYTHMS ====================
 @admin_bp.route('/prayer-rhythms', methods=['GET', 'POST'])
 @role_required('admin')

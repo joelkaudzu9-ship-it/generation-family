@@ -1,0 +1,29 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Email test{% endblock %}
+
+{% block nav %}
+<nav class="admin-nav">
+    <h2><a href="/admin"><i class="fas fa-crown gold-text"></i> TGF Admin</a></h2>
+    <div class="admin-nav-links">
+        <a href="/admin">Dashboard</a>
+        <a href="/admin/settings" class="active">Settings</a>
+        <a href="/">View Site</a>
+        <a href="/admin/logout" class="logout-link">Logout</a>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<h1>Email test</h1>
+<p>Sends one test email and shows what Brevo, the email service, says.</p>
+<form method="POST" class="admin-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group"><label for="email">Send the test to</label><input type="email" name="email" id="email" required></div>
+    <button type="submit" class="btn-save">Send test email</button>
+</form>
+{% if lines %}
+<div class="admin-form" role="status">
+    <h2>{{ 'Sent to Brevo' if ok else 'There is a problem' }}</h2>
+    {% for line in lines %}<p style="overflow-wrap:anywhere">{{ line }}</p>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

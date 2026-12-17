@@ -237,7 +237,44 @@ def send_password_reset(email, name, link):
                 <p>If you did not ask for this, you can ignore this email.</p></div>"""
         },
         timeout=15)
+    if response.status_code not in [200, 201]:
+        print(f"Brevo password reset failed: {response.status_code} - {response.text}")
     return response.status_code in [200, 201]
+
+
+def check_email_setup(to_email):
+    """Send a test email and report, in plain words, what Brevo said. Returns (ok, lines)."""
+    if not BREVO_API_KEY:
+        return False, ['BREVO_API_KEY is not set on the server (Render > Environment).']
+    headers = {"accept": "application/json", "api-key": BREVO_API_KEY, "content-type": "application/json"}
+    lines, ok = [f'Sending as: {BREVO_FROM_EMAIL}'], True
+    try:
+        senders = requests.get("https://api.brevo.com/v3/senders", headers=headers, timeout=15)
+        if senders.status_code != 200:
+            return False, lines + [f'Brevo refused the connection ({senders.status_code}): {senders.text[:300]}']
+        verified = [s.get('email', '').lower() for s in senders.json().get('senders', []) if s.get('active')]
+        if BREVO_FROM_EMAIL.lower() in verified:
+            lines.append('That sender address is verified in Brevo.')
+        else:
+            ok = False
+            lines.append('That sender address is NOT verified in Brevo, so emails from it are rejected. '
+                         f'Verified senders: {", ".join(verified) or "none"}.')
+        sent = requests.post(
+            "https://api.brevo.com/v3/smtp/email", headers=headers, timeout=15,
+            json={"sender": {"name": BREVO_FROM_NAME, "email": BREVO_FROM_EMAIL},
+                  "to": [{"email": to_email}],
+                  "subject": "Website email test",
+                  "htmlContent": "<p>The website can send email.</p>"})
+        if sent.status_code in [200, 201]:
+            lines.append(f'Brevo accepted a test email to {to_email}. Check the inbox and spam folder. '
+                         'If it does not arrive, look in Brevo under Transactional > Logs for the reason.')
+        else:
+            ok = False
+            lines.append(f'Brevo did not send it ({sent.status_code}): {sent.text[:300]}')
+    except requests.RequestException as error:
+        return False, lines + [f'Could not reach Brevo: {type(error).__name__}']
+    return ok, lines
+
 
 def send_new_sermon_notification(sermon_title, speaker, audio_url, description=''):
     """Send email to all subscribers when a new sermon is uploaded."""

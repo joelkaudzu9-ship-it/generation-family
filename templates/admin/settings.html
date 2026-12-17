@@ -15,6 +15,7 @@
 
 {% block content %}
 <h1>Site Settings</h1>
+<p><a href="/admin/email-test">Test that the website can send email</a></p>
 
 <form method="POST" class="admin-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <fieldset>
