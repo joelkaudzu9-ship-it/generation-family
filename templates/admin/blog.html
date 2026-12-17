@@ -15,6 +15,7 @@
 
 {% block content %}
 <h1>{% if edit_post %}Edit Post{% else %}New Post{% endif %}</h1>
+<p class="page-note">Create thoughtful updates for the community. Save as a draft or publish when ready.</p>
 
 <form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/blog"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if edit_post %}<input type="hidden" name="post_id" value="{{ edit_post.id }}"><input type="hidden" name="slug" value="{{ edit_post.slug }}"><input type="hidden" name="existing_image_url" value="{{ edit_post.image_url }}">{% endif %}
@@ -41,7 +42,7 @@
 
 <hr class="admin-divider">
 
-<h2>All Posts ({{ posts|length }})</h2>
+<div class="admin-list-heading"><div><p class="eyebrow">PUBLISHING</p><h2>All Posts <span class="heading-count">{{ posts|length }}</span></h2></div><p class="muted">Review drafts and published stories.</p></div>
 {% if posts %}
 <div class="admin-table-wrapper">
     <table class="admin-table">
@@ -49,11 +50,11 @@
         <tbody>
             {% for p in posts %}
             <tr>
-                <td><strong>{{ p.title }}</strong></td>
-                <td><span class="badge">{{ p.category }}</span></td>
-                <td>{% if p.published %}<span class="badge badge-success">Published</span>{% else %}<span class="badge badge-draft">Draft</span>{% endif %}</td>
-                <td>{{ p.created_at[:10] if p.created_at else '—' }}</td>
-                <td class="actions-cell">
+                <td data-label="Title"><strong>{{ p.title }}</strong></td>
+                <td data-label="Category"><span class="badge">{{ p.category }}</span></td>
+                <td data-label="Status">{% if p.published %}<span class="badge badge-success">Published</span>{% else %}<span class="badge badge-draft">Draft</span>{% endif %}</td>
+                <td data-label="Date">{{ p.created_at[:10] if p.created_at else '—' }}</td>
+                <td class="actions-cell" data-label="Actions">
                     <a href="/admin/blog/{{ p.id }}/edit" class="btn-edit"><i class="fas fa-edit"></i> Edit</a>
                     <form method="POST" action="/admin/blog/{{ p.id }}/delete" class="delete-form" data-name="{{ p.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button>
