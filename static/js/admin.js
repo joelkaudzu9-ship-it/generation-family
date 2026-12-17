@@ -126,3 +126,29 @@
         button.setAttribute('aria-label', button.title);
     });
 })();
+
+
+// Context breadcrumbs: keep orientation clear without duplicating page titles.
+(function () {
+    var main = document.querySelector('.admin-main');
+    if (!main || main.querySelector('.admin-breadcrumb')) return;
+    var active = document.querySelector('.sidebar .side-link.current');
+    if (!active) return;
+    var crumb = document.createElement('div');
+    crumb.className = 'admin-breadcrumb';
+    var root = document.createElement('span');
+    root.textContent = 'Workspace';
+    var divider = document.createElement('span');
+    divider.className = 'crumb-divider';
+    divider.textContent = '/';
+    var current = document.createElement('span');
+    current.className = 'crumb-current';
+    current.textContent = active.textContent.trim().replace(/\s+/g, ' ');
+    current.setAttribute('aria-current', 'page');
+    crumb.appendChild(root);
+    crumb.appendChild(divider);
+    crumb.appendChild(current);
+    var heading = main.querySelector(':scope > .page-head, :scope > .page-bar, :scope > .group-management-header, :scope > h1');
+    if (heading) main.insertBefore(crumb, heading);
+    else main.insertBefore(crumb, main.firstElementChild);
+})();
