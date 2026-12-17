@@ -1,3 +1,4 @@
+import re
 from flask import Blueprint, render_template, request, redirect, url_for, session, jsonify, flash, abort, current_app
 from itsdangerous import URLSafeSerializer
 from functools import wraps
@@ -40,11 +41,18 @@ def redirect_with_toast(endpoint, message, type='success', **kwargs):
         previous = urlparse(request.referrer or '')
         if previous.netloc == request.host and previous.path.startswith('/admin/') and previous.path != '/admin/login':
             flash(message, type)
-            return redirect(previous.path)
+            # After saving an edit, go back to the list
+            return redirect(re.sub(r'/\d+/edit$', '', previous.path))
     response = redirect(url_for(endpoint, **kwargs))
     response.set_cookie('toast_message', message, max_age=5, path='/')
     response.set_cookie('toast_type', type, max_age=5, path='/')
     return response
+
+def blank_nulls(record):
+    """Empty database values must show as empty boxes, not the word None."""
+    if record is None:
+        abort(404)
+    return {key: '' if value is None else value for key, value in record.items()}
 
 # ==================== LOGIN DECORATOR ====================
 def login_required(f):
@@ -344,7 +352,7 @@ def remove_group_photo(group_id):
 @admin_bp.route('/marketplace/<int:id>/edit')
 @role_required('admin')
 def edit_marketplace(id):
-    item = supabase_get_one('marketplace_items', id)
+    item = blank_nulls(supabase_get_one('marketplace_items', id))
     items = supabase_get('marketplace_items', {'order': 'created_at.desc'})
     return render_template('admin/marketplace-manage.html', items=items, edit_item=item)
 
@@ -396,7 +404,7 @@ def manage_sermons():
         sermon_id = request.form.get('sermon_id')
         title = request.form.get('title')
         speaker = request.form.get('speaker')
-        date = request.form.get('date')
+        date = request.form.get('date') or None
         series = request.form.get('series')
         description = request.form.get('description')
         audio_url = request.form.get('audio_url') or ''
@@ -581,8 +589,8 @@ def manage_events():
     if request.method == 'POST':
         event_id = request.form.get('event_id')
         title = request.form.get('title')
-        event_date = request.form.get('event_date')
-        event_time = request.form.get('event_time')
+        event_date = request.form.get('event_date') or None
+        event_time = request.form.get('event_time') or None
         location = request.form.get('location')
         description = request.form.get('description')
         image_url = request.form.get('existing_image_url') or ''
@@ -860,7 +868,7 @@ def delete_section_image(id):
 @admin_bp.route('/testimonials/<int:id>/edit')
 @role_required('admin', 'testimonials')
 def edit_testimonial(id):
-    testimonial = supabase_get_one('testimonials', id)
+    testimonial = blank_nulls(supabase_get_one('testimonials', id))
     testimonials = supabase_get('testimonials', {'order': 'created_at.desc'})
     return render_template('admin/testimonials.html', testimonials=testimonials, edit_testimonial=testimonial)
 
@@ -1439,3 +1447,24 @@ def edit_record(kind, record_id):
 
     return render_template('admin/edit.html', record=record, fields=fields, label=label,
                            back=url_for('admin.' + list_view))
+
+# ==================== EDIT SCREENS FOR THE LIST PAGES ====================
+# kind: table, role, sort order, template, name of the record, name of the list
+EDIT_PAGES = {
+    'sermons': ('sermons', 'sermons', 'date.desc', 'sermons.html', 'edit_sermon', 'sermons'),
+    'blog': ('blog_posts', 'blog', 'created_at.desc', 'blog.html', 'edit_post', 'posts'),
+    'events': ('events', 'events', 'event_date.asc', 'events.html', 'edit_event', 'events'),
+    'leadership': ('leadership', 'leadership', 'display_order.asc', 'leadership.html', 'edit_leader', 'leaders'),
+    'ministries': ('ministries', 'ministries', 'display_order.asc', 'ministries.html', 'edit_ministry', 'ministries'),
+}
+
+@admin_bp.route('/<any(sermons, blog, events, leadership, ministries):kind>/<int:record_id>/edit')
+@login_required
+def edit_listed(kind, record_id):
+    table, role, order, template, record_name, list_name = EDIT_PAGES[kind]
+    user_roles = session.get('admin_user', {}).get('roles', [])
+    if 'admin' not in user_roles and role not in user_roles:
+        return redirect(url_for('admin.dashboard'))
+    context = {record_name: blank_nulls(supabase_get_one(table, record_id)),
+               list_name: supabase_get(table, {'order': order})}
+    return render_template('admin/' + template, **context)

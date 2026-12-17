@@ -15,9 +15,9 @@
 
 {% block content %}
 <h1>Site Settings</h1>
-<p><a href="/admin/email-test">Test that the website can send email</a></p>
+<p class="page-note">The words and numbers shown across the website. <a href="/admin/email-test"><i class="fas fa-envelope"></i> Test email sending</a></p>
 
-<form method="POST" class="admin-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<form method="POST" class="admin-form settings-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <fieldset>
         <legend><i class="fas fa-home"></i> Homepage</legend>
         <div class="form-group"><label>Hero Tagline</label><input type="text" name="hero_tagline" value="{{ settings.get('hero_tagline', '') }}"></div>

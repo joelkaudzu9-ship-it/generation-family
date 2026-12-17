@@ -17,7 +17,7 @@
 <h1>{% if edit_post %}Edit Post{% else %}New Post{% endif %}</h1>
 
 <form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/blog"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    {% if edit_post %}<input type="hidden" name="post_id" value="{{ edit_post.id }}"><input type="hidden" name="existing_image_url" value="{{ edit_post.image_url }}">{% endif %}
+    {% if edit_post %}<input type="hidden" name="post_id" value="{{ edit_post.id }}"><input type="hidden" name="slug" value="{{ edit_post.slug }}"><input type="hidden" name="existing_image_url" value="{{ edit_post.image_url }}">{% endif %}
     <div class="form-row">
         <div class="form-group"><label>Title *</label><input type="text" name="title" value="{{ edit_post.title if edit_post else '' }}" required></div>
         <div class="form-group"><label>Category</label>

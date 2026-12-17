@@ -30,7 +30,7 @@
 
 <!-- Add New Post Form -->
 <form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/ministry-content/{{ ministry.slug }}/add-post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <h3>➕ Add New Post</h3>
+    <h3><i class="fas fa-plus"></i> Add New Post</h3>
     <div class="form-row">
         <div class="form-group">
             <label>Title *</label>
@@ -67,7 +67,7 @@
 <hr class="admin-divider">
 
 <!-- Existing Posts List -->
-<h2>📋 Existing Posts ({{ posts|length }})</h2>
+<h2>Existing Posts ({{ posts|length }})</h2>
 {% if posts %}
 <div class="admin-table-wrapper">
     <table class="admin-table">

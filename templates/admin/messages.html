@@ -14,23 +14,33 @@
 {% endblock %}
 
 {% block content %}
-<h1>Messages ({{ submissions|length }})</h1>
-<p>Messages from the contact form.</p>
+{% set unread = submissions|rejectattr('is_read')|list|length %}
+<div class="page-bar">
+    <div><h1>Messages</h1><p class="muted">From the contact form</p></div>
+    {% if submissions %}
+    <div class="filter-chips">
+        <button type="button" class="on" data-filter="all">All {{ submissions|length }}</button>
+        <button type="button" data-filter="unread">Unread {{ unread }}</button>
+    </div>
+    {% endif %}
+</div>
 
 {% if submissions %}
 <div class="messages-list">
     {% for msg in submissions %}
     <div class="message-card {% if not msg.is_read %}unread{% endif %}">
         <div class="message-header">
+            <span class="avatar" aria-hidden="true">{{ (msg.name or '?')[0]|upper }}</span>
             <div class="message-sender"><strong>{{ msg.name }}</strong><span class="message-email">{{ msg.email }}</span></div>
             <div class="message-meta">
                 <span class="message-date">{{ msg.created_at[:10] if msg.created_at else '' }}</span>
                 {% if not msg.is_read %}<span class="badge badge-new">New</span>{% endif %}
             </div>
         </div>
-        {% if msg.subject %}<div class="message-subject"><strong>Subject:</strong> {{ msg.subject }}</div>{% endif %}
+        {% if msg.subject %}<div class="message-subject">{{ msg.subject }}</div>{% endif %}
         <div class="message-body">{{ msg.message }}</div>
         <div class="message-actions">
+            {% if msg.email %}<a class="btn-reply" href="mailto:{{ msg.email }}?subject={{ ('Re: ' ~ (msg.subject or 'your message'))|urlencode }}"><i class="fas fa-reply"></i> Reply</a>{% endif %}
             {% if not msg.is_read %}
             <form method="POST" action="/admin/messages/{{ msg.id }}/read" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn-edit small"><i class="fas fa-check"></i> Mark Read</button>
