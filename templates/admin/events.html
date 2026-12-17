@@ -36,7 +36,7 @@
 <h2 class="admin-section-title"><span class="eyebrow">CALENDAR</span> All Events <span class="heading-count">{{ events|length }}</span></h2>
 {% if events %}
 <div class="admin-table-wrapper">
-    <table class="admin-table">
+    <table class="admin-table" data-mobile-cards>
         <thead><tr><th>Title</th><th>Date</th><th>Time</th><th>Location</th><th>Actions</th></tr></thead>
         <tbody>
             {% for e in events %}
