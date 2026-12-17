@@ -1,5 +1,5 @@
 /* Admin layout and visual refresh. Loaded after admin.css. */
-:root { --surface: #141310; --line: #2a2720; --ink: #0b0a08; --side: 248px; }
+:root { --surface: #141310; --line: #2a2720; --ink: #0b0a08; --side: 260px; }
 body.admin-body { background: var(--ink); -webkit-font-smoothing: antialiased; }
 
 .brand { display: flex; align-items: center; gap: 10px; color: var(--gold); font-weight: 700; }
@@ -500,3 +500,11 @@ body.admin-body{background:radial-gradient(ellipse at 78% -15%,rgba(191,155,54,.
  html{scroll-behavior:auto}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+/* Workspace breadcrumbs and navigation micro-interactions */
+.admin-breadcrumb{display:flex;align-items:center;gap:9px;margin:0 auto 18px;color:#817b6d;font-size:.72rem;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
+.admin-breadcrumb .crumb-divider{color:#5d5749;font-size:.65rem}
+.admin-breadcrumb .crumb-current{color:#d7bd69}
+.sidebar nav a:focus-visible{background:rgba(216,184,79,.08)}
+.admin-main .page-head,.admin-main>.page-bar,.admin-main>.group-management-header{position:relative}
+@media(max-width:900px){.admin-breadcrumb{margin-bottom:14px;font-size:.66rem}}
