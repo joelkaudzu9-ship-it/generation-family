@@ -98,3 +98,31 @@
         });
     }
 })();
+
+
+// Premium shell interactions: route transitions and accessible feedback.
+(function () {
+    var main = document.querySelector('.admin-main');
+    var progress = document.getElementById('adminRouteProgress');
+    if (!main) return;
+    main.classList.add('admin-page-enter');
+    window.addEventListener('pageshow', function () {
+        main.classList.remove('admin-page-leaving');
+        if (progress) progress.classList.remove('is-running', 'is-finishing');
+    });
+    document.addEventListener('click', function (event) {
+        var link = event.target.closest('a[href]');
+        if (!link || event.defaultPrevented || event.button !== 0) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+        var href;
+        try { href = new URL(link.href, window.location.href); } catch (_) { return; }
+        if (href.origin !== window.location.origin) return;
+        if (href.pathname === window.location.pathname && href.search === window.location.search) return;
+        if (progress) progress.classList.add('is-running');
+        main.classList.add('admin-page-leaving');
+    }, true);
+    document.querySelectorAll('.admin-main button[title]:not([aria-label])').forEach(function (button) {
+        button.setAttribute('aria-label', button.title);
+    });
+})();
