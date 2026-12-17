@@ -1129,3 +1129,11 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
 .au-steps .now .au-dot { background: var(--gold); border-color: var(--gold); color: var(--ink); }
 .au-steps p { margin: 4px 0 0; color: #6d675a; font-size: .92rem; overflow-wrap: anywhere; }
 @media (min-width: 900px) { .au-hero { min-height: 340px; } }
+
+/* Home hero photo focus on phones */
+@media (max-width: 760px) {
+    .hm-hero .hs-pink { background-position: 62% center; }
+    .hm-hero .hs-crowd { background-position: 30% center; }
+    .hm-hero .hs-face { background-position: 42% center; }
+    .hm-hero .hs-hand { background-position: 66% center; }
+}

@@ -13,9 +13,10 @@
         <div class="hero-slide {% if loop.first %}active{% endif %}" style="background-image: url('{{ img.image_url|replace('/image/upload/', '/image/upload/f_auto,q_auto,c_limit,w_1920/') }}');"></div>
         {% endfor %}
     {% else %}
-        <div class="hero-slide hero-slide-preacher active" style="background-image: url('{{ url_for('static', filename='images/community/hero-retreat-audience.webp') }}');"></div>
-        <div class="hero-slide" style="background-image: url('{{ url_for('static', filename='images/community/community-celebration.webp') }}');"></div>
-        <div class="hero-slide" style="background-image: url('{{ url_for('static', filename='images/community/community-prayer.webp') }}');"></div>
+        <div class="hero-slide hs-pink active" style="background-image: url('{{ url_for('static', filename='images/community/hero-worship-pink.webp') }}');"></div>
+        <div class="hero-slide hs-crowd" style="background-image: url('{{ url_for('static', filename='images/community/hero-crowd-listening.webp') }}');"></div>
+        <div class="hero-slide hs-face" style="background-image: url('{{ url_for('static', filename='images/community/hero-worship-face.webp') }}');"></div>
+        <div class="hero-slide hs-hand" style="background-image: url('{{ url_for('static', filename='images/community/hero-worship-raised-hand.webp') }}');"></div>
     {% endif %}
     <div class="hm-shade"></div>
     <div class="wrap">
@@ -57,7 +58,7 @@
 <section class="identity-mission">
     <div class="wrap identity-mission-grid">
         <div class="identity-mission-image">
-            <img src="{{ url_for('static', filename='images/community/ministry-pastoral-moment.webp') }}" alt="A moment of ministry and connection at a TGF gathering" loading="lazy">
+            <img src="{{ url_for('static', filename='images/community/hero-worship-face.webp') }}" alt="A moment of ministry and connection at a TGF gathering" loading="lazy">
         </div>
         <div class="identity-mission-copy">
             <span class="identity-kicker">OUR MISSION</span>
@@ -105,8 +106,8 @@
         </div>
         <div class="identity-gallery-grid">
             <figure><img src="{{ url_for('static', filename='images/community/gallery-community-outing.webp') }}" alt="The Generation Family community spending time together" loading="lazy"></figure>
-            <figure><img src="{{ url_for('static', filename='images/community/community-listening.webp') }}" alt="Members gathered and listening together" loading="lazy"></figure>
-            <figure><img src="{{ url_for('static', filename='images/community/community-prayer.webp') }}" alt="Members gathered in prayer" loading="lazy"></figure>
+            <figure><img src="{{ url_for('static', filename='images/community/gallery-worship-pink.webp') }}" alt="Members gathered and listening together" loading="lazy"></figure>
+            <figure><img src="{{ url_for('static', filename='images/community/gallery-friends-laughing.webp') }}" alt="Friends laughing together at the retreat" loading="lazy"></figure>
         </div>
     </div>
 </section>
