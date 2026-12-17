@@ -102,9 +102,29 @@ def get_media(media_type=None):
         params['media_type'] = f'eq.{media_type}'
     return supabase_get('media', params)
 
+DEFAULT_SECTION_IMAGES = {
+    name: '/static/images/community/' + f + '.webp' for name, f in {
+        'about': 'hero-worship-face',
+        'story': 'hero-worship-pink',
+        'leadership': 'leadership-group',
+        'ministries': 'ministry-worship-stage',
+        'retreats': 'hero-crowd-listening',
+        'sermons': 'community-listening',
+        'prayer-rhythms': 'community-prayer',
+        'testimonies': 'hero-worship-raised-hand',
+        'media': 'gallery-large-community',
+        'tgf-music': 'ministry-singing',
+        'tgf-drama': 'community-celebration',
+        'tgf-poems': 'hero-worship-raised-hand',
+        'creatives': 'gallery-community-outing',
+    }.items()
+}
+
 def get_section_images():
     images = supabase_get('section_images')
-    return {item['section_name']: item['image_url'] for item in images}
+    chosen = {item['section_name']: item['image_url'] for item in images if item.get('image_url')}
+    # Photos set in Admin always win; these bundled ones fill any page left without one.
+    return {**DEFAULT_SECTION_IMAGES, **chosen}
 
 def get_story_sections():
     return supabase_get('story_sections', {'order': 'display_order.asc'})
