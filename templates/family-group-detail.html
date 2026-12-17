@@ -108,6 +108,7 @@
                 <p>{% if group.meeting_time %}{{ group.meeting_time }}<br>{% endif %}{{ group.meeting_location or '' }}</p>
             </section>
             {% endif %}
+            <p><a class="fg-back" href="/member/logout">Sign out</a></p>
         {% else %}
             {% if group.what_to_expect %}<section><h2>What to expect</h2><p>{{ group.what_to_expect }}</p></section>{% endif %}
             {% if group.description %}<section><h2>About this group</h2><p>{{ group.description }}</p></section>{% endif %}

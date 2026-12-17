@@ -558,8 +558,8 @@ def family_group_detail(group_id):
     # Private content is only loaded for members of this group
     announcements = posts = gallery = members = []
     if state == 'member':
-        announcements = supabase_get('group_announcements', {'group_id': f'eq.{group_id}', 'order': 'created_at.desc', 'limit': '5'})
-        posts = supabase_get('group_posts', {'group_id': f'eq.{group_id}', 'order': 'created_at.desc', 'limit': '10'})
+        announcements = supabase_get('group_announcements', {'group_id': f'eq.{group_id}', 'order': 'created_at.desc', 'limit': '10'})
+        posts = supabase_get('group_posts', {'group_id': f'eq.{group_id}', 'order': 'created_at.desc', 'limit': '20'})
         gallery = supabase_get('group_gallery', {'group_id': f'eq.{group_id}', 'order': 'uploaded_at.desc', 'limit': '12'})
         members = supabase_get('members', {'group_id': f'eq.{group_id}', 'is_active': 'eq.true'})
 
@@ -737,6 +737,10 @@ def member_dashboard():
         flash('Your membership is pending approval by the group leader.', 'warning')
         return render_template('member-pending.html', member=member)
     
+    # One page for "inside my group"
+    if any(g['id'] == member.get('group_id') for g in get_family_groups()):
+        return redirect(url_for('family_group_detail', group_id=member['group_id']))
+
     group = None
     announcements = []
     posts = []
