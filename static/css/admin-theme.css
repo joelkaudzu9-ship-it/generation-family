@@ -589,3 +589,12 @@ body.admin-body{background:radial-gradient(ellipse at 78% -15%,rgba(191,155,54,.
  .message-meta{margin-left:auto}
  .message-actions>*{flex:1 1 auto;justify-content:center}
 }
+
+/* Confirmation box: centred on every screen */
+dialog.admin-modal { position: fixed; inset: 0; margin: auto; height: fit-content; align-self: center; width: min(420px, calc(100vw - 32px)); max-width: calc(100vw - 32px); border-radius: 22px; }
+.admin-modal .admin-modal-card { padding: 30px 26px 24px; text-align: center; }
+.admin-modal .admin-modal-icon { width: 58px; height: 58px; margin: 0 auto 16px; border: 0; border-radius: 50%; background: rgba(231,76,60,.14); color: #ff6b5b; font-size: 1.3rem; }
+.admin-modal .admin-modal-actions { flex-direction: row; justify-content: center; margin-top: 24px; }
+.admin-modal .admin-modal-actions button { flex: 1; width: auto; min-height: 46px; }
+.admin-modal .btn-modal-secondary { background: none; color: var(--white); }
+.admin-modal .btn-modal-danger { border-color: #d94435; background: #d94435; }

@@ -57,7 +57,7 @@
 
     <dialog class="admin-modal" id="adminConfirmModal" aria-labelledby="adminModalTitle" aria-describedby="adminModalMessage">
         <form method="dialog" class="admin-modal-card">
-            <div class="admin-modal-icon"><i class="fas fa-shield-halved" aria-hidden="true"></i></div>
+            <div class="admin-modal-icon"><i class="fas fa-trash" id="adminModalGlyph" aria-hidden="true"></i></div>
             <h2 id="adminModalTitle">Are you sure?</h2>
             <p id="adminModalMessage">Please confirm this action.</p>
             <div class="admin-modal-actions">
@@ -298,11 +298,16 @@
                 if (!destructive && !form.hasAttribute('data-confirm')) return false;
                 pendingForm = form;
                 pendingButton = button || null;
-                title.textContent = form.dataset.confirmTitle || (action.indexOf('reject') >= 0 ? 'Reject request' : 'Confirm this action');
+                var verb = ((action.match(/delete|remove|reject|disable/) || [''])[0]);
+                var words = { delete: ['Delete this?', 'Delete', 'fa-trash'], remove: ['Remove this?', 'Remove', 'fa-trash'],
+                    reject: ['Reject request?', 'Reject', 'fa-xmark'], disable: ['Disable this user?', 'Disable', 'fa-ban'] }[verb] ||
+                    ['Are you sure?', 'Continue', 'fa-question'];
+                title.textContent = form.dataset.confirmTitle || words[0];
                 message.textContent = form.dataset.confirm || (button && button.dataset.confirm) ||
-                    ('Are you sure you want to ' + (action.indexOf('remove') >= 0 ? 'remove' : 'delete') +
-                    ' ' + (form.dataset.name || 'this item') + '? This cannot be undone.');
-                confirmButton.textContent = form.dataset.confirmAction || 'Yes, continue';
+                    ((form.dataset.name || 'This item') + ' will be ' +
+                    ({ delete: 'permanently deleted. This cannot be undone.', remove: 'removed.', reject: 'rejected.', disable: 'disabled.' }[verb] || 'changed.'));
+                confirmButton.textContent = form.dataset.confirmAction || words[1];
+                document.getElementById('adminModalGlyph').className = 'fas ' + words[2];
                 dialog.showModal();
                 confirmButton.focus();
                 return true;
