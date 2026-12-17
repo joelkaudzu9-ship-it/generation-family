@@ -76,7 +76,7 @@ def send_subscriber_welcome(email):
             <h1 style="color:#D4AF37; text-align:center;">Welcome to The Generation Family</h1>
             <p style="text-align:center; font-size:16px; color:#ccc;">Thank you for subscribing. You'll receive updates, sermon notifications, and event reminders straight to your inbox.</p>
             <div style="text-align:center; margin:30px 0;">
-                <a href="#" style="background:#D4AF37; color:#000; padding:12px 30px; text-decoration:none; border-radius:50px; font-weight:bold;">Visit Our Website</a>
+                <a href="https://generation-family.onrender.com/" style="background:#D4AF37; color:#000; padding:12px 30px; text-decoration:none; border-radius:50px; font-weight:bold;">Visit Our Website</a>
             </div>
             <p style="color:#666; font-size:12px; text-align:center;">If you did not subscribe, you can ignore this email.</p>
         </div>
@@ -118,9 +118,19 @@ def add_subscriber_to_brevo(email, name=None):
         print(f"Brevo add contact failed: {response.status_code} - {response.text}")
         return False
     
-    return 
+    return True
 
-def send_newsletter_to_all(subject, content):
+def remove_subscriber(email):
+    """Take someone off the newsletter list."""
+    response = requests.post(
+        f"https://api.brevo.com/v3/contacts/lists/{BREVO_LIST_ID}/contacts/remove",
+        headers={"accept": "application/json", "api-key": BREVO_API_KEY, "content-type": "application/json"},
+        json={"emails": [email]}, timeout=15)
+    # Brevo answers 400 when the address is already off the list
+    return response.status_code in [200, 201, 204] or 'already removed' in response.text.lower()
+
+
+def send_newsletter_to_all(subject, content, unsubscribe_link):
     """Send a newsletter to all contacts in the Brevo list."""
     
     # Step 1: Get all contacts from the list
@@ -130,13 +140,18 @@ def send_newsletter_to_all(subject, content):
         "api-key": BREVO_API_KEY
     }
     
-    response = requests.get(list_url, headers=headers, timeout=15)
-    
-    if response.status_code != 200:
-        print(f"Failed to fetch contacts: {response.status_code} - {response.text}")
-        return False
-    
-    contacts = response.json().get('contacts', [])
+    contacts, offset = [], 0
+    while True:
+        response = requests.get(list_url, headers=headers, params={'limit': 500, 'offset': offset}, timeout=15)
+        if response.status_code != 200:
+            print(f"Failed to fetch contacts: {response.status_code} - {response.text}")
+            return False
+        page = response.json().get('contacts', [])
+        contacts += page
+        offset += 500
+        if len(page) < 500:
+            break
+    contacts = [c for c in contacts if not c.get('emailBlacklisted')]
     
     if not contacts:
         print("No contacts in the list.")
@@ -177,7 +192,7 @@ def send_newsletter_to_all(subject, content):
                 <div style="margin-top:25px; padding-top:20px; border-top:1px solid #1a1a1a; text-align:center;">
                     <p style="color:#666; font-size:12px;">
                         You received this email because you subscribed via our website.<br>
-                        <a href="https://app.brevo.com/unsubscribe" style="color:#D4AF37;">Unsubscribe</a>
+                        <a href="{unsubscribe_link(contact_email)}" style="color:#D4AF37;">Unsubscribe</a>
                     </p>
                 </div>
             </div>
@@ -259,6 +274,16 @@ def check_email_setup(to_email):
             ok = False
             lines.append('That sender address is NOT verified in Brevo, so emails from it are rejected. '
                          f'Verified senders: {", ".join(verified) or "none"}.')
+        found = requests.get("https://api.brevo.com/v3/contacts/lists", headers=headers,
+                             params={'limit': 50}, timeout=15)
+        if found.status_code == 200:
+            lists = {item['id']: item.get('name', '') for item in found.json().get('lists', [])}
+            if BREVO_LIST_ID in lists:
+                lines.append(f'Newsletter list: {BREVO_LIST_ID} ({lists[BREVO_LIST_ID]}).')
+            else:
+                ok = False
+                choices = ', '.join(f'{number} ({name})' for number, name in lists.items()) or 'none, so create one in Brevo'
+                lines.append(f'Newsletter list {BREVO_LIST_ID} does not exist. Set BREVO_LIST_ID in Render to one of: {choices}.')
         sent = requests.post(
             "https://api.brevo.com/v3/smtp/email", headers=headers, timeout=15,
             json={"sender": {"name": BREVO_FROM_NAME, "email": BREVO_FROM_EMAIL},

@@ -1,4 +1,5 @@
-from flask import Blueprint, render_template, request, redirect, url_for, session, jsonify, flash, abort
+from flask import Blueprint, render_template, request, redirect, url_for, session, jsonify, flash, abort, current_app
+from itsdangerous import URLSafeSerializer
 from functools import wraps
 import os
 from dotenv import load_dotenv
@@ -664,11 +665,14 @@ def newsletter():
         if subject and content:
             try:
                 from brevo_client import send_newsletter_to_all
-                result = send_newsletter_to_all(subject, content)
+                signer = URLSafeSerializer(current_app.secret_key, salt='unsubscribe')
+                result = send_newsletter_to_all(
+                    subject, content,
+                    lambda email: url_for('unsubscribe', token=signer.dumps(email), _external=True, _scheme='https'))
                 if result:
                     return redirect_with_toast('admin.dashboard', 'Newsletter sent to all subscribers!', 'success')
                 else:
-                    return redirect_with_toast('admin.dashboard', 'Failed to send. Check Brevo account limits.', 'error')
+                    return redirect_with_toast('admin.dashboard', 'Not sent. Run the email test under Settings to see why.', 'error')
             except Exception as e:
                 return redirect_with_toast('admin.dashboard', f'Error: {str(e)}', 'error')
         else:

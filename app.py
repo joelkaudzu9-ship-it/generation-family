@@ -35,7 +35,8 @@ from flask_wtf.csrf import CSRFProtect, CSRFError
 from markupsafe import escape
 from werkzeug.middleware.proxy_fix import ProxyFix
 from security import hash_password, verify_password, too_many
-from itsdangerous import URLSafeTimedSerializer, BadData
+import requests
+from itsdangerous import URLSafeTimedSerializer, BadData, URLSafeSerializer
 import hashlib
 port = int(os.environ.get('PORT', 5000))
 app = Flask(__name__)
@@ -727,6 +728,23 @@ def member_dashboard():
                          posts=posts,
                          gallery=gallery)
     
+@app.route('/unsubscribe/<token>', methods=['GET', 'POST'])
+def unsubscribe(token):
+    try:
+        email = URLSafeSerializer(app.secret_key, salt='unsubscribe').loads(token)
+    except BadData:
+        return render_template('unsubscribe.html', state='invalid'), 400
+    # A button press, not the link itself, so email scanners cannot unsubscribe people
+    state = 'confirm'
+    if request.method == 'POST':
+        from brevo_client import remove_subscriber
+        try:
+            state = 'done' if remove_subscriber(email) else 'failed'
+        except requests.RequestException:
+            state = 'failed'
+    return render_template('unsubscribe.html', state=state, email=email)
+
+
 @app.route('/subscribe', methods=['POST'])
 def subscribe():
     email = request.form.get('email')
