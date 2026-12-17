@@ -15,8 +15,7 @@
 
 {% block content %}
 <h1>Site Settings</h1>
-<p class="page-note">Shape the information visitors see across the website. Changes are saved together.</p>
-<p class="page-note">The words and numbers shown across the website. <a href="/admin/email-test"><i class="fas fa-envelope"></i> Test email sending</a></p>
+<p class="page-note">Shape the information visitors see across the website. Changes are saved together. <a href="/admin/email-test"><i class="fas fa-envelope"></i> Test email sending</a></p>
 
 <form method="POST" class="admin-form settings-form" data-unsaved-form><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <fieldset>
