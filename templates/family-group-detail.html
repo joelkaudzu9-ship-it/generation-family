@@ -3,59 +3,63 @@
 
 {% macro small(url, width) %}{{ url|replace('/image/upload/', '/image/upload/f_auto,q_auto,c_limit,w_' ~ width ~ '/') }}{% endmacro %}
 {% macro initials(name) %}{% for part in (name or '?').split()[:2] %}{{ part[0]|upper }}{% endfor %}{% endmacro %}
+{% macro community(name) %}{{ url_for('static', filename='images/community/' ~ name ~ '.webp') }}{% endmacro %}
+{% macro leader_face() %}{% if group.leader_photo %}<img class="gp-av" src="{{ small(group.leader_photo, 240) }}" alt="">{% else %}<span class="gp-av" aria-hidden="true">{{ initials(group.leader) }}</span>{% endif %}{% endmacro %}
+
+{% macro meeting_card(extra, show_city) %}
+<div class="gp-ticket {{ extra }}">
+    {% if group.meeting_time %}<div class="gp-cell"><span class="gp-ic"><i class="fas fa-calendar-day"></i></span><span><small>We meet</small><b>{{ group.meeting_time }}</b></span></div>{% endif %}
+    {% if group.meeting_location %}<div class="gp-cell"><span class="gp-ic"><i class="fas fa-location-dot"></i></span><span><small>Where</small><b>{{ group.meeting_location }}</b></span></div>{% endif %}
+    {% if show_city and group.city %}<div class="gp-cell"><span class="gp-ic"><i class="fas fa-city"></i></span><span><small>City</small><b>{{ group.city }}</b></span></div>{% endif %}
+</div>
+{% endmacro %}
 
 {% block content %}
-{% set leader = group.leader or 'your group leader' %}
-{% set map_url = group.location_map_url if group.location_map_url and group.location_map_url.startswith('http') else None %}
+{% set member = state == 'member' %}
 {% set can_ask = state in ('guest', 'open') %}
+{% set map_url = group.location_map_url if group.location_map_url and group.location_map_url.startswith('http') else None %}
 {% set has_details = group.meeting_time or group.meeting_location %}
+{% set leader_name = group.leader or 'The group leader' %}
+{% set cover = small(group.photo_url, 1600) if group.photo_url else community('community-celebration' if member else 'community-prayer') %}
 
-<div class="fg">
-    <header class="fg-head">
-        <a class="fg-back" href="{{ url_for('family_groups') }}">← All family groups</a>
-        {% if group.photo_url %}<img class="fg-cover" src="{{ small(group.photo_url, 1200) }}" alt="">{% endif %}
-        <h1>{{ group.name }}</h1>
-        <div class="fg-lead">
-            {% if group.leader_photo %}<img class="fg-av" src="{{ small(group.leader_photo, 120) }}" alt="">{% else %}<span class="fg-av" aria-hidden="true">{{ initials(group.leader) }}</span>{% endif %}
-            <span>{{ group.city }}{% if group.leader %} · Led by {{ group.leader }}{% endif %}</span>
+<div class="gp">
+    <div class="gp-hero" style="background-image: url('{{ cover }}');">
+        <a class="gp-back" href="{{ url_for('family_groups') }}"><i class="fas fa-arrow-left"></i>All family groups</a>
+        <div class="gp-wrap">
+            <h1>{{ group.name }}</h1>
+            {% if group.leader %}<div class="gp-by">{{ leader_face() }}<span>Led by {{ group.leader }}</span></div>{% endif %}
+            <div class="gp-btns">
+                {% if member and group.whatsapp_link %}<a class="btn-gold" href="{{ group.whatsapp_link }}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i>WhatsApp</a>{% endif %}
+                {% if can_ask %}<a class="btn-gold" href="#join"><i class="fas fa-user-plus"></i>Ask to join</a>{% endif %}
+                {% if map_url %}<a class="btn-outline" href="{{ map_url }}" target="_blank" rel="noopener"><i class="fas fa-location-arrow"></i>Directions</a>{% endif %}
+            </div>
         </div>
-        <div class="fg-actions">
-            {% if state == 'member' and group.whatsapp_link %}<a class="btn-gold" href="{{ group.whatsapp_link }}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i>&nbsp;Open WhatsApp</a>{% endif %}
-            {% if can_ask %}<a class="btn-gold" href="#join">Ask to join</a>{% endif %}
-            {% if map_url %}<a class="btn-outline" href="{{ map_url }}" target="_blank" rel="noopener">Directions</a>{% endif %}
-        </div>
-    </header>
+    </div>
 
-    <div class="fg-grid">
-        {% if state == 'member' and announcements %}
-        <aside class="fg-side">
-            <div class="fg-panel">
-                <h2>{{ announcements[0].title }}</h2>
-                {% if announcements[0].content %}<p>{{ announcements[0].content }}</p>{% endif %}
-                <small>Announcement{% if announcements[0].created_at %}, {{ announcements[0].created_at|nice_date }}{% endif %}</small>
-            </div>
-        </aside>
-        {% elif state != 'member' and has_details %}
-        <aside class="fg-side">
-            <div class="fg-panel">
-                <h2>When and where</h2>
-                {% if group.meeting_time %}<div class="fg-row"><i class="fas fa-clock"></i><span>{{ group.meeting_time }}</span></div>{% endif %}
-                {% if group.meeting_location %}<div class="fg-row"><i class="fas fa-map-marker-alt"></i><span>{{ group.meeting_location }}</span></div>{% endif %}
-            </div>
-        </aside>
+    <div class="gp-wrap">
+        {% if member and announcements %}
+        <div class="gp-news gp-over">
+            <div class="gp-tag"><i class="fas fa-bullhorn"></i>Announcement{% if announcements[0].created_at %}, {{ announcements[0].created_at|nice_date }}{% endif %}</div>
+            <h2>{{ announcements[0].title }}</h2>
+            {% if announcements[0].content %}<p>{{ announcements[0].content }}</p>{% endif %}
+        </div>
+        {% elif not member and (has_details or group.city) %}
+        {{ meeting_card('gp-over gp-row', True) }}
         {% endif %}
+    </div>
 
-        <div class="fg-main">
-        {% if state == 'member' %}
+    <div class="gp-wrap gp-body">
+    {% if member %}
+        <div class="gp-main">
             {% if announcements|length > 1 %}
             <section>
                 <h2>Earlier announcements</h2>
                 {% for a in announcements[1:] %}
-                <article class="fg-post">
+                <article class="gp-post"><div class="gp-in">
                     <h3>{{ a.title }}</h3>
-                    {% if a.created_at %}<small>{{ a.created_at|nice_date }}</small>{% endif %}
+                    {% if a.created_at %}<div class="gp-who">{{ a.created_at|nice_date }}</div>{% endif %}
                     {% if a.content %}<p>{{ a.content }}</p>{% endif %}
-                </article>
+                </div></article>
                 {% endfor %}
             </section>
             {% endif %}
@@ -64,11 +68,13 @@
             <section>
                 <h2>Updates</h2>
                 {% for post in posts %}
-                <article class="fg-post">
-                    {% if post.image_url %}<img src="{{ small(post.image_url, 1000) }}" alt="" loading="lazy">{% endif %}
-                    <h3>{{ post.title }}</h3>
-                    <small>{{ post.author_name }}{% if post.created_at %}, {{ post.created_at|nice_date }}{% endif %}</small>
-                    {% if post.content %}<p>{{ post.content }}</p>{% endif %}
+                <article class="gp-post">
+                    {% if post.image_url %}<img src="{{ small(post.image_url, 1200) }}" alt="" loading="lazy">{% endif %}
+                    <div class="gp-in">
+                        <h3>{{ post.title }}</h3>
+                        <div class="gp-who"><span class="gp-av" aria-hidden="true">{{ initials(post.author_name) }}</span>{{ post.author_name }}{% if post.created_at %}, {{ post.created_at|nice_date }}{% endif %}</div>
+                        {% if post.content %}<p>{{ post.content }}</p>{% endif %}
+                    </div>
                 </article>
                 {% endfor %}
             </section>
@@ -77,67 +83,89 @@
             {% if gallery %}
             <section>
                 <h2>Photos</h2>
-                <div class="fg-photos">
-                    {% for img in gallery %}
-                    <a href="{{ img.image_url }}" target="_blank" rel="noopener"><img src="{{ small(img.image_url, 400) }}" alt="{{ img.caption or 'Group photo' }}" loading="lazy"></a>
-                    {% endfor %}
+                <div class="gp-mosaic">
+                    {% for img in gallery %}<a href="{{ img.image_url }}" target="_blank" rel="noopener"><img src="{{ small(img.image_url, 800 if loop.first else 400) }}" alt="{{ img.caption or 'Group photo' }}" loading="lazy"></a>{% endfor %}
                 </div>
             </section>
             {% endif %}
 
             {% if not announcements and not posts and not gallery %}
-            <p>Nothing has been posted yet. Updates from {{ leader }} will appear here.</p>
+            <p>Nothing has been posted yet. Updates from your group will appear here.</p>
             {% endif %}
+        </div>
 
+        <aside class="gp-side">
             {% if members %}
             <section>
-                <h2>Members</h2>
-                <details class="fg-people">
+                <h2>Your family</h2>
+                <details class="gp-people">
                     <summary>
-                        {% for m in members[:4] %}<span class="fg-av" aria-hidden="true">{{ initials(m.full_name) }}</span>{% endfor %}
-                        <span class="fg-count">See all {{ members|length }}</span>
+                        {% for m in members[:4] %}<span class="gp-av" aria-hidden="true">{{ initials(m.full_name) }}</span>{% endfor %}
+                        <span class="gp-count">{{ members|length }} member{{ '' if members|length == 1 else 's' }}</span>
                     </summary>
                     <ul>{% for m in members %}<li>{{ m.full_name }}</li>{% endfor %}</ul>
                 </details>
             </section>
             {% endif %}
-
-            {% if has_details %}
+            {% if has_details %}{{ meeting_card('', False) }}{% endif %}
+            <a class="gp-signout" href="/member/logout"><i class="fas fa-right-from-bracket"></i>Sign out</a>
+        </aside>
+    {% else %}
+        <div class="gp-main">
             <section>
-                <h2>When and where</h2>
-                <p>{% if group.meeting_time %}{{ group.meeting_time }}<br>{% endif %}{{ group.meeting_location or '' }}</p>
+                <h2>What to expect</h2>
+                {% if group.what_to_expect %}<p class="gp-big">{{ group.what_to_expect }}</p>{% endif %}
+                <p>{{ group.description or 'A family group of The Generation Family, meeting to pray, study the Word and share life.' }}</p>
+                <div class="gp-pair">
+                    <img src="{{ community('community-listening') }}" alt="People listening at a Generation Family gathering" loading="lazy">
+                    <img src="{{ community('ministry-singing') }}" alt="Singers leading worship at a Generation Family gathering" loading="lazy">
+                </div>
+            </section>
+            {% if state != 'elsewhere' %}
+            <section>
+                <h2>How joining works</h2>
+                <ol class="gp-steps">
+                    <li><span class="gp-ic"><i class="fas fa-paper-plane"></i></span><div><b>Send your request</b><p>{{ 'Your name and email are enough.' if state == 'guest' else 'It takes one tap.' }}</p></div></li>
+                    <li><span class="gp-ic"><i class="fas fa-comments"></i></span><div><b>{{ leader_name }} gets in touch</b><p>Ask anything before your first visit.</p></div></li>
+                    <li><span class="gp-ic"><i class="fas fa-people-group"></i></span><div><b>Come along</b><p>Once approved, you also see the group's updates and photos.</p></div></li>
+                </ol>
             </section>
             {% endif %}
-            <p><a class="fg-back" href="/member/logout">Sign out</a></p>
-        {% else %}
-            {% if group.what_to_expect %}<section><h2>What to expect</h2><p>{{ group.what_to_expect }}</p></section>{% endif %}
-            {% if group.description %}<section><h2>About this group</h2><p>{{ group.description }}</p></section>{% endif %}
-            {% if group.leader_bio %}<section><h2>Your leader</h2><p>{{ group.leader_bio }}</p></section>{% endif %}
+        </div>
 
-            <section id="join" class="fg-panel">
+        <aside class="gp-side">
+            {% if group.leader or group.leader_bio %}
+            <section class="gp-leader">
+                {{ leader_face() }}
+                <h2>{{ group.leader or 'Your leader' }}</h2>
+                {% if group.leader_bio %}<p>{{ group.leader_bio }}</p>{% endif %}
+            </section>
+            {% endif %}
+
+            <section id="join" class="gp-join">
             {% if state == 'waiting' %}
                 <h2>Waiting for approval</h2>
-                <p>Your request has been sent. {{ group.leader or 'The group leader' }} will review it and get in touch.</p>
+                <p>Your request has been sent. {{ leader_name }} will review it and get in touch.</p>
             {% elif state == 'elsewhere' %}
                 <h2>You belong to another group</h2>
                 <p>You can be in one family group at a time. <a href="{{ url_for('contact') }}">Contact us</a> if you want to move.</p>
             {% else %}
                 <h2>Ask to join</h2>
-                <p>{{ group.leader or 'The group leader' }} will review your request and get in touch.</p>
+                <p>{{ leader_name }} will review your request.</p>
                 <form method="POST" action="/family-groups/{{ group.id }}/join">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     {% if state == 'guest' %}
-                    <input type="text" name="name" placeholder="Your name" aria-label="Your name" autocomplete="name" required>
-                    <input type="email" name="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
-                    <input type="tel" name="phone" placeholder="Phone (optional)" aria-label="Phone (optional)" autocomplete="tel">
+                    <label class="gp-field"><i class="fas fa-user"></i><input type="text" name="name" placeholder="Your name" aria-label="Your name" autocomplete="name" required></label>
+                    <label class="gp-field"><i class="fas fa-envelope"></i><input type="email" name="email" placeholder="Email" aria-label="Email" autocomplete="email" required></label>
+                    <label class="gp-field"><i class="fas fa-phone"></i><input type="tel" name="phone" placeholder="Phone (optional)" aria-label="Phone (optional)" autocomplete="tel"></label>
                     {% endif %}
-                    <button type="submit" class="btn-gold">Send request</button>
+                    <button type="submit" class="btn-gold"><i class="fas fa-paper-plane"></i>Send request</button>
                 </form>
-                {% if state == 'guest' %}<p class="fg-login">Already a member? <a href="/member/login?redirect=/family-groups/{{ group.id }}">Log in</a></p>{% endif %}
+                {% if state == 'guest' %}<p class="gp-login">Already a member? <a href="/member/login?redirect=/family-groups/{{ group.id }}">Log in</a></p>{% endif %}
             {% endif %}
             </section>
-        {% endif %}
-        </div>
+        </aside>
+    {% endif %}
     </div>
 </div>
 {% endblock %}
