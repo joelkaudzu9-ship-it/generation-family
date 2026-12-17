@@ -152,3 +152,37 @@
     if (heading) main.insertBefore(crumb, heading);
     else main.insertBefore(crumb, main.firstElementChild);
 })();
+
+
+// Small workflow helpers for file uploads and settings without native popups.
+(function () {
+    var fileInput = document.getElementById('mediaFileInput');
+    var fileLabel = document.getElementById('selectedMediaFile');
+    if (fileInput && fileLabel) {
+        fileInput.addEventListener('change', function () {
+            var file = fileInput.files && fileInput.files[0];
+            if (!file) {
+                fileLabel.hidden = true;
+                fileLabel.textContent = '';
+                return;
+            }
+            var size = file.size < 1024 * 1024
+                ? Math.max(1, Math.round(file.size / 1024)) + ' KB'
+                : (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+            fileLabel.textContent = 'Selected: ' + file.name + ' · ' + size;
+            fileLabel.hidden = false;
+        });
+    }
+
+    var settingsForm = document.querySelector('[data-unsaved-form]');
+    var saveHint = document.getElementById('settingsSaveHint');
+    if (settingsForm && saveHint) {
+        var markDirty = function () {
+            settingsForm.classList.add('is-dirty');
+            saveHint.classList.add('is-dirty');
+            saveHint.textContent = 'You have unsaved changes.';
+        };
+        settingsForm.addEventListener('input', markDirty);
+        settingsForm.addEventListener('change', markDirty);
+    }
+})();

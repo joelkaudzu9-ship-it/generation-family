@@ -2,13 +2,15 @@
 {% block title %}Dashboard — TGF Admin{% endblock %}
 
 {% block content %}
-<header class="page-head">
+<header class="page-head dashboard-welcome">
     <div>
-        <p class="eyebrow">{{ d.today }}</p>
+        <p class="eyebrow">YOUR WORKSPACE · {{ d.today }}</p>
         <h1>Welcome, {{ session.get('admin_user', {}).get('display_name', 'there') }}</h1>
+        <p class="dashboard-subtitle">A clear view of what is happening across your community.</p>
     </div>
 </header>
 
+<div class="dashboard-section-label"><span>AT A GLANCE</span><span class="dashboard-live-dot"></span><span>Current overview</span></div>
 <div class="stats">
     {% for c in d.cards %}
     <{% if c.link %}a href="{{ c.link }}"{% else %}div{% endif %} class="stat">
@@ -20,6 +22,7 @@
     {% endfor %}
 </div>
 
+<div class="dashboard-section-label dashboard-activity-label"><span>YOUR COMMUNITY</span><span>Recent activity and upcoming moments</span></div>
 <div class="panels">
     {% if d.growth %}
     <section class="panel">

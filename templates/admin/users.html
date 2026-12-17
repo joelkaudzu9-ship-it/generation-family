@@ -47,24 +47,31 @@
 <hr class="admin-divider">
 
 <h2>All Users ({{ users|length }})</h2>
+{% set active_users = users|selectattr('is_active')|list|length %}
+{% set disabled_users = users|length - active_users %}
+<div class="admin-list-summary">
+    <div><span class="summary-label">Total accounts</span><strong>{{ users|length }}</strong></div>
+    <div><span class="summary-label">Active</span><strong class="summary-positive">{{ active_users }}</strong></div>
+    <div><span class="summary-label">Disabled</span><strong>{{ disabled_users }}</strong></div>
+</div>
 {% if users %}
 <div class="admin-table-wrapper">
-    <table class="admin-table">
+    <table class="admin-table" data-mobile-cards>
         <thead><tr><th>Name</th><th>Username</th><th>Roles</th><th>Department</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
             {% for user in users %}
             <tr>
-                <td><strong>{{ user.display_name }}</strong></td>
-                <td><code>{{ user.username }}</code></td>
-                <td>
+                <td data-label="Name"><strong>{{ user.display_name }}</strong></td>
+                <td data-label="Username"><code>{{ user.username }}</code></td>
+                <td data-label="Roles">
                     {% if user.roles and user.roles != '{}' %}
                         {% set role_list = user.roles if user.roles is not string else user.roles.strip('{}').split(',') %}
                         {% for role in role_list %}<span class="badge" style="margin-right:3px;">{{ role.strip() }}</span>{% endfor %}
                     {% elif user.role %}<span class="badge">{{ user.role }}</span>{% endif %}
                 </td>
-                <td>{{ user.department or '—' }}</td>
-                <td>{% if user.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-draft">Disabled</span>{% endif %}</td>
-                <td class="actions-cell">
+                <td data-label="Department">{{ user.department or '—' }}</td>
+                <td data-label="Status">{% if user.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-draft">Disabled</span>{% endif %}</td>
+                <td class="actions-cell" data-label="Actions">
                     <form method="POST" action="/admin/users" data-confirm="{% if user.is_active %}Disable {{ user.display_name|e }}? They will be signed out on their next request.{% else %}Enable {{ user.display_name|e }}?{% endif %}" data-confirm-title="{% if user.is_active %}Disable account{% else %}Enable account{% endif %}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="action" value="toggle"><input type="hidden" name="user_id" value="{{ user.id }}">
                         <button type="submit" class="btn-edit small">{% if user.is_active %}Disable{% else %}Enable{% endif %}</button>
@@ -76,7 +83,7 @@
                     </form>
                     {% endif %}
                     <form method="POST" action="/admin/users/{{ user.id }}/edit" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <input type="password" name="password" minlength="12" autocomplete="new-password" placeholder="New password" style="width:120px;padding:4px 8px;margin-right:4px;background:#111;border:1px solid #333;color:#fff;border-radius:4px;font-size:0.7rem;" required>
+                        <input type="password" name="password" minlength="12" autocomplete="new-password" placeholder="New password" aria-label="New password for {{ user.display_name }}" class="user-password-input" required>
                         <button type="submit" class="btn-edit small">Change PW</button>
                     </form>
                 </td>

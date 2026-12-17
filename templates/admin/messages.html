@@ -16,7 +16,7 @@
 {% block content %}
 {% set unread = submissions|rejectattr('is_read')|list|length %}
 <div class="page-bar">
-    <div><h1>Messages</h1><p class="muted">From the contact form</p></div>
+    <div><p class="eyebrow">INBOX</p><h1>Messages</h1><p class="muted">Conversations and enquiries from your community.</p></div>
     {% if submissions %}
     <div class="filter-chips">
         <button type="button" class="on" data-filter="all">All {{ submissions|length }}</button>
@@ -26,9 +26,14 @@
 </div>
 
 {% if submissions %}
+<div class="admin-list-summary message-summary">
+    <div><span class="summary-label">All messages</span><strong>{{ submissions|length }}</strong></div>
+    <div><span class="summary-label">Unread</span><strong class="summary-attention">{{ unread }}</strong></div>
+    <div><span class="summary-label">Read</span><strong>{{ submissions|length - unread }}</strong></div>
+</div>
 <div class="messages-list">
     {% for msg in submissions %}
-    <div class="message-card {% if not msg.is_read %}unread{% endif %}">
+    <article class="message-card {% if not msg.is_read %}unread{% endif %}" aria-label="Message from {{ msg.name|e }}">
         <div class="message-header">
             <span class="avatar" aria-hidden="true">{{ (msg.name or '?')[0]|upper }}</span>
             <div class="message-sender"><strong>{{ msg.name }}</strong><span class="message-email">{{ msg.email }}</span></div>
@@ -50,7 +55,7 @@
                 <button type="submit" class="btn-delete small"><i class="fas fa-trash"></i> Delete</button>
             </form>
         </div>
-    </div>
+    </article>
     {% endfor %}
 </div>
 {% else %}
