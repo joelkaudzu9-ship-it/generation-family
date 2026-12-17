@@ -46,6 +46,7 @@
 
 <hr class="admin-divider">
 
+<h2>All Users ({{ users|length }})</h2>
 {% set active_users = users|selectattr('is_active')|list|length %}
 {% set disabled_users = users|length - active_users %}
 <div class="admin-list-summary">
@@ -53,7 +54,6 @@
     <div><span class="summary-label">Active</span><strong class="summary-positive">{{ active_users }}</strong></div>
     <div><span class="summary-label">Disabled</span><strong>{{ disabled_users }}</strong></div>
 </div>
-<h2>All Users ({{ users|length }})</h2>
 {% if users %}
 <div class="admin-table-wrapper">
     <table class="admin-table" data-mobile-cards>
