@@ -2,41 +2,32 @@
 
 {% block title %}The Generation Family | Revival in me. Awakening through us.{% endblock %}
 {% block meta_title %}The Generation Family | Revival in me. Awakening through us.{% endblock %}
-{% block meta_description %}Like Jesus: Heavenly minded, Earthly incredible. A revival movement raising Christ-centered leaders across campuses and cities.{% endblock %}
+{% block meta_description %}A family raising Christ-centered leaders across campuses and cities in Malawi. Find a family group near you.{% endblock %}
 
 {% block content %}
 
-<section class="hero hm-hero">
-    {% if hero_images %}
-        {% for img in hero_images %}<div class="hero-slide {% if loop.first %}active{% endif %}" style="background-image: url('{{ img.image_url }}');"></div>{% endfor %}
-    {% endif %}
+<section class="hero hm-hero hm-hero2">
+    {% for img in hero_images %}<div class="hero-slide {% if loop.first %}active{% endif %}" style="background-image: url('{{ img.image_url }}');"></div>{% endfor %}
     <div class="hm-shade"></div>
-    <div class="wrap">
-        <h1>Revival in me. Awakening through us.</h1>
-        <p>A family raising Christ-centered leaders across campuses and cities in Malawi. Like Jesus: heavenly minded, earthly incredible.</p>
-        <div class="hm-actions">
-            <a href="/family-groups" class="btn-gold">Join a family group</a>
-            <a href="/prayer-rhythms" class="btn-outline">See prayer rhythms</a>
+    <div class="wrap hm-hero-grid">
+        <div class="hm-hero-text">
+            <p class="hm-eyebrow">Revival in me. Awakening through us.</p>
+            <h1>A family raising Christ-centered leaders across campuses and cities in Malawi.</h1>
+            <div class="hm-actions">
+                <a href="/family-groups" class="btn-gold">Find a family group</a>
+            </div>
+        </div>
+        <div class="hm-collage">
+            <img src="{{ url_for('static', filename='images/moments/worship-stage.jpg') }}" width="206" height="206" alt="Members worshipping together on stage">
+            <img src="{{ url_for('static', filename='images/moments/hands-raised.jpg') }}" width="206" height="206" alt="A crowd with hands raised in worship">
+            <img src="{{ url_for('static', filename='images/moments/three-friends.jpg') }}" width="206" height="206" alt="Three friends smiling in front of a brick wall">
+            <img src="{{ url_for('static', filename='images/moments/three-young-men.jpg') }}" width="206" height="206" alt="Three young men laughing together">
         </div>
     </div>
-    <div class="hero-dots"></div>
+    {% if hero_images|length > 1 %}<div class="hero-dots"></div>{% endif %}
 </section>
 
 <a href="https://wa.me/265983142415" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><i class="fab fa-whatsapp"></i></a>
-
-{% if next_event %}
-<section class="hm-event" aria-label="Next event">
-    <div class="wrap">
-        {% set d = next_event.event_date|string %}
-        <div class="hm-date"><b>{{ d[8:10] }}</b>{{ d|month_name }}</div>
-        <div>
-            <h2>{{ next_event.title }}</h2>
-            <p>Next gathering{% if next_event.event_time %} at {{ next_event.event_time[:5] }}{% endif %}{% if next_event.location %}, {{ next_event.location }}{% endif %}</p>
-            {% if next_event.description %}<p>{{ next_event.description }}</p>{% endif %}
-        </div>
-    </div>
-</section>
-{% endif %}
 
 <section class="hm-story">
     <div class="wrap">
@@ -44,6 +35,11 @@
         <div>
             <p>It began in the prayer room at Kamuzu University of Health Sciences, with students praying for revival on their campus.</p>
             <a href="/story" class="btn-outline">Read our story</a>
+        </div>
+        <div class="hm-strip">
+            <img src="{{ url_for('static', filename='images/moments/conversation.jpg') }}" width="206" height="206" loading="lazy" alt="Two friends talking on green chairs">
+            <img src="{{ url_for('static', filename='images/moments/youth-gathering.jpg') }}" width="206" height="206" loading="lazy" alt="Young people sitting together at a gathering">
+            <img src="{{ url_for('static', filename='images/moments/laughing.jpg') }}" width="206" height="206" loading="lazy" alt="A woman laughing with friends">
         </div>
         <div class="hm-facts">
             <div><b class="impact-number">{{ settings.get('years_in_existence', '7') }}</b>Years of revival</div>
@@ -53,19 +49,16 @@
     </div>
 </section>
 
-{% if ministries %}
+{% if city_groups %}
 <section class="hm-section">
     <div class="wrap">
-        <div class="hm-head"><h2 class="section-heading">Find your place</h2><a href="/ministries">All ministries</a></div>
-        <div class="hm-mins">
-            {% for ministry in ministries[:3] %}
-            {% set image = section_images.get('ministries-' + ministry.slug) %}
-            <a href="/ministries/{{ ministry.slug }}" class="hm-min">
-                {% if image %}<img src="{{ image }}" alt="" loading="lazy">{% endif %}
-                <div>
-                    <h3>{{ ministry.name }}</h3>
-                    {% if ministry.description %}<p>{{ ministry.description|truncate(90) }}</p>{% endif %}
-                </div>
+        <div class="hm-head"><h2 class="section-heading">Find your family group</h2><a href="/family-groups">All groups</a></div>
+        <div class="hm-cities">
+            {% for city, groups in city_groups %}
+            <a href="/family-groups" class="hm-city">
+                <h3>{{ city }}</h3>
+                <p>{{ groups|length }} {{ 'group' if groups|length == 1 else 'groups' }}</p>
+                <span>{{ groups|map(attribute='name')|join(' · ') }}</span>
             </a>
             {% endfor %}
         </div>
@@ -73,46 +66,48 @@
 </section>
 {% endif %}
 
-<section class="hm-section" style="padding-top:0">
-    <div class="wrap">
-        <div class="hm-head"><h2 class="section-heading">Grow with us</h2><a href="/resources">All resources</a></div>
-        <div class="hm-resources">
-            {% for href, title, text in [('/sermons','Sermons','Messages from our gatherings'), ('/blog','Blog','Stories, teachings and reflections'), ('/creatives','Creatives','Music, drama, poetry and art'), ('/giving','Give','Support the movement')] %}
-            <a href="{{ href }}" class="hm-row"><h3>{{ title }}</h3><p>{{ text }}</p><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-            {% endfor %}
+{% if latest_sermon or next_event %}
+<section class="hm-section hm-now">
+    <div class="wrap hm-two">
+        {% if latest_sermon %}
+        <div class="hm-card">
+            <p class="hm-label">Latest sermon</p>
+            <h3>{{ latest_sermon.title }}</h3>
+            <p class="hm-meta">{% if latest_sermon.speaker %}{{ latest_sermon.speaker }}{% endif %}{% if latest_sermon.speaker and latest_sermon.date %} · {% endif %}{% if latest_sermon.date %}{{ latest_sermon.date|string }}{% endif %}</p>
+            {% if latest_sermon.audio_url %}<audio controls preload="none" src="{{ latest_sermon.audio_url }}"></audio>{% endif %}
+            <a href="/sermons" class="hm-more">All sermons <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </div>
-    </div>
-</section>
-
-{% if testimonials %}
-<section class="testimonials hm-section hm-voices">
-    <div class="wrap">
-        <h2 class="section-heading">Testimonies</h2>
-        <div class="testimonial-slider">
-            {% for testimonial in testimonials %}
-            <div class="testimonial-slide {% if loop.first %}active{% endif %}">
-                <div class="testimony-card">
-                    {% if testimonial.image_url %}<div class="testimony-photo"><img src="{{ testimonial.image_url }}" alt="{{ testimonial.name }}" loading="lazy"></div>{% endif %}
-                    <p class="testimonial-quote">&ldquo;{{ testimonial.quote }}&rdquo;</p>
-                    <p class="testimonial-author">{{ testimonial.name }}</p>
-                    {% if testimonial.role %}<p class="testimony-role">{{ testimonial.role }}</p>{% endif %}
+        {% endif %}
+        {% if next_event %}
+        <div class="hm-card">
+            <p class="hm-label">Next event</p>
+            {% set d = next_event.event_date|string %}
+            <div class="hm-ev">
+                <div class="hm-date"><b>{{ d[8:10] }}</b>{{ d|month_name }}</div>
+                <div>
+                    <h3>{{ next_event.title }}</h3>
+                    <p class="hm-meta">{% if next_event.event_time %}{{ next_event.event_time[:5] }}{% endif %}{% if next_event.event_time and next_event.location %} · {% endif %}{% if next_event.location %}{{ next_event.location }}{% endif %}</p>
                 </div>
             </div>
-            {% endfor %}
+            {% if next_event.description %}<p>{{ next_event.description|truncate(140) }}</p>{% endif %}
         </div>
-        <div class="testimonial-dots">{% for t in testimonials %}<span class="t-dot {% if loop.first %}active{% endif %}"></span>{% endfor %}</div>
+        {% endif %}
     </div>
 </section>
 {% endif %}
 
-<section class="hm-cta">
+{% if testimony %}
+<section class="hm-section hm-voices">
     <div class="wrap">
-        <h2>Join a generation of passionate lovers of Jesus Christ.</h2>
-        <div class="hm-actions">
-            <a href="/family-groups" class="btn-gold">Find a family group</a>
-            <a href="/contact" class="btn-outline">Get connected</a>
+        <div class="testimony-card">
+            {% if testimony.image_url %}<div class="testimony-photo"><img src="{{ testimony.image_url }}" alt="{{ testimony.name }}" loading="lazy"></div>{% endif %}
+            <p class="testimonial-quote">&ldquo;{{ testimony.quote }}&rdquo;</p>
+            <p class="testimonial-author">{{ testimony.name }}</p>
+            {% if testimony.role %}<p class="testimony-role">{{ testimony.role }}</p>{% endif %}
+            <p><a href="/testimonials" class="hm-more">More testimonies <i class="fas fa-arrow-right" aria-hidden="true"></i></a></p>
         </div>
     </div>
 </section>
+{% endif %}
 
 {% endblock %}

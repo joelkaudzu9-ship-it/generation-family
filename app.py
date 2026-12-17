@@ -115,25 +115,26 @@ def month_name_filter(value):
 
 @app.route('/')
 def home():
-    settings = get_site_settings()
-    leadership = get_leadership()
-    ministries = get_ministries()
-    testimonials = get_testimonials()
     hero_images = supabase_get('hero_images', {'is_active': 'eq.true', 'order': 'created_at.desc'})
-    events = get_events()
-    
-    # Get the next upcoming event
-    today = datetime.now(timezone(timedelta(hours=2))).date().isoformat()  # Malawi time
-    next_event = next((e for e in events if str(e.get('event_date') or '') >= today), None)
-    
+    testimonials = get_testimonials()
+    sermons = get_sermons()
+
+    # Family groups, grouped by city
+    cities = {}
+    for g in get_family_groups():
+        cities.setdefault((g.get('city') or 'Other').strip() or 'Other', []).append(g)
+
+    # Next upcoming event (Malawi time)
+    today = datetime.now(timezone(timedelta(hours=2))).date().isoformat()
+    next_event = next((e for e in get_events() if str(e.get('event_date') or '') >= today), None)
+
     return render_template(
         'index.html',
-        settings=settings,
-        leadership=leadership,
-        ministries=ministries,
-        testimonials=testimonials,
         hero_images=hero_images,
-        next_event=next_event
+        city_groups=sorted(cities.items()),
+        latest_sermon=sermons[0] if sermons else None,
+        next_event=next_event,
+        testimony=testimonials[0] if testimonials else None
     )
 
 @app.route('/podcast.xml')
