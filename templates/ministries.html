@@ -15,7 +15,7 @@
         {% if ministries %}
         <div class="min-grid">
             {% for ministry in ministries %}
-            {% set image = section_images.get('ministries-' + ministry.slug) %}
+            {% set image = ministry.image_url or section_images.get('ministries-' + ministry.slug) %}
             <a href="{{ url_for('ministry_detail', slug=ministry.slug) }}" class="min-card">
                 <div class="min-media">
                     {% if image %}<img src="{{ image }}" alt="" loading="lazy">{% else %}<i class="fas {{ ministry.icon }}"></i>{% endif %}
