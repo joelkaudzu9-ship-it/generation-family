@@ -82,7 +82,7 @@ def dashboard_data(roles, user_id=None):
         data['cards'].append(dict(label=label, value=value, icon=icon, link=link, note=note))
 
     if admin:
-        members = _rows('members', {'select': 'id,group_id,email,status,is_active,created_at,joined_at'})
+        members = _rows('members', {'select': 'id,group_id,email,status,is_active,created_at,joined_at,approved_at'})
         active_members = [m for m in (members or []) if m.get('is_active') is True and m.get('status') == 'active'] if members is not None else None
         pending_members = [m for m in (members or []) if m.get('status') == 'pending'] if members is not None else None
         groups = _rows('family_groups', {'order': 'name.asc'})
@@ -91,7 +91,7 @@ def dashboard_data(roles, user_id=None):
         subscribers = _rows('newsletter_subscribers')
 
         since = (today - timedelta(days=30)).isoformat()
-        new = sum(1 for m in active_members or [] if _day(m) >= since)
+        new = sum(1 for m in active_members or [] if (_day(m, 'approved_at') or _day(m)) >= since)
         card('Active members', _count(active_members), 'fa-users', None, f'{new} new in 30 days' if new else '')
         card('Pending approvals', _count(pending_members), 'fa-user-clock', '/admin/family-groups', 'Awaiting review')
         card('Family groups', _count(groups), 'fa-people-roof', '/admin/family-groups')
@@ -108,7 +108,7 @@ def dashboard_data(roles, user_id=None):
         for year, month in reversed(months):
             key = f'{year}-{month:02d}'
             data['growth'].append(dict(label=datetime(year, month, 1).strftime('%b'),
-                                       value=sum(1 for m in active_members or [] if _day(m).startswith(key))))
+                                       value=sum(1 for m in active_members or [] if (_day(m, 'approved_at') or _day(m)).startswith(key))))
 
         for g in groups or []:
             data['groups'].append(dict(name=g.get('name'), id=g.get('id'),
@@ -121,7 +121,7 @@ def dashboard_data(roles, user_id=None):
         data['requests'] = [dict(r, group=names.get(r.get('group_id'))) for r in requests or []
                             if r.get('group_id') in names and not r.get('is_contacted')
                             and ((r.get('email') or '').lower(), r.get('group_id')) not in joined]
-        card('Pending group requests', len(data['requests']), 'fa-user-clock', '/admin/family-groups')
+        card('Pending group requests', '–' if requests is None else len(data['requests']), 'fa-user-clock', '/admin/family-groups')
         data['messages'] = (messages or [])[:4]
 
     if not admin and user_id:
