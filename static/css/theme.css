@@ -967,3 +967,14 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
     .testimony-quote { font-size: 1.04rem; }
     .testimonies-empty { padding: 38px 22px; }
 }
+
+
+/* ---------- Giving stays quiet; keep hero controls clear of the motto and WhatsApp ---------- */
+.header-actions .header-give { background: transparent; border-color: transparent; color: var(--gray-light); font-weight: 500; }
+.header-actions .header-give:hover { background: transparent; border-color: transparent; color: var(--gold); }
+.identity-hero-caption { right: auto; left: max(24px, calc((100% - 1140px) / 2 + 24px)); }
+@media (min-width: 861px) { .hm-hero .hero-dots { right: 96px; } }
+@media (max-width: 860px) {
+    .identity-hero-caption { display: none; }
+    .identity-hero .hero-slide:first-child { background-position: 37% center; }
+}
