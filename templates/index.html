@@ -7,9 +7,16 @@
 {% block content %}
 
 <section class="hero hm-hero identity-hero">
-    <div class="hero-slide active" style="background-image: url('{{ url_for('static', filename='images/community/hero-retreat-audience.webp') }}');"></div>
-    <div class="hero-slide" style="background-image: url('{{ url_for('static', filename='images/community/community-celebration.webp') }}');"></div>
-    <div class="hero-slide" style="background-image: url('{{ url_for('static', filename='images/community/community-prayer.webp') }}');"></div>
+    {# Photos uploaded in Admin > Hero come first; the bundled three are the fallback #}
+    {% if hero_images %}
+        {% for img in hero_images %}
+        <div class="hero-slide {% if loop.first %}active{% endif %}" style="background-image: url('{{ img.image_url|replace('/image/upload/', '/image/upload/f_auto,q_auto,c_limit,w_1920/') }}');"></div>
+        {% endfor %}
+    {% else %}
+        <div class="hero-slide hero-slide-preacher active" style="background-image: url('{{ url_for('static', filename='images/community/hero-retreat-audience.webp') }}');"></div>
+        <div class="hero-slide" style="background-image: url('{{ url_for('static', filename='images/community/community-celebration.webp') }}');"></div>
+        <div class="hero-slide" style="background-image: url('{{ url_for('static', filename='images/community/community-prayer.webp') }}');"></div>
+    {% endif %}
     <div class="hm-shade"></div>
     <div class="wrap">
         <span class="identity-eyebrow">THE GENERATION FAMILY</span>

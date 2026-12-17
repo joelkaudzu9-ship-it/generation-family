@@ -15,7 +15,7 @@
 
 {% block content %}
 <h1>Hero Images</h1>
-<p>Upload images for the homepage slideshow. Best size: 1920 x 1080px.</p>
+<p>Photos here replace the default homepage photos. Remove them all to go back to the defaults. Best size: 1920 x 1080px.</p>
 
 <form method="POST" enctype="multipart/form-data" class="admin-form" action="{{ url_for('admin.manage_hero') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="action" value="add">
