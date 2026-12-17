@@ -140,13 +140,13 @@
             
             if (!section) {
                 e.preventDefault();
-                alert('Please select a section');
+                showToast('Please select a section before uploading.', 'error');
                 return;
             }
             
             if (!file) {
                 e.preventDefault();
-                alert('Please select an image file');
+                showToast('Please choose an image file before uploading.', 'error');
                 return;
             }
             

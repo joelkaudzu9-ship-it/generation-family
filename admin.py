@@ -25,7 +25,7 @@ admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 @admin_bp.context_processor
 def admin_navigation():
     user = session.get('admin_user') or {}
-    return {'admin_nav': nav_for(user.get('roles', []))}
+    return {'admin_nav': nav_for(user.get('roles', []), user.get('id'))}
 
 # ==================== TOAST HELPER ====================
 def add_toast(response, message, type='success'):
@@ -55,10 +55,45 @@ def blank_nulls(record):
     return {key: '' if value is None else value for key, value in record.items()}
 
 # ==================== LOGIN DECORATOR ====================
+def _refresh_admin_session():
+    """Revalidate the administrator on every protected request."""
+    if not session.get('admin_logged_in'):
+        return False
+    user_id = (session.get('admin_user') or {}).get('id')
+    if not user_id:
+        session.clear()
+        return False
+    try:
+        users = supabase_get('admin_users', {
+            'id': f'eq.{user_id}', 'is_active': 'eq.true',
+            'select': 'id,username,display_name,role,roles,department,is_active'
+        })
+    except Exception:
+        # Fail closed when the account cannot be revalidated.
+        session.clear()
+        return False
+    if not users:
+        session.clear()
+        return False
+    user = users[0]
+    raw_roles = user.get('roles') or user.get('role') or 'user'
+    if isinstance(raw_roles, list):
+        roles = raw_roles
+    else:
+        roles = [part.strip().strip('{}"') for part in str(raw_roles).split(',') if part.strip()]
+    session['admin_user'] = {
+        'id': user['id'], 'username': user.get('username', ''),
+        'display_name': user.get('display_name', ''),
+        'role': user.get('role') or (roles[0] if roles else 'user'),
+        'roles': roles, 'department': user.get('department', '')
+    }
+    return True
+
+
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        if not session.get('admin_logged_in'):
+        if not _refresh_admin_session():
             return redirect(url_for('admin.login'))
         return f(*args, **kwargs)
     return decorated_function
@@ -68,7 +103,7 @@ def role_required(*allowed_roles):
     def decorator(f):
         @wraps(f)
         def decorated_function(*args, **kwargs):
-            if not session.get('admin_logged_in'):
+            if not _refresh_admin_session():
                 return redirect(url_for('admin.login'))
             
             user = session.get('admin_user', {})
@@ -91,7 +126,7 @@ def group_leader_required(f):
     """Admins, or the leader assigned to this family group."""
     @wraps(f)
     def decorated_function(group_id, **kwargs):
-        if not session.get('admin_logged_in'):
+        if not _refresh_admin_session():
             return redirect(url_for('admin.login'))
         user = session.get('admin_user', {})
         if 'admin' not in user.get('roles', []):
@@ -148,7 +183,8 @@ def login():
     
     return render_template('admin/login.html', error=error)
 
-@admin_bp.route('/logout')
+@admin_bp.route('/logout', methods=['POST'])
+@login_required
 def logout():
     session.pop('admin_logged_in', None)
     session.pop('admin_user', None)
@@ -165,8 +201,9 @@ def dashboard():
     # Check for toast cookies and display them
     toast_message = request.cookies.get('toast_message')
     toast_type = request.cookies.get('toast_type', 'success')
-    roles = session.get('admin_user', {}).get('roles', [])
-    return render_template('admin/dashboard.html', d=dashboard_data(roles), toast_message=toast_message, toast_type=toast_type)
+    user = session.get('admin_user', {})
+    roles = user.get('roles', [])
+    return render_template('admin/dashboard.html', d=dashboard_data(roles, user.get('id')), toast_message=toast_message, toast_type=toast_type)
 
 # ==================== SITE SETTINGS ====================
 @admin_bp.route('/settings', methods=['GET', 'POST'])
@@ -277,7 +314,7 @@ def manage_family_groups():
         return redirect(url_for('admin.manage_family_groups'))
     
     groups = supabase_get('family_groups', {'order': 'city.asc'})
-    users = supabase_get('admin_users', {'is_active': 'eq.true', 'order': 'display_name.asc'})
+    users = supabase_get('admin_users', {'is_active': 'eq.true', 'select': 'id,username,display_name,role,roles,department,is_active', 'order': 'display_name.asc'})
     return render_template('admin/family-groups-manage.html', groups=groups, users=users)
 
 @admin_bp.route('/family-groups/<int:id>/delete', methods=['POST'])
@@ -1134,11 +1171,16 @@ def manage_users():
         action = request.form.get('action')
         
         if action == 'add':
-            username = request.form.get('username')
-            password = request.form.get('password')
-            display_name = request.form.get('display_name')
-            department = request.form.get('department', '')
+            username = request.form.get('username', '').strip()
+            password = request.form.get('password', '')
+            display_name = request.form.get('display_name', '').strip()
+            department = request.form.get('department', '').strip()
             roles = request.form.getlist('roles')
+            allowed_roles = {'admin', 'sermons', 'leadership', 'ministries', 'events', 'blog', 'testimonials', 'creatives', 'media', 'group_leader'}
+            if not username or not display_name or len(password) < 12 or not roles or not set(roles).issubset(allowed_roles):
+                return redirect_with_toast('admin.dashboard', 'Enter a username, display name, valid role and a password of at least 12 characters.', 'error')
+            if supabase_get('admin_users', {'username': f'eq.{username}', 'select': 'id'}):
+                return redirect_with_toast('admin.dashboard', 'That username is already in use.', 'error')
             roles_string = ','.join(roles) if roles else 'user'
             primary_role = roles[0] if roles else 'user'
             
@@ -1154,34 +1196,54 @@ def manage_users():
             return redirect_with_toast('admin.dashboard', f'User {display_name} added!', 'success')
         
         elif action == 'toggle':
-            user_id = request.form.get('user_id')
-            user = supabase_get_one('admin_users', int(user_id))
+            user_id = request.form.get('user_id', type=int)
+            user = supabase_get_one('admin_users', user_id) if user_id else None
+            current_id = session.get('admin_user', {}).get('id')
             if user:
-                supabase_update('admin_users', int(user_id), {'is_active': not user['is_active']})
+                user_roles = str(user.get('roles') or user.get('role') or '').replace('{', '').replace('}', '').split(',')
+                is_admin_user = 'admin' in [role.strip() for role in user_roles]
+                if user_id == int(current_id) and user.get('is_active'):
+                    return redirect_with_toast('admin.dashboard', 'You cannot disable your own account.', 'error')
+                if user.get('is_active') and is_admin_user:
+                    active_admins = supabase_get('admin_users', {'is_active': 'eq.true', 'select': 'id,role,roles'}) or []
+                    admin_count = sum(1 for row in active_admins if 'admin' in str(row.get('roles') or row.get('role') or '').replace('{', '').replace('}', '').split(','))
+                    if admin_count <= 1:
+                        return redirect_with_toast('admin.dashboard', 'The last active administrator cannot be disabled.', 'error')
+                supabase_update('admin_users', user_id, {'is_active': not user['is_active']})
                 status = 'disabled' if user['is_active'] else 'enabled'
                 return redirect_with_toast('admin.dashboard', f'User {status}.', 'success')
         
         elif action == 'delete':
             user_id = request.form.get('user_id')
             current_user_id = session.get('admin_user', {}).get('id')
+            user_id = request.form.get('user_id', type=int)
             
-            if int(user_id) == current_user_id:
+            if user_id and current_user_id and int(user_id) == int(current_user_id):
                 return redirect_with_toast('admin.dashboard', 'You cannot delete your own account.', 'error')
             
-            supabase_delete('admin_users', int(user_id))
-            return redirect_with_toast('admin.dashboard', 'User removed.', 'success')
+            target = supabase_get_one('admin_users', user_id) if user_id else None
+            if target:
+                target_roles = [x.strip() for x in str(target.get('roles') or target.get('role') or '').replace('{', '').replace('}', '').split(',')]
+                if target.get('is_active') and 'admin' in target_roles:
+                    active_admins = supabase_get('admin_users', {'is_active': 'eq.true', 'select': 'id,role,roles'}) or []
+                    admin_count = sum(1 for row in active_admins if 'admin' in str(row.get('roles') or row.get('role') or '').replace('{', '').replace('}', '').split(','))
+                    if admin_count <= 1:
+                        return redirect_with_toast('admin.dashboard', 'The last active administrator cannot be deleted.', 'error')
+            if user_id:
+                supabase_delete('admin_users', user_id)
+                return redirect_with_toast('admin.dashboard', 'User removed.', 'success')
     
-    users = supabase_get('admin_users', {'order': 'created_at.asc'})
+    users = supabase_get('admin_users', {'select': 'id,username,display_name,role,roles,department,is_active,created_at', 'order': 'created_at.asc'})
     return render_template('admin/users.html', users=users)
 
 @admin_bp.route('/users/<int:user_id>/edit', methods=['POST'])
 @role_required('admin')
 def edit_user(user_id):
-    password = request.form.get('password')
-    if password:
+    password = request.form.get('password', '')
+    if password and len(password) >= 12:
         supabase_update('admin_users', user_id, {'password': hash_password(password)})
         return redirect_with_toast('admin.dashboard', 'Password updated.', 'success')
-    return redirect_with_toast('admin.dashboard', 'No password provided.', 'error')
+    return redirect_with_toast('admin.dashboard', 'Use a password with at least 12 characters.', 'error')
 
 # ==================== GROUP LEADER DASHBOARD ====================
 @admin_bp.route('/family-groups/<int:group_id>/manage')
@@ -1260,7 +1322,7 @@ def delete_group_post(group_id, post_id):
 
 # ==================== GROUP ANNOUNCEMENTS ====================
 @admin_bp.route('/family-groups/<int:group_id>/announcement', methods=['POST'])
-@role_required('admin')
+@group_leader_required
 def add_group_announcement(group_id):
     title = request.form.get('title')
     content = request.form.get('content')
@@ -1274,8 +1336,9 @@ def add_group_announcement(group_id):
     return redirect(url_for('admin.manage_single_group', group_id=group_id))
 
 @admin_bp.route('/family-groups/<int:group_id>/announcement/<int:ann_id>/delete', methods=['POST'])
-@role_required('admin')
+@group_leader_required
 def delete_group_announcement(group_id, ann_id):
+    in_group('group_announcements', ann_id, group_id)
     supabase_delete('group_announcements', ann_id)
     flash('Announcement removed.', 'success')
     return redirect(url_for('admin.manage_single_group', group_id=group_id))
@@ -1333,10 +1396,10 @@ def approve_join_request(group_id, req_id):
             emailed = send_group_approval_email(join_req.get('email'), join_req.get('name'), group['name'] if group else 'your family group')
         except Exception as e:
             print(f'Approval email failed: {e}')
-        if not emailed:
-            flash('Approved, but the email did not send. Please tell them yourself.', 'warning')
-        
-        flash(f'{join_req.get("name")} has been approved and added to the group!', 'success')
+        if emailed:
+            flash(f'{join_req.get("name")} has been approved and added to the group. Confirmation email sent.', 'success')
+        else:
+            flash(f'{join_req.get("name")} was approved, but the email did not send. Please contact them directly.', 'warning')
     
     return redirect(url_for('admin.manage_single_group', group_id=group_id))
 
@@ -1363,7 +1426,7 @@ def remove_group_member(group_id, member_id):
 
 # ==================== GROUP GALLERY ====================
 @admin_bp.route('/family-groups/<int:group_id>/gallery', methods=['POST'])
-@role_required('admin')
+@group_leader_required
 def upload_group_gallery(group_id):
     photo = request.files.get('photo')
     caption = request.form.get('caption', '')
@@ -1381,8 +1444,9 @@ def upload_group_gallery(group_id):
     return redirect(url_for('admin.manage_single_group', group_id=group_id))
 
 @admin_bp.route('/family-groups/<int:group_id>/gallery/<int:photo_id>/delete', methods=['POST'])
-@role_required('admin')
+@group_leader_required
 def delete_group_gallery(group_id, photo_id):
+    in_group('group_gallery', photo_id, group_id)
     supabase_delete('group_gallery', photo_id)
     flash('Photo removed.', 'success')
     return redirect(url_for('admin.manage_single_group', group_id=group_id))

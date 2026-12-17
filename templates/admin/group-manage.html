@@ -32,7 +32,7 @@
         <div class="current-photo">
             <img src="{{ group.photo_url }}" alt="{{ group.name }}" class="group-photo-preview">
             <form method="POST" action="/admin/family-groups/{{ group.id }}/remove-photo" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="btn-delete small" onclick="return confirm('Remove this group photo?')">
+                <button type="submit" class="btn-delete small" data-confirm="Remove this group photo?" data-confirm-title="Remove group photo">
                     <i class="fas fa-trash"></i> Remove Photo
                 </button>
             </form>
@@ -125,7 +125,7 @@
             </div>
             <div class="member-actions">
                 <form method="POST" action="/admin/family-groups/{{ group.id }}/member/{{ m.id }}/remove"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="btn-remove" onclick="return confirm('Remove {{ m.full_name }} from this group?')">
+                    <button type="submit" class="btn-remove" data-confirm="Remove {{ m.full_name|e }} from this group?" data-confirm-title="Remove member">
                         <i class="fas fa-user-minus"></i> Remove
                     </button>
                 </form>
@@ -140,14 +140,47 @@
     {% endif %}
 </section>
 
+<!-- ==================== ANNOUNCEMENTS SECTION ==================== -->
+<section class="admin-card-section">
+    <div class="section-header">
+        <div>
+            <h2><i class="fas fa-bullhorn gold-text"></i> Announcements</h2>
+            <p class="group-stats">Important updates shown to this group's members.</p>
+        </div>
+        <button type="button" class="btn-toggle-form" data-toggle-panel="announcementForm" aria-expanded="false"><i class="fas fa-plus"></i> New announcement</button>
+    </div>
+    <div id="announcementForm" hidden>
+        <form method="POST" action="/admin/family-groups/{{ group.id }}/announcement" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group"><label for="announcementTitle">Title</label><input id="announcementTitle" type="text" name="title" maxlength="140" required></div>
+            <div class="form-group"><label for="announcementContent">Message</label><textarea id="announcementContent" name="content" rows="4" required></textarea></div>
+            <div class="form-actions"><button type="submit" class="btn-save">Publish announcement</button></div>
+        </form>
+    </div>
+    {% if announcements %}
+    <div class="posts-list">
+        {% for announcement in announcements %}
+        <article class="post-item">
+            <div class="post-header"><h3>{{ announcement.title }}</h3><span class="post-date">{{ announcement.created_at[:10] if announcement.created_at else '' }}</span></div>
+            <p>{{ announcement.content }}</p>
+            <form method="POST" action="/admin/family-groups/{{ group.id }}/announcement/{{ announcement.id }}/delete" data-confirm="Remove this announcement?" data-confirm-title="Delete announcement">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-delete-small"><i class="fas fa-trash"></i> Delete</button>
+            </form>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}<p class="empty-state-small">No announcements yet.</p>{% endif %}
+</section>
+
 <!-- ==================== POSTS SECTION ==================== -->
 <section class="admin-card-section">
     <div class="section-header">
         <h2><i class="fas fa-newspaper gold-text"></i> Posts</h2>
-        <button class="btn-toggle-form" onclick="toggleForm('postForm')"><i class="fas fa-plus"></i> Add Post</button>
+        <button class="btn-toggle-form" data-toggle-panel="postForm" aria-expanded="false"><i class="fas fa-plus"></i> Add Post</button>
     </div>
     
-    <div id="postForm" style="display: none;">
+    <div id="postForm" hidden>
         <form method="POST" enctype="multipart/form-data" action="/admin/family-groups/{{ group.id }}/post" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-group">
                 <input type="text" name="title" placeholder="Post Title" required>
@@ -161,7 +194,7 @@
             </div>
             <div class="form-actions">
                 <button type="submit" class="btn-save">Publish Post</button>
-                <button type="button" class="btn-cancel" onclick="toggleForm('postForm')">Cancel</button>
+                <button type="button" class="btn-cancel" data-close-panel="postForm">Cancel</button>
             </div>
         </form>
     </div>
@@ -199,10 +232,10 @@
 <section class="admin-card-section">
     <div class="section-header">
         <h2><i class="fas fa-images gold-text"></i> Gallery</h2>
-        <button class="btn-toggle-form" onclick="toggleForm('galleryForm')"><i class="fas fa-plus"></i> Add Photo</button>
+        <button class="btn-toggle-form" data-toggle-panel="galleryForm" aria-expanded="false"><i class="fas fa-plus"></i> Add Photo</button>
     </div>
     
-    <div id="galleryForm" style="display: none;">
+    <div id="galleryForm" hidden>
         <form method="POST" enctype="multipart/form-data" action="/admin/family-groups/{{ group.id }}/gallery" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-row">
                 <div class="form-group">
@@ -214,7 +247,7 @@
             </div>
             <div class="form-actions">
                 <button type="submit" class="btn-save">Upload Photo</button>
-                <button type="button" class="btn-cancel" onclick="toggleForm('galleryForm')">Cancel</button>
+                <button type="button" class="btn-cancel" data-close-panel="galleryForm">Cancel</button>
             </div>
         </form>
     </div>
