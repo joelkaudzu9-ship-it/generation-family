@@ -98,3 +98,57 @@
         });
     }
 })();
+
+
+// Premium shell interactions: route transitions and accessible feedback.
+(function () {
+    var main = document.querySelector('.admin-main');
+    var progress = document.getElementById('adminRouteProgress');
+    if (!main) return;
+    main.classList.add('admin-page-enter');
+    window.addEventListener('pageshow', function () {
+        main.classList.remove('admin-page-leaving');
+        if (progress) progress.classList.remove('is-running', 'is-finishing');
+    });
+    document.addEventListener('click', function (event) {
+        var link = event.target.closest('a[href]');
+        if (!link || event.defaultPrevented || event.button !== 0) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+        var href;
+        try { href = new URL(link.href, window.location.href); } catch (_) { return; }
+        if (href.origin !== window.location.origin) return;
+        if (href.pathname === window.location.pathname && href.search === window.location.search) return;
+        if (progress) progress.classList.add('is-running');
+        main.classList.add('admin-page-leaving');
+    }, true);
+    document.querySelectorAll('.admin-main button[title]:not([aria-label])').forEach(function (button) {
+        button.setAttribute('aria-label', button.title);
+    });
+})();
+
+
+// Context breadcrumbs: keep orientation clear without duplicating page titles.
+(function () {
+    var main = document.querySelector('.admin-main');
+    if (!main || main.querySelector('.admin-breadcrumb')) return;
+    var active = document.querySelector('.sidebar .side-link.current');
+    if (!active) return;
+    var crumb = document.createElement('div');
+    crumb.className = 'admin-breadcrumb';
+    var root = document.createElement('span');
+    root.textContent = 'Workspace';
+    var divider = document.createElement('span');
+    divider.className = 'crumb-divider';
+    divider.textContent = '/';
+    var current = document.createElement('span');
+    current.className = 'crumb-current';
+    current.textContent = active.textContent.trim().replace(/\s+/g, ' ');
+    current.setAttribute('aria-current', 'page');
+    crumb.appendChild(root);
+    crumb.appendChild(divider);
+    crumb.appendChild(current);
+    var heading = main.querySelector(':scope > .page-head, :scope > .page-bar, :scope > .group-management-header, :scope > h1');
+    if (heading) main.insertBefore(crumb, heading);
+    else main.insertBefore(crumb, main.firstElementChild);
+})();
