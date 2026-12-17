@@ -1,20 +1,30 @@
 {% extends "base.html" %}
+{% import "_auth.html" as au %}
 {% block title %}Reset password — The Generation Family{% endblock %}
+
 {% block content %}
-<section class="page-header">
-    <div class="container"><h1 class="page-title">Reset password</h1><p class="page-subtitle">We will email you a link to choose a new one.</p></div>
-</section>
-<section class="auth-section">
-    <div class="container"><div class="auth-box">
+<div class="au">
+    {% if sent %}
+    {{ au.hero('community-celebration', 'Check your email', 'If that email has an account, a reset link is on its way.') }}
+    {% else %}
+    {{ au.hero('community-celebration', 'Reset password', 'We will email you a link to choose a new one.') }}
+    {% endif %}
+    <div class="au-col au-main">
         {% if sent %}
-        <p>If that email has an account, a reset link is on its way. Check your spam folder too.</p>
-        <p class="auth-redirect"><a href="/member/login">Back to login</a></p>
+        <ol class="au-card au-steps">
+            <li class="done"><span class="au-dot"><i class="fas fa-paper-plane" aria-hidden="true"></i></span><div><strong>Open the email</strong><p>Check your spam folder if you cannot find it.</p></div></li>
+            <li class="now"><span class="au-dot"><i class="fas fa-link" aria-hidden="true"></i></span><div><strong>Tap the link</strong><p>It works once, for one hour.</p></div></li>
+            <li><span class="au-dot"><i class="fas fa-lock" aria-hidden="true"></i></span><div><strong>Choose a new password</strong><p>Then log in with it.</p></div></li>
+        </ol>
         {% else %}
-        <form method="POST" class="auth-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <div class="form-group"><label for="email">Email</label><input type="email" name="email" id="email" autocomplete="email" required></div>
-            <button type="submit" class="btn-gold">Email me a link</button>
+        <form method="POST" class="au-card"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {{ au.field('email', 'Email', 'fa-envelope', 'email', '', 'email') }}
+            <button type="submit" class="au-submit"><i class="fas fa-paper-plane" aria-hidden="true"></i>Email me a link</button>
         </form>
         {% endif %}
-    </div></div>
-</section>
+        <div class="au-alt">
+            <a class="au-outline" href="{{ url_for('member_login') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i>Back to log in</a>
+        </div>
+    </div>
+</div>
 {% endblock %}

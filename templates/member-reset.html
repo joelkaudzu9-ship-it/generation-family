@@ -1,29 +1,25 @@
 {% extends "base.html" %}
+{% import "_auth.html" as au %}
 {% block title %}New password — The Generation Family{% endblock %}
+
 {% block content %}
-<section class="page-header">
-    <div class="container"><h1 class="page-title">New password</h1><p class="page-subtitle">At least 8 characters.</p></div>
-</section>
-<section class="auth-section">
-    <div class="container"><div class="auth-box">
-        {% if expired %}
-        <p>This link has expired or has already been used.</p>
-        <p class="auth-redirect"><a href="/member/forgot-password">Send a new link</a></p>
-        {% else %}
-        {% if error %}
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                showToast({{ error|tojson }}, 'error');
-            });
-        </script>
-        {% endif %}
-        <form method="POST" class="auth-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <div class="form-group"><label for="password">New password</label>
-                <div class="pw"><input type="password" name="password" id="password" autocomplete="new-password" minlength="8" required><button type="button" class="pw-toggle" data-pw="password">Show</button></div>
-            </div>
-            <button type="submit" class="btn-gold">Save new password</button>
+<div class="au">
+    {% if expired %}
+    {{ au.hero('community-celebration', 'Link expired', 'This link has expired or has already been used.') }}
+    <div class="au-col au-main">
+        <div class="au-alt">
+            <a class="au-outline" href="{{ url_for('forgot_password') }}"><i class="fas fa-paper-plane" aria-hidden="true"></i>Send a new link</a>
+        </div>
+    </div>
+    {% else %}
+    {{ au.hero('community-celebration', 'New password', 'Choose one you will remember.') }}
+    <div class="au-col au-main">
+        <form method="POST" class="au-card"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {{ au.error_box(error) }}
+            {{ au.field('password', 'New password', 'fa-lock', 'password', '', 'new-password', note='8 characters or more', minlength=8) }}
+            <button type="submit" class="au-submit"><i class="fas fa-check" aria-hidden="true"></i>Save new password</button>
         </form>
-        {% endif %}
-    </div></div>
-</section>
+    </div>
+    {% endif %}
+</div>
 {% endblock %}
