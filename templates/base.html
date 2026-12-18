@@ -40,7 +40,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
     <link rel="preload" href="{{ url_for('static', filename='fonts/fraunces-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <meta name="theme-color" content="#0b0a08">
-    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/tgf-flame-mark.svg') }}">
     {% block head_extra %}{% endblock %}
 </head>
 
@@ -55,7 +55,7 @@
     <header class="header" id="header">
         <div class="header-inner">
             <a href="/" class="logo-area" aria-label="The Generation Family home">
-                <img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt="TGF Logo" class="logo-img">
+                <img src="{{ url_for('static', filename='images/tgf-flame-mark.svg') }}" alt="TGF Logo" class="logo-img">
                 <div class="logo-text">
                     <span class="logo-name">The Generation Family</span>
                     <span class="logo-tagline">{{ settings.get('year_theme', 'Revival Generation') }}</span>
@@ -108,7 +108,7 @@
     <div class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation" aria-hidden="true">
         <div class="mobile-menu-header">
             <a href="/" class="menu-brand">
-                <img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt="">
+                <img src="{{ url_for('static', filename='images/tgf-flame-mark.svg') }}" alt="">
                 <span>The Generation Family</span>
             </a>
             <button type="button" class="mobile-menu-close" id="mobileClose" aria-label="Close menu">&times;</button>
@@ -165,7 +165,7 @@
     <footer class="site-footer">
         <div class="wrap ft-grid">
             <div class="ft-brand">
-                <img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt="">
+                <img src="{{ url_for('static', filename='images/tgf-flame-mark.svg') }}" alt="">
                 <p>Revival in me. Awakening through us.</p>
                 <div class="ft-social">
                     <a href="https://wa.me/265983142415" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>

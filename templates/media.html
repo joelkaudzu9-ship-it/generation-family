@@ -1,51 +1,23 @@
 {% extends "base.html" %}
 {% import "partials/_page.html" as pg with context %}
+{% block title %}Media — The Generation Family{% endblock %}
 {% block content %}
-
-{{ pg.hero('media', 'Media', 'Audio, images, and videos from the family', 'Gallery') }}
-
-<section class="media-gallery">
-    <div class="container">
-        {% if media_items %}
-        <div class="media-grid">
-            {% for item in media_items %}
-            <div class="media-card">
-                {% if item.media_type == 'audio' %}
-                <div class="media-preview audio-preview">
-                    <i class="fas fa-headphones"></i>
-                </div>
-                <h3>{{ item.title }}</h3>
-                {% if item.description %}<p>{{ item.description }}</p>{% endif %}
-                <audio controls style="width:100%;margin-top:12px;">
-                    <source src="{{ item.media_url }}" type="audio/mpeg">
-                </audio>
-                {% elif item.media_type == 'video' %}
-                <div class="media-preview video-preview">
-                    <i class="fas fa-play"></i>
-                </div>
-                <h3>{{ item.title }}</h3>
-                {% if item.description %}<p>{{ item.description }}</p>{% endif %}
-                <video controls style="width:100%;margin-top:12px;border-radius:12px;">
-                    <source src="{{ item.media_url }}" type="video/mp4">
-                </video>
-                {% else %}
-                <div class="media-image">
-                    <img src="{{ item.media_url }}" alt="{{ item.title }}">
-                </div>
-                <h3>{{ item.title }}</h3>
-                {% if item.description %}<p>{{ item.description }}</p>{% endif %}
-                {% endif %}
-            </div>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="empty-state-page">
-            <i class="fas fa-photo-video"></i>
-            <h3>Media Coming Soon</h3>
-            <p>Audio, images, and videos from the family will appear here.</p>
-        </div>
-        {% endif %}
-    </div>
-</section>
-
+{{ pg.hero('media', 'Media', 'Audio, images and videos from life across the family.', 'Gallery') }}
+<section class="x-sec light media-gallery"><div class="x-wrap">
+{% if media_items %}
+<div class="media-grid media-grid-premium">
+{% for item in media_items %}
+<article class="media-card media-card-premium">
+{% if item.media_type == 'audio' %}
+<div class="media-preview audio-preview"><i class="fas fa-headphones" aria-hidden="true"></i></div><div class="media-card-copy"><span class="x-tag">Audio</span><h3>{{ item.title }}</h3>{% if item.description %}<p>{{ item.description }}</p>{% endif %}<audio controls preload="none"><source src="{{ item.media_url }}" type="audio/mpeg"></audio></div>
+{% elif item.media_type == 'video' %}
+<div class="media-video"><video controls preload="metadata" playsinline><source src="{{ item.media_url }}" type="video/mp4"></video></div><div class="media-card-copy"><span class="x-tag">Video</span><h3>{{ item.title }}</h3>{% if item.description %}<p>{{ item.description }}</p>{% endif %}</div>
+{% else %}
+<div class="media-image"><img src="{{ item.media_url }}" alt="{{ item.title }}" loading="lazy"></div><div class="media-card-copy"><span class="x-tag">Photography</span><h3>{{ item.title }}</h3>{% if item.description %}<p>{{ item.description }}</p>{% endif %}</div>
+{% endif %}
+</article>
+{% endfor %}
+</div>
+{% else %}<div class="x-empty"><i class="fas fa-photo-video"></i><h3>Media Coming Soon</h3><p>Audio, images and videos from the family will appear here.</p></div>{% endif %}
+</div></section>
 {% endblock %}

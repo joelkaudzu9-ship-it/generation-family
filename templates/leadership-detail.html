@@ -10,6 +10,19 @@
 <section class="x-sec light">
     <div class="x-wrap">
         {% if page == 'level' %}
+            <div class="x-level-intro">
+                <div class="x-level-art">
+                    <img src="{{ url_for('static', filename='images/community/leadership-group.webp') }}" alt="The Generation Family gathered together" loading="lazy">
+                    <span class="x-level-number">LEVEL {{ '%02d'|format(number) }}</span>
+                </div>
+                <div class="x-level-summary">
+                    <p class="x-kicker">Leadership structure</p>
+                    <h2 class="x-h2">At a glance</h2>
+                    <p>{{ level.summary }}</p>
+                    <span class="x-level-rule"></span>
+                    <small>{{ level.note }}</small>
+                </div>
+            </div>
             {% for paragraph in level.body %}<p class="x-p x-rev">{{ paragraph }}</p>{% endfor %}
             {% if level.list %}
             <h2 class="x-h3 x-rev" style="margin-top:36px">{{ level.list_title }}</h2>

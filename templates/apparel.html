@@ -1,49 +1,20 @@
 {% extends "base.html" %}
+{% import "partials/_page.html" as pg with context %}
+{% block title %}Apparel — The Generation Family{% endblock %}
 {% block content %}
-
-<section class="page-header" {% if section_images.get('apparel') %}style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{{ section_images.get('apparel') }}'); background-size: cover; background-position: center;"{% endif %}>
-    <div class="container">
-        <h1 class="page-title">Apparel</h1>
-        <p class="page-subtitle">Generation Family branded clothing and merchandise</p>
-    </div>
-</section>
-
-<section class="marketplace-detail">
-    <div class="container">
-        {% if items %}
-        <div class="mp-grid">
-            {% for item in items %}
-            {% if item.category == 'Apparel' or item.category == 'Goods' %}
-            <div class="mp-card">
-                {% if item.image_url %}
-                <img src="{{ item.image_url }}" alt="{{ item.title }}" class="mp-image" style="width:100%;border-radius:12px;margin-bottom:14px;">
-                {% else %}
-                <div class="mp-icon"><i class="fas fa-tshirt"></i></div>
-                {% endif %}
-                <h3>{{ item.title }}</h3>
-                {% if item.price %}<p class="mp-price gold-text">{{ item.price }}</p>{% endif %}
-                <p>{{ item.description }}</p>
-                {% if item.seller_name %}
-                <p class="mp-seller" style="color:var(--gray);font-size:0.78rem;">Offered by {{ item.seller_name }}</p>
-                {% endif %}
-            </div>
-            {% endif %}
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="empty-state-page">
-            <i class="fas fa-tshirt"></i>
-            <h3>Store Coming Soon</h3>
-            <p>Branded apparel and merchandise will be available here.</p>
-        </div>
-        {% endif %}
-        
-        <div class="mp-cta">
-            <h3>Have something to sell?</h3>
-            <p>List your items through a family group.</p>
-            <a href="/family-groups" class="btn-gold">Find a Family Group</a>
-        </div>
-    </div>
-</section>
-
+{{ pg.hero('apparel', 'Apparel', 'Generation Family clothing and merchandise.', 'Marketplace') }}
+<section class="x-sec light marketplace-section"><div class="x-wrap">
+{% set visible_items = items|selectattr('category', 'in', ['Apparel', 'Goods'])|list %}
+{% if visible_items %}
+<div class="marketplace-grid-premium">
+{% for item in visible_items %}
+<article class="marketplace-card-premium">
+{% if item.image_url %}<div class="marketplace-image"><img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy"></div>{% else %}<div class="marketplace-image marketplace-placeholder"><i class="fas fa-tshirt" aria-hidden="true"></i></div>{% endif %}
+<div class="marketplace-copy"><span class="x-tag">Apparel</span><h2>{{ item.title }}</h2>{% if item.price %}<p class="marketplace-price">{{ item.price }}</p>{% endif %}<p>{{ item.description }}</p>{% if item.seller_name %}<span class="marketplace-seller">Offered by {{ item.seller_name }}</span>{% endif %}</div>
+</article>
+{% endfor %}
+</div>
+{% else %}<div class="x-empty"><i class="fas fa-tshirt"></i><h3>Apparel Coming Soon</h3><p>Branded clothing and merchandise will appear here.</p></div>{% endif %}
+<div class="marketplace-cta"><div><span class="x-kicker">SHARE WITH THE FAMILY</span><h2 class="x-h2">Have something to sell?</h2><p>List your items through a family group.</p></div><a href="/family-groups" class="x-btn">Find a family group <i class="fas fa-arrow-right"></i></a></div>
+</div></section>
 {% endblock %}

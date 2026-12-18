@@ -1,35 +1,15 @@
 {% extends "base.html" %}
 {% import "partials/_page.html" as pg with context %}
 {% block title %}Ministries — The Generation Family{% endblock %}
-
 {% block content %}
 {{ pg.hero('ministries', 'Ministries', 'Every member is a minister. Find your place in the family.', 'Serve and grow') }}
-
-<section class="pg-body">
-    <div class="pg-wrap">
-        {% if ministries %}
-        <div class="min-grid">
-            {% for ministry in ministries %}
-            {% set image = ministry.image_url or section_images.get('ministries-' + ministry.slug) %}
-            <a href="{{ url_for('ministry_detail', slug=ministry.slug) }}" class="min-card">
-                <div class="min-media">
-                    {% if image %}<img src="{{ image }}" alt="" loading="lazy">{% else %}<i class="fas {{ ministry.icon }}"></i>{% endif %}
-                </div>
-                <div class="min-text">
-                    <h2>{{ ministry.name }}</h2>
-                    {% if ministry.description %}<p>{{ ministry.description|truncate(110) }}</p>{% endif %}
-                    <span class="min-more">Learn more <i class="fas fa-arrow-right"></i></span>
-                </div>
-            </a>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="empty-state-page">
-            <i class="fas fa-church"></i>
-            <h3>Ministries Coming Soon</h3>
-            <p>Ministry information is being updated. Check back shortly.</p>
-        </div>
-        {% endif %}
-    </div>
-</section>
+<section class="pg-body x-sec light ministry-directory"><div class="pg-wrap">
+{% if ministries %}
+<div class="min-grid ministry-grid">
+{% for ministry in ministries %}{% set image = ministry.image_url or section_images.get('ministries-' + ministry.slug) %}
+<a href="{{ url_for('ministry_detail', slug=ministry.slug) }}" class="min-card ministry-card"><div class="min-media">{% if image %}<img src="{{ image|replace('/image/upload/', '/image/upload/f_auto,q_auto,c_fill,w_1000,h_620/') }}" alt="" loading="lazy">{% else %}<i class="fas {{ ministry.icon }}" aria-hidden="true"></i>{% endif %}</div><div class="min-text"><span class="ministry-index">MINISTRY · {{ '%02d'|format(loop.index) }}</span><h2>{{ ministry.name }}</h2>{% if ministry.description %}<p>{{ ministry.description|truncate(150) }}</p>{% endif %}<span class="min-more">Explore ministry <i class="fas fa-arrow-right" aria-hidden="true"></i></span></div></a>
+{% endfor %}
+</div>
+{% else %}<div class="empty-state-page x-empty"><i class="fas fa-church"></i><h3>Ministries Coming Soon</h3><p>Ministry information is being updated. Check back shortly.</p></div>{% endif %}
+</div></section>
 {% endblock %}
