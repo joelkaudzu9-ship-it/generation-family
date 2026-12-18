@@ -1137,3 +1137,29 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
     .hm-hero .hs-face { background-position: 42% center; }
     .hm-hero .hs-hand { background-position: 66% center; }
 }
+
+/* ---------- Phone home: photo band on top, copy underneath ---------- */
+@media (max-width: 760px) {
+    .identity-hero { display: block; height: auto; min-height: 0; background: #0b0a08; }
+    .identity-hero .hero-dots { display: none; }
+    .identity-hero .hero-slide,
+    .identity-hero .hm-shade { inset: 0 0 auto 0; height: clamp(300px, 46svh, 440px); }
+    .identity-hero .hm-shade {
+        background: linear-gradient(0deg, #0b0a08 0%, rgba(11,10,8,.55) 28%, rgba(11,10,8,0) 62%),
+                    linear-gradient(180deg, rgba(11,10,8,.35), transparent 30%);
+    }
+    .identity-hero .wrap { padding-top: calc(clamp(300px, 46svh, 440px) - 64px); padding-bottom: 36px; }
+    .identity-hero h1 { font-size: clamp(2.5rem, 11vw, 3.6rem); }
+    .hm-hero .hs-pink { background-position: 60% 22%; }
+    .hm-hero .hs-crowd { background-position: 30% 30%; }
+    .hm-hero .hs-face { background-position: 42% 25%; }
+    .hm-hero .hs-hand { background-position: 66% 15%; }
+
+    .identity-intro, .identity-statement, .identity-mission,
+    .identity-mandate, .identity-values, .identity-gallery, .identity-explore { padding: 48px 0; }
+    .identity-vision { font-size: clamp(1.35rem, 5.6vw, 1.75rem); line-height: 1.4; }
+    .identity-mandate h2 { font-size: clamp(1.8rem, 8vw, 2.4rem); }
+    .identity-motto h3 { font-size: clamp(1.6rem, 7vw, 2.1rem); }
+    .identity-mission-image img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
+}
+@media (max-width: 760px) { .identity-lead { margin-bottom: 18px; } .identity-intro-copy p + p { margin-top: 0; } }
