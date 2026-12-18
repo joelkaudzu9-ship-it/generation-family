@@ -300,9 +300,17 @@ a.x-post:hover .x-post-img img { transform: scale(1.05); }
 }
 @media (max-width: 640px) {
   .ministry-directory, .media-gallery, .marketplace-section, .sermons-section { padding: 44px 0 60px; }
-  .ministry-grid, .media-grid-premium, .marketplace-grid-premium { grid-template-columns: 1fr; gap: 16px; }
+  .ministry-grid, .media-grid-premium { grid-template-columns: 1fr; gap: 16px; }
+  .marketplace-grid-premium { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .ministry-card .min-media { aspect-ratio: 16 / 9; }
   .ministry-card .min-text { padding: 20px; }
+  .marketplace-image { aspect-ratio: 1 / 1; }
+  .marketplace-copy { padding: 15px 14px 17px; }
+  .marketplace-copy .x-tag { margin-bottom: 8px; padding: 3px 8px; font-size: .68rem; }
+  .marketplace-copy h2 { margin-bottom: 7px; font-size: 1.12rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .marketplace-copy p { margin: 0 0 8px; font-size: .86rem; line-height: 1.5; }
+  .marketplace-copy .marketplace-price { margin-bottom: 7px; font-size: .98rem; }
+  .marketplace-seller { margin-top: 5px; font-size: .76rem; }
   .marketplace-cta { align-items: flex-start; flex-direction: column; padding: 26px 24px; margin-top: 42px; }
   .marketplace-cta .x-btn { width: 100%; }
   .sermons-list-premium .sermon-card { padding: 20px; }
