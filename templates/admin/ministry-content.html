@@ -17,14 +17,6 @@
 {% block content %}
 
 <!-- Toast Notification -->
-{% if toast_message %}
-<div class="dashboard-toast toast-{{ toast_type }}" id="adminToast">
-    <span class="toast-icon"><i class="fas {% if toast_type == 'success' %}fa-check-circle{% elif toast_type == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}"></i></span>
-    <span class="toast-text">{{ toast_message }}</span>
-    <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
-</div>
-{% endif %}
-
 <h1>{{ ministry.name }} — Posts</h1>
 <p>Each post can have a title, content, and an attached file (PDF, audio, image, etc.) — just like sermons.</p>
 
@@ -113,15 +105,6 @@
 </div>
 
 <script>
-    var adminToast = document.getElementById('adminToast');
-    if (adminToast) {
-        setTimeout(function() {
-            adminToast.classList.add('fade-out');
-            setTimeout(function() {
-                if (adminToast.parentElement) adminToast.remove();
-            }, 300);
-        }, 4000);
-    }
 </script>
 
 <style>

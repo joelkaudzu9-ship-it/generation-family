@@ -35,18 +35,15 @@ def add_toast(response, message, type='success'):
     return response
 
 def redirect_with_toast(endpoint, message, type='success', **kwargs):
-    """Redirect with toast message cookie"""
+    """Redirect and show the message as a toast on whichever page comes next."""
+    flash(message, type)
     if endpoint == 'admin.dashboard' and request.method == 'POST':
         # Stay on the page the person was working on
         previous = urlparse(request.referrer or '')
         if previous.netloc == request.host and previous.path.startswith('/admin/') and previous.path != '/admin/login':
-            flash(message, type)
             # After saving an edit, go back to the list
             return redirect(re.sub(r'/\d+/edit$', '', previous.path))
-    response = redirect(url_for(endpoint, **kwargs))
-    response.set_cookie('toast_message', message, max_age=5, path='/')
-    response.set_cookie('toast_type', type, max_age=5, path='/')
-    return response
+    return redirect(url_for(endpoint, **kwargs))
 
 def blank_nulls(record):
     """Empty database values must show as empty boxes, not the word None."""

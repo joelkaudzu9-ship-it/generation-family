@@ -568,6 +568,8 @@ def member_signup():
         member_id = result[0]['id']
         session['member_id'] = member_id
         session['member_name'] = full_name
+        group = next((g for g in get_family_groups() if str(g['id']) == str(group_id)), None)
+        flash(f"Request sent to {group['name']}." if group else 'Account created.', 'success')
         
         return redirect(url_for('member_dashboard'))
     

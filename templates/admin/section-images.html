@@ -3,22 +3,6 @@
 
 {% block content %}
 
-<!-- Toast Notification Display -->
-{% if toast_message %}
-<div class="dashboard-toast toast-{{ toast_type }}" id="adminToast">
-    <span class="toast-icon">
-        <i class="fas 
-            {% if toast_type == 'success' %}fa-check-circle
-            {% elif toast_type == 'error' %}fa-exclamation-circle
-            {% else %}fa-info-circle
-            {% endif %}
-        "></i>
-    </span>
-    <span class="toast-text">{{ toast_message }}</span>
-    <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
-</div>
-{% endif %}
-
 <h1>Section Images</h1>
 <p>Upload background images for page headers. Best size: 1200 x 400px.</p>
 
@@ -117,17 +101,6 @@
 </div>
 
 <script>
-    // Auto-hide toast after 4 seconds
-    var adminToast = document.getElementById('adminToast');
-    if (adminToast) {
-        setTimeout(function() {
-            adminToast.classList.add('fade-out');
-            setTimeout(function() {
-                if (adminToast.parentElement) adminToast.remove();
-            }, 300);
-        }, 4000);
-    }
-
     // Show loading indicator on form submit
     var form = document.getElementById('sectionImageForm');
     var uploadBtn = document.getElementById('uploadBtn');
