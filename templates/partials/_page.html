@@ -1,0 +1,12 @@
+{# Shared page header: photo, big left-aligned title #}
+{% macro hero(key, title, sub='', eyebrow='') %}
+{% set photo = section_images.get(key) if section_images else None %}
+<section class="x-hero">
+    {% if photo %}<div class="x-hero-photo" style="background-image: url('{{ photo }}')"></div>{% endif %}
+    <div class="x-wrap">
+        {% if eyebrow %}<p class="x-kicker">{{ eyebrow }}</p>{% endif %}
+        <h1>{{ title }}</h1>
+        {% if sub %}<p class="x-sub">{{ sub }}</p>{% endif %}
+    </div>
+</section>
+{% endmacro %}

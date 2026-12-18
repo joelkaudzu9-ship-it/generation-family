@@ -1,43 +1,44 @@
 {% extends "base.html" %}
+{% import "partials/_page.html" as pg with context %}
+{% block title %}Give — The Generation Family{% endblock %}
 {% block content %}
+{{ pg.hero('giving', 'Give', 'Support the retreats and the movement through generous giving.', 'Generosity') }}
 
-<section class="page-header" {% if section_images.get('giving') %}style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{{ section_images.get('giving') }}'); background-size: cover; background-position: center;"{% endif %}>
-    <div class="container">
-        <h1 class="page-title">Give</h1>
-        <p class="page-subtitle">Support the retreats and the movement through generous giving</p>
+<section class="x-sec light">
+    <div class="x-wrap x-give">
+        <div>
+            <p class="x-kicker x-rev">Why we give</p>
+            <span class="x-line x-rev"></span>
+            <p class="x-lead x-rev">Everyone gives what they can. Everyone benefits. No one is turned away.</p>
+            <p class="x-p x-rev">Our retreats, gatherings, and community support are entirely funded by the generous, joyful giving of family members.</p>
+        </div>
+        <blockquote class="x-verse x-rev" style="--d:.15s">“Each one must give as he has decided in his heart, not reluctantly or under compulsion, for God loves a cheerful giver.”<cite>2 Corinthians 9:7</cite></blockquote>
     </div>
 </section>
 
-<section class="giving-section">
-    <div class="container">
-        <div class="giving-content">
-            <h2>Why We Give</h2>
-            <p>Our retreats, gatherings, and community support are entirely funded by the generous, joyful giving of family members. Everyone gives what they can. Everyone benefits. No one is turned away.</p>
-            
-            {% if giving_methods %}
-            <div class="giving-methods">
-                {% for method in giving_methods %}
-                <div class="giving-method">
-                    <i class="fas {{ method.icon or 'fa-hand-holding-heart' }}"></i>
-                    <h3>{{ method.method }}</h3>
-                    <p class="giving-details">{{ method.details }}</p>
-                    <button type="button" class="copy-btn" data-copy="{{ method.details }}">Copy details</button>
-                </div>
-                {% endfor %}
+<section class="x-sec">
+    <div class="x-wrap">
+        <div class="x-head" style="text-align:center">
+            <p class="x-kicker x-rev">Ways to give</p>
+            <h2 class="x-h2 x-rev">Choose what is easiest for you</h2>
+        </div>
+        {% set methods = giving_methods or [] %}
+        <div class="x-methods n-{{ methods|length }}">
+            {% for method in methods %}
+            <div class="x-card lift x-rev" style="--d: {{ (loop.index0 % 3) * 0.1 }}s">
+                <span class="x-icon"><i class="fas {{ method.icon or 'fa-hand-holding-heart' }}" aria-hidden="true"></i></span>
+                <h3 class="x-h3">{{ method.method }}</h3>
+                <p class="x-method-details">{{ method.details }}</p>
+                <button type="button" class="x-copy" data-copy="{{ method.details }}"><i class="far fa-copy" aria-hidden="true"></i> Copy details</button>
             </div>
             {% else %}
-            <div class="giving-methods">
-                <div class="giving-method">
-                    <i class="fas fa-mobile-alt"></i>
-                    <h3>Mobile Money</h3>
-                    <p>Details coming soon.</p>
-                </div>
+            <div class="x-card x-rev" style="max-width:480px">
+                <span class="x-icon"><i class="fas fa-mobile-alt" aria-hidden="true"></i></span>
+                <h3 class="x-h3">Mobile money</h3>
+                <p>Giving details are coming soon.</p>
             </div>
-            {% endif %}
-            
-            <p class="giving-scripture">"Each one must give as he has decided in his heart, not reluctantly or under compulsion, for God loves a cheerful giver." — 2 Corinthians 9:7</p>
+            {% endfor %}
         </div>
     </div>
 </section>
-
 {% endblock %}

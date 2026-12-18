@@ -1,3 +1,4 @@
+from leadership_data import LEVELS, ORGANOGRAM, PRINCIPLES
 from datetime import datetime, timedelta, timezone
 from flask import Flask, render_template, request, redirect, url_for, jsonify, session, flash, make_response
 from supabase_client import (
@@ -187,8 +188,10 @@ def home():
     today = datetime.now(timezone(timedelta(hours=2))).date().isoformat()  # Malawi time
     next_event = next((e for e in events if str(e.get('event_date') or '') >= today), None)
     
+    announcements = [p for p in get_blog_posts() if is_news(p)][:3]
     return render_template(
         'index.html',
+        announcements=announcements,
         settings=settings,
         leadership=leadership,
         ministries=ministries,
@@ -395,10 +398,20 @@ def books():
     books_items = get_marketplace_items()
     return render_template('books.html', items=books_items)
 
+NEWS_CATEGORIES = ('news', 'announcement')
+
+def is_news(post):
+    return (post.get('category') or '').strip().lower() in NEWS_CATEGORIES
+
 @app.route('/blog')
 def blog():
-    posts = get_blog_posts()
-    return render_template('blog.html', posts=posts)
+    posts = [p for p in get_blog_posts() if not is_news(p)]
+    return render_template('blog.html', posts=posts, kind='blog')
+
+@app.route('/news')
+def news():
+    posts = [p for p in get_blog_posts() if is_news(p)]
+    return render_template('blog.html', posts=posts, kind='news')
 
 # ==================== BLOG ====================
 @app.route('/blog/<slug>')
@@ -423,8 +436,26 @@ def testimonies_page():
 # PHASE 4: Added /leadership route
 @app.route('/leadership')
 def leadership_page():
-    leaders = get_leadership()
-    return render_template('leadership-page.html', leaders=leaders)
+    return render_template('leadership-page.html', leaders=get_leadership(), levels=LEVELS)
+
+@app.route('/leadership/organogram')
+def leadership_organogram():
+    return render_template('leadership-detail.html', page='organogram', org=ORGANOGRAM, levels=LEVELS)
+
+@app.route('/leadership/principles')
+def leadership_principles():
+    return render_template('leadership-detail.html', page='principles', principles=PRINCIPLES, levels=LEVELS)
+
+@app.route('/leadership/<slug>')
+def leadership_level(slug):
+    position = next((i for i, level in enumerate(LEVELS) if level['slug'] == slug), None)
+    if position is None:
+        return render_template('404.html'), 404
+    level = LEVELS[position]
+    people = get_leadership() if level.get('people') else []
+    return render_template('leadership-detail.html', page='level', level=level, number=position + 1, people=people,
+                           previous_level=LEVELS[position - 1] if position else None,
+                           next_level=LEVELS[position + 1] if position + 1 < len(LEVELS) else None, levels=LEVELS)
 
 
 # ==================== CONTACT ====================

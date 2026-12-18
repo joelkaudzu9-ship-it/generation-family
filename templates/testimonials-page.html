@@ -1,48 +1,41 @@
 {% extends "base.html" %}
+{% import "partials/_page.html" as pg with context %}
 {% block title %}Testimonies — The Generation Family{% endblock %}
 {% block meta_description %}Stories shared by members of The Generation Family, reflecting lives, faith and God's faithfulness.{% endblock %}
 
 {% block content %}
-<section class="page-header" {% if section_images.get('testimonies') %}style="background: linear-gradient(90deg, rgba(0,0,0,.88), rgba(0,0,0,.58)), url('{{ section_images.get('testimonies') }}'); background-size: cover; background-position: center;"{% endif %}>
-    <div class="container">
-        <p class="testimonies-eyebrow">Stories from the family</p>
-        <h1 class="page-title">Testimonies</h1>
-        <p class="page-subtitle">Real stories. Transformed lives. God's faithfulness.</p>
-    </div>
-</section>
+{{ pg.hero('testimonies', 'Testimonies', 'Real stories. Transformed lives. God’s faithfulness.', 'Stories from the family') }}
 
-<section class="testimonials-grid-section" aria-label="Shared testimonies">
-    <div class="container">
+<section class="x-sec light" aria-label="Shared testimonies">
+    <div class="x-wrap">
         {% if testimonials %}
-        <div class="testimonials-grid">
-            {% for testimony in testimonials %}
-            <article class="testimony-card">
-                {% if testimony.image_url %}
-                <div class="testimony-photo">
-                    <img src="{{ testimony.image_url }}" alt="Portrait of {{ testimony.name }}" loading="lazy" decoding="async">
-                </div>
-                {% else %}
-                <div class="testimony-icon" aria-hidden="true">
-                    <i class="fas fa-quote-right"></i>
-                </div>
-                {% endif %}
-                <blockquote class="testimony-quote">{{ testimony.quote }}</blockquote>
-                <footer class="testimony-attribution">
-                    <cite class="testimony-name">{{ testimony.name }}</cite>
-                    {% if testimony.role %}
-                    <span class="testimony-role">{{ testimony.role }}</span>
-                    {% endif %}
-                </footer>
+        <div class="x-cards">
+            {% for t in testimonials %}
+            {% set long = (t.quote or '')|length > 230 %}
+            <article class="x-card lift x-rev" style="--d: {{ (loop.index0 % 3) * 0.1 }}s" data-full="{{ t.quote }}" data-name="{{ t.name }}" data-role="{{ t.role or '' }}">
+                <i class="fas fa-quote-right x-quote-mark" aria-hidden="true"></i>
+                <blockquote class="x-quote">{{ (t.quote or '')|truncate(230, False, '…') }}</blockquote>
+                {% if long %}<button type="button" class="x-read" data-testimony>Read full testimony</button>{% endif %}
+                <footer class="x-who"><strong>{{ t.name }}</strong>{% if t.role %}<span>{{ t.role }}</span>{% endif %}</footer>
             </article>
             {% endfor %}
         </div>
         {% else %}
-        <div class="testimonies-empty" role="status">
-            <span class="testimonies-empty-mark" aria-hidden="true"><i class="fas fa-quote-right"></i></span>
-            <h2>Stories will appear here soon.</h2>
-            <p>There are no testimonies published at the moment. Please check back again.</p>
+        <div class="x-empty" role="status">
+            <i class="fas fa-quote-right" aria-hidden="true"></i>
+            <h2 class="x-h2">Stories will appear here soon.</h2>
+            <p class="x-p" style="margin:0 auto">There are no testimonies published at the moment. Please check back again.</p>
         </div>
         {% endif %}
     </div>
 </section>
+
+<dialog class="x-modal" id="testimonyDialog" aria-label="Full testimony">
+    <div class="x-modal-box">
+        <button type="button" class="x-modal-close" aria-label="Close"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+        <i class="fas fa-quote-right x-quote-mark" aria-hidden="true"></i>
+        <blockquote class="x-quote"></blockquote>
+        <footer class="x-who"><strong></strong><span></span></footer>
+    </div>
+</dialog>
 {% endblock %}

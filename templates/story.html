@@ -1,34 +1,25 @@
 {% extends "base.html" %}
+{% import "partials/_page.html" as pg with context %}
 {% block title %}Our Story — The Generation Family{% endblock %}
 
 {% block content %}
 
-<section class="page-header" {% if section_images.get('story') %}style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{{ section_images.get('story') }}'); background-size: cover; background-position: center;"{% endif %}>
-    <div class="container">
-        <h1 class="page-title">Our Story</h1>
-        <p class="page-subtitle">5 Students. One Prayer. A Movement is born.</p>
-    </div>
-</section>
+{{ pg.hero('story', 'Our story', '5 students. One prayer. A movement is born.', 'The Generation Family') }}
 
-<section class="story-detail">
-    <div class="container">
-        <figure class="story-photo">
-            <img src="{{ url_for('static', filename='images/community/gallery-community-outing.webp') }}" alt="The Generation Family community together" loading="lazy">
-            <figcaption>A family growing together around a shared vision.</figcaption>
-        </figure>
-        <nav class="story-contents" aria-label="On this page">
-            <span class="story-contents-label">The story</span>
-            <div class="story-contents-links">
-                <a href="#beginning">The Beginning</a>
-                <a href="#prayer-room">The Prayer Room</a>
-                <a href="#divine-instruction">The Divine Instruction</a>
-                <a href="#five-become-one">Five Become One</a>
-                <a href="#early-days">The Early Days</a>
-                <a href="#covid-season">The COVID Season</a>
-                <a href="#today">Today</a>
-            </div>
+<section class="x-sec light">
+    <div class="x-wrap x-story">
+        <nav class="x-toc" aria-label="Chapters">
+            <strong>The story</strong>
+            <a href="#beginning">The Beginning</a>
+            <a href="#prayer-room">The Prayer Room</a>
+            <a href="#divine-instruction">The Divine Instruction</a>
+            <a href="#five-become-one">Five Become One</a>
+            <a href="#early-days">The Early Days</a>
+            <a href="#covid-season">The COVID Season</a>
+            <a href="#today">Today</a>
         </nav>
-        <div class="story-content-full">
+        <div class="x-prose">
+
             <p class="story-lead">Throughout history, revival always comes riding on men with bended knees and hearts burdened for a dying world. The TGF revival is one of the University Campus revival movements that has touched hundreds of young people through the prayers of a few selfless students burdened to save a spiritually dying campus. Their story is a testament to the endless possibilities of multidimensional success in faith, ministry, academics, career, business, and leadership.</p>
             <h2 id="beginning">The Beginning</h2>
             <p>In 2018, two students completed their Malawi School Certificate of Education (MSCE) examinations unaware that their ordinary MSCE holiday would become the seed for an extraordinary calling. As they waited for the next chapter of their academic journey, the two would separately encounter the God of revival, who would set them up to become the burning and shining lights to their generation, throughout their college days. The two had never met, came from different secondary schools, had different stories, but had four things in common: in 2019, they were selected to pursue medical studies at the Kamuzu University of Health Sciences (KUHeS) (formerly University of Malawi, College of Medicine), embraced a revival calling for KUHeS, were praying for a revival at KUHeS, and had tasted the goodness of the God so much so that they could no longer settle for empty religion. At this point, you might be wondering: Who are these two? They are two ordinary students who met an extraordinary God, and they are Nivah Mwafulirwa and Julius Chinyamu.</p>
@@ -52,14 +43,17 @@
             <p>For a long period TGF focused on impacting the campus by training the students of Kamuzu University of Health Sciences to be revivalistic leaders who carry the fire of God and have a heart of service for God and the people of God. The people would then be sent into various organizations to carry the fire they had collected from the altar of TGF. It was at this time we began to understand how God was using us in this particular season and what he had in mind was different from what we had in mind. By God’s grace, we have seen multiple political, spiritual and social leaders rise from TGF.</p>
             <p>With the passing of time and different challenges in growing the vision, clarity was birthed as we sought the face of God. With the leading of the Holy Spirit TGF has now become more than a hub but a home where all our members are stewarded, discipled, taught, challenged and trained in the full wisdom of the gospel so they can dominate in every aspect of life and in every location. We aim to build the people that God has entrusted to us in truth, character and power, all for the glory of God.</p>
         </div>
-        <div class="story-next">
-            <p class="about-kicker">Continue exploring</p>
-            <h2>There is more to the story.</h2>
-            <p>Explore what shapes the TGF family today, and the ministries through which the vision is lived out.</p>
-            <div class="story-next-links">
-                <a class="btn-gold" href="{{ url_for('about') }}">Who We Are</a>
-                <a class="btn-outline" href="{{ url_for('ministries') }}">Explore Ministries</a>
-            </div>
+    </div>
+</section>
+
+<section class="x-sec gold">
+    <div class="x-wrap">
+        <p class="x-kicker x-rev">Continue exploring</p>
+        <h2 class="x-h2 x-rev">There is more to the story.</h2>
+        <p class="x-p x-rev">Explore what shapes the TGF family today, and the ministries through which the vision is lived out.</p>
+        <div class="x-btns">
+            <a class="x-btn" style="background:var(--ink);border-color:var(--ink);color:var(--ivory)" href="{{ url_for('about') }}">Who we are</a>
+            <a class="x-btn ghost" href="{{ url_for('ministries') }}">Explore ministries</a>
         </div>
     </div>
 </section>

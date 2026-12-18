@@ -24,6 +24,7 @@
         <div class="form-group"><label>Category</label>
             <select name="category">
                 <option value="General" {% if edit_post and edit_post.category=='General' %}selected{% endif %}>General</option>
+                <option value="News" {% if edit_post and edit_post.category=='News' %}selected{% endif %}>News</option>
                 <option value="Announcement" {% if edit_post and edit_post.category=='Announcement' %}selected{% endif %}>Announcement</option>
                 <option value="Devotional" {% if edit_post and edit_post.category=='Devotional' %}selected{% endif %}>Devotional</option>
                 <option value="Testimony" {% if edit_post and edit_post.category=='Testimony' %}selected{% endif %}>Testimony</option>

@@ -35,6 +35,8 @@
     
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+    <script>document.documentElement.classList.add('js');</script>
     <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
     <link rel="preload" href="{{ url_for('static', filename='fonts/fraunces-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <meta name="theme-color" content="#0b0a08">
@@ -80,10 +82,11 @@
                     </div>
                 </div>
                 <div class="nav-dropdown">
-                    <a href="/resources" class="{% if request.path.startswith('/resources') or request.path in ['/sermons', '/blog', '/creatives', '/marketplace'] %}current{% endif %}" aria-haspopup="true">Resources <i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                    <a href="/resources" class="{% if request.path.startswith('/resources') or request.path in ['/sermons', '/blog', '/news', '/creatives', '/marketplace'] %}current{% endif %}" aria-haspopup="true">Resources <i class="fas fa-chevron-down" aria-hidden="true"></i></a>
                     <div class="dropdown-panel">
                         <a href="/sermons">Sermons</a>
                         <a href="/blog">Blog</a>
+                        <a href="/news">News</a>
                         <a href="/creatives">Creatives</a>
                         <a href="/resources/media">Media</a>
                         <a href="/marketplace">Marketplace</a>
@@ -130,10 +133,11 @@
                 </div>
             </div>
             <div class="mobile-accordion">
-                <button type="button" class="mobile-accordion-btn menu-link{% if request.path.startswith('/resources') or request.path in ['/sermons', '/blog', '/creatives', '/marketplace'] %} current{% endif %}" aria-expanded="false">Resources <i class="fas fa-plus" aria-hidden="true"></i></button>
+                <button type="button" class="mobile-accordion-btn menu-link{% if request.path.startswith('/resources') or request.path in ['/sermons', '/blog', '/news', '/creatives', '/marketplace'] %} current{% endif %}" aria-expanded="false">Resources <i class="fas fa-plus" aria-hidden="true"></i></button>
                 <div class="mobile-accordion-content">
                     <a href="/sermons" class="menu-sublink{% if request.path == '/sermons' %} current{% endif %}">Sermons</a>
                     <a href="/blog" class="menu-sublink{% if request.path == '/blog' %} current{% endif %}">Blog</a>
+                    <a href="/news" class="menu-sublink{% if request.path == '/news' %} current{% endif %}">News</a>
                     <a href="/creatives" class="menu-sublink{% if request.path == '/creatives' %} current{% endif %}">Creatives</a>
                     <a href="/resources/media" class="menu-sublink{% if request.path == '/resources/media' %} current{% endif %}">Media</a>
                     <a href="/marketplace" class="menu-sublink{% if request.path == '/marketplace' %} current{% endif %}">Marketplace</a>

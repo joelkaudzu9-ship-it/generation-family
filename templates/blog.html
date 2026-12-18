@@ -1,41 +1,37 @@
 {% extends "base.html" %}
+{% import "partials/_page.html" as pg with context %}
+{% set news = kind == 'news' %}
+{% block title %}{{ 'News' if news else 'Blog' }} — The Generation Family{% endblock %}
 {% block content %}
+{% if news %}
+{{ pg.hero('news', 'News', 'Announcements and updates from across the family.', 'What’s happening') }}
+{% else %}
+{{ pg.hero('blog', 'Blog', 'Stories, teachings and reflections from our community.', 'From the family') }}
+{% endif %}
 
-<section class="page-header" {% if section_images.get('blog') %}style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{{ section_images.get('blog') }}'); background-size: cover; background-position: center;"{% endif %}>
-    <div class="container">
-        <h1 class="page-title">Blog & News</h1>
-        <p class="page-subtitle">Stories, updates, and reflections from our community</p>
-    </div>
-</section>
-
-<section class="blog-section">
-    <div class="container">
+<section class="x-sec light">
+    <div class="x-wrap">
         {% if posts %}
-        <div class="blog-grid">
+        <div class="x-cards">
             {% for post in posts %}
-            <article class="blog-card">
-                {% if post.image_url %}
-                <div class="blog-image">
-                    <img src="{{ post.image_url }}" alt="{{ post.title }}">
+            <a class="x-card x-post lift x-rev" style="--d: {{ (loop.index0 % 3) * 0.1 }}s" href="/blog/{{ post.slug }}">
+                <div class="x-post-img">{% if post.image_url %}<img src="{{ post.image_url }}" alt="" loading="lazy">{% endif %}</div>
+                <div class="x-post-body">
+                    {% if post.category %}<span class="x-tag">{{ post.category }}</span>{% endif %}
+                    <h2 class="x-h3">{{ post.title }}</h2>
+                    <p>{{ post.excerpt or ((post.content or '')|striptags|truncate(130)) }}</p>
+                    <span class="x-date">{{ post.created_at[:10] if post.created_at }}</span>
                 </div>
-                {% endif %}
-                <div class="blog-details">
-                    <span class="blog-category gold-text">{{ post.category }}</span>
-                    <h3><a href="/blog/{{ post.slug }}">{{ post.title }}</a></h3>
-                    <p class="blog-excerpt">{{ post.excerpt or post.content[:120] ~ '...' }}</p>
-                    <span class="blog-date">{{ post.created_at[:10] if post.created_at }}</span>
-                </div>
-            </article>
+            </a>
             {% endfor %}
         </div>
         {% else %}
-        <div class="empty-state-page">
-            <i class="fas fa-newspaper"></i>
-            <h3>Posts Coming Soon</h3>
-            <p>Check back for news, stories, and reflections.</p>
+        <div class="x-empty">
+            <i class="fas {{ 'fa-bullhorn' if news else 'fa-newspaper' }}" aria-hidden="true"></i>
+            <h2 class="x-h2">{{ 'No news yet' if news else 'Posts coming soon' }}</h2>
+            <p class="x-p" style="margin:0 auto">{{ 'Check back for announcements and updates.' if news else 'Check back for stories and reflections.' }}</p>
         </div>
         {% endif %}
     </div>
 </section>
-
 {% endblock %}

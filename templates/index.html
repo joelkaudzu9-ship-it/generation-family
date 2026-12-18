@@ -31,6 +31,30 @@
     <div class="hero-dots"></div>
 </section>
 
+{% if announcements %}
+<section class="x-sec light" id="whats-happening" style="padding:72px 0">
+    <div class="x-wrap">
+        <div class="x-head" style="display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px">
+            <div><p class="x-kicker x-rev">What’s happening</p><h2 class="x-h2 x-rev" style="margin:0">Latest from the family</h2></div>
+            <a class="x-btn ghost" href="/news">All news <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="x-news">
+            {% for post in announcements %}
+            <a class="x-card x-post lift x-rev" style="--d: {{ loop.index0 * 0.1 }}s" href="/blog/{{ post.slug }}">
+                {% if post.image_url %}<div class="x-post-img"><img src="{{ post.image_url }}" alt="" loading="lazy"></div>{% endif %}
+                <div class="x-post-body">
+                    <span class="x-tag">{{ post.category }}</span>
+                    <h3 class="x-h3">{{ post.title }}</h3>
+                    <p>{{ post.excerpt or ((post.content or '')|striptags|truncate(110)) }}</p>
+                    <span class="x-date">{{ post.created_at[:10] if post.created_at }}</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
 <a href="https://wa.me/265983142415" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><i class="fab fa-whatsapp"></i></a>
 
 <section class="identity-intro" id="who-we-are">

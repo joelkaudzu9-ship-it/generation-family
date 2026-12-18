@@ -1,12 +1,8 @@
 {% extends "base.html" %}
+{% import "partials/_page.html" as pg with context %}
 {% block content %}
 
-<section class="page-header" {% if section_images.get('marketplace') %}style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{{ section_images.get('marketplace') }}'); background-size: cover; background-position: center;"{% endif %}>
-    <div class="container">
-        <h1 class="page-title">Marketplace</h1>
-        <p class="page-subtitle">A community economy — members buy from members</p>
-    </div>
-</section>
+{{ pg.hero('marketplace', 'Marketplace', 'A community economy: members buy from members.', 'Resources') }}
 
 <section class="marketplace-detail">
     <div class="container">
@@ -21,7 +17,7 @@
                 {% if item.image_url %}
                 <img src="{{ item.image_url }}" alt="{{ item.title }}" class="mp-image">
                 {% else %}
-                <div class="mp-icon"><i class="fas fa-{{ 'tshirt' if item.category == 'Goods' else 'tools' if item.category == 'Services' else 'seedling' }}"></i></div>
+                <div class="mp-icon"><i class="fas fa-{{ 'bag-shopping' if item.category == 'Goods' else 'tools' if item.category == 'Services' else 'seedling' }}"></i></div>
                 {% endif %}
                 <h3>{{ item.title }}</h3>
                 {% if item.price %}<p class="mp-price gold-text">{{ item.price }}</p>{% endif %}

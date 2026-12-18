@@ -728,3 +728,48 @@ document.addEventListener('click', async e => {
         catch { showToast('Press and hold the details to copy them', 'info'); }
     }
 });
+
+// ==================== PAGE MOTION AND DIALOGS ====================
+(function () {
+    // Fade sections in as they scroll into view
+    const reveal = document.querySelectorAll('.x-rev');
+    if ('IntersectionObserver' in window && reveal.length) {
+        const seen = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) { entry.target.classList.add('in'); seen.unobserve(entry.target); }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+        reveal.forEach((el) => seen.observe(el));
+    } else {
+        reveal.forEach((el) => el.classList.add('in'));
+    }
+
+    // Story contents: highlight the chapter being read
+    const toc = document.querySelectorAll('.x-toc a');
+    if (toc.length && 'IntersectionObserver' in window) {
+        const chapters = [...toc].map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        const watch = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) toc.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + entry.target.id));
+            });
+        }, { rootMargin: '-20% 0px -70% 0px' });
+        chapters.forEach((c) => watch.observe(c));
+    }
+
+    // Read the whole testimony in a dialog
+    const dialog = document.getElementById('testimonyDialog');
+    if (dialog) {
+        document.addEventListener('click', (e) => {
+            const open = e.target.closest('[data-testimony]');
+            if (open) {
+                const card = open.closest('.x-card');
+                dialog.querySelector('.x-quote').textContent = card.dataset.full;
+                dialog.querySelector('.x-who strong').textContent = card.dataset.name;
+                dialog.querySelector('.x-who span').textContent = card.dataset.role || '';
+                dialog.showModal();
+            } else if (e.target.closest('.x-modal-close') || e.target === dialog) {
+                dialog.close();
+            }
+        });
+    }
+})();

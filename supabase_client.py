@@ -105,18 +105,23 @@ def get_media(media_type=None):
 DEFAULT_SECTION_IMAGES = {
     name: '/static/images/community/' + f + '.webp' for name, f in {
         'about': 'hero-worship-face',
-        'story': 'hero-worship-pink',
+        'story': 'hero-celebration',
         'leadership': 'leadership-group',
         'ministries': 'ministry-worship-stage',
-        'retreats': 'hero-crowd-listening',
+        'retreats': 'hero-retreat-audience',
         'sermons': 'community-listening',
         'prayer-rhythms': 'community-prayer',
-        'testimonies': 'hero-worship-raised-hand',
+        'testimonies': 'gallery-worship-face',
         'media': 'gallery-large-community',
         'tgf-music': 'ministry-singing',
         'tgf-drama': 'community-celebration',
-        'tgf-poems': 'hero-worship-raised-hand',
-        'creatives': 'gallery-community-outing',
+        'tgf-poems': 'gallery-listening',
+        'creatives': 'gallery-singing',
+        'giving': 'gallery-prayer',
+        'news': 'hero-retreat-audience',
+        'blog': 'gallery-listening',
+        'resources': 'community-listening',
+        'marketplace': 'hero-celebration',
     }.items()
 }
 

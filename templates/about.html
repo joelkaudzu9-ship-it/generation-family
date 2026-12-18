@@ -1,81 +1,64 @@
 {% extends "base.html" %}
-{% block title %}About The Generation Family{% endblock %}
+{% import "partials/_page.html" as pg with context %}
+{% block title %}Who We Are — The Generation Family{% endblock %}
 
 {% block content %}
+{{ pg.hero('about', 'Who we are', 'A generation of passionate and connected lovers of Jesus Christ.', 'The Generation Family') }}
 
-<section class="page-header" {% if section_images.get('about') %}style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{{ section_images.get('about') }}'); background-size: cover; background-position: center;"{% endif %}>
-    <div class="container">
-        <h1 class="page-title">About The Generation Family</h1>
-        <p class="page-subtitle">Revival in me. Awakening through us. On earth as in heaven.</p>
-    </div>
-</section>
-
-<section class="about-section">
-    <div class="container">
-        <div class="about-mvv">
-            <div class="about-mvv-item">
-                <h3><i class="fas fa-eye gold-text"></i> Our Vision</h3>
-                <p>{{ settings.get('vision', 'Become a revivalistic generation of passionate and connected lovers of Jesus Christ that will steward the fire of God and kingdom values from one generation to the next creating a regional, & global expansion of God\'s Kingdom.') }}</p>
-            </div>
-            <div class="about-mvv-item">
-                <h3><i class="fas fa-cross gold-text"></i> Our Mission</h3>
-                <p>{{ settings.get('mission', 'Our mission is revival through raising Christ-centered leaders who will transform every sphere of life through Kingdom values and lifestyle.') }}</p>
-            </div>
-            <div class="about-mvv-item">
-                <h3><i class="fas fa-fire gold-text"></i> Our Mandate</h3>
-                <p>{{ settings.get('mandate', 'Revival in me. Awakening through us. On earth as in heaven.') }}</p>
-            </div>
-            <div class="about-mvv-item">
-                <h3><i class="fas fa-star gold-text"></i> Our Motto</h3>
-                <p>{{ settings.get('motto', 'Like Jesus: Heavenly minded, Earthly incredible.') }}</p>
-            </div>
+<section class="x-sec light">
+    <div class="x-wrap x-statement">
+        <div>
+            <p class="x-kicker x-rev">Our vision</p>
+            <span class="x-line x-rev"></span>
+            <p class="x-lead x-rev">{{ settings.get('vision', 'Become a revivalistic generation of passionate and connected lovers of Jesus Christ that will steward the fire of God and kingdom values from one generation to the next creating a regional, & global expansion of God’s Kingdom.') }}</p>
         </div>
-        
-        <hr class="about-divider">
-        
-        <h2 class="section-heading">Core Values</h2>
-        <div class="values-grid">
-            <div class="value-card">Intimacy with God</div>
-            <div class="value-card">Familyship</div>
-            <div class="value-card">Revival</div>
+        <div class="x-rev" style="--d:.15s">
+            <p class="x-kicker">Our mission</p>
+            <p class="x-p">{{ settings.get('mission', 'Our mission is revival through raising Christ-centered leaders who will transform every sphere of life through Kingdom values and lifestyle.') }}</p>
+            <p class="x-kicker" style="margin-top:36px">Our mandate</p>
+            <p class="x-p" style="font-family:var(--font-display);font-size:1.5rem;line-height:1.45;opacity:1">{{ settings.get('mandate', 'Revival in me. Awakening through us. On earth as in heaven.') }}</p>
         </div>
     </div>
 </section>
 
-<section class="about-next-steps" aria-labelledby="about-next-heading">
-    <div class="container">
-        <div class="about-next-intro">
-            <p class="about-kicker">Explore The Generation Family</p>
-            <h2 class="section-heading" id="about-next-heading">There is more to discover.</h2>
-            <p>Get to know the journey, the people who provide leadership, and the ministries that make up the family.</p>
+<section class="x-sec gold x-motto">
+    <div class="x-wrap">
+        <p class="x-kicker x-rev">Our motto · Like Jesus</p>
+        <p class="x-big x-rev" style="--d:.1s"><span>Heavenly minded,</span> <span>Earthly incredible.</span></p>
+    </div>
+</section>
+
+<section class="x-sec">
+    <div class="x-wrap">
+        <div class="x-head">
+            <p class="x-kicker x-rev">What guides us</p>
+            <h2 class="x-h2 x-rev">Our core values</h2>
+            <span class="x-line x-rev"></span>
         </div>
-        <div class="about-pathways">
-            <a class="about-pathway" href="{{ url_for('story') }}">
-                <span class="about-pathway-number">01</span>
-                <span class="about-pathway-copy">
-                    <strong>Our Story</strong>
-                    <span>Discover the history and development of The Generation Family.</span>
-                </span>
-                <i class="fas fa-arrow-right" aria-hidden="true"></i>
-            </a>
-            <a class="about-pathway" href="{{ url_for('leadership_page') }}">
-                <span class="about-pathway-number">02</span>
-                <span class="about-pathway-copy">
-                    <strong>Leadership</strong>
-                    <span>Meet the people entrusted with leadership and service.</span>
-                </span>
-                <i class="fas fa-arrow-right" aria-hidden="true"></i>
-            </a>
-            <a class="about-pathway" href="{{ url_for('ministries') }}">
-                <span class="about-pathway-number">03</span>
-                <span class="about-pathway-copy">
-                    <strong>Our Ministries</strong>
-                    <span>Explore the different ministries within the family.</span>
-                </span>
-                <i class="fas fa-arrow-right" aria-hidden="true"></i>
-            </a>
+        <div class="x-cards x-values">
+            {% for value, icon in [('Intimacy with God', 'fa-hands-praying'), ('Familyship', 'fa-people-roof'), ('Revival', 'fa-fire')] %}
+            <div class="x-card lift x-rev" style="--d: {{ loop.index0 * 0.12 }}s">
+                <span class="x-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span>
+                <span class="x-num">0{{ loop.index }}</span>
+                <h3 class="x-h3">{{ value }}</h3>
+            </div>
+            {% endfor %}
         </div>
     </div>
 </section>
 
+<section class="x-sec light">
+    <div class="x-wrap">
+        <div class="x-head">
+            <p class="x-kicker x-rev">Explore The Generation Family</p>
+            <h2 class="x-h2 x-rev">There is more to discover.</h2>
+            <p class="x-p x-rev">Get to know the journey, the people who provide leadership, and the ministries that make up the family.</p>
+        </div>
+        <div class="x-cards">
+            <a class="x-card x-rev" href="{{ url_for('story') }}"><span class="x-icon"><i class="fas fa-book-open" aria-hidden="true"></i></span><h3 class="x-h3">Our story</h3><p>Discover the history and development of The Generation Family.</p><span class="x-more">Read the story <i class="fas fa-arrow-right"></i></span></a>
+            <a class="x-card x-rev" style="--d:.12s" href="{{ url_for('leadership_page') }}"><span class="x-icon"><i class="fas fa-people-group" aria-hidden="true"></i></span><h3 class="x-h3">Leadership</h3><p>Meet the people entrusted with leadership and service.</p><span class="x-more">See the structure <i class="fas fa-arrow-right"></i></span></a>
+            <a class="x-card x-rev" style="--d:.24s" href="{{ url_for('ministries') }}"><span class="x-icon"><i class="fas fa-church" aria-hidden="true"></i></span><h3 class="x-h3">Our ministries</h3><p>Explore the different ministries within the family.</p><span class="x-more">Explore ministries <i class="fas fa-arrow-right"></i></span></a>
+        </div>
+    </div>
+</section>
 {% endblock %}

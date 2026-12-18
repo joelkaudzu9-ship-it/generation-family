@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% import "partials/_page.html" as pg with context %}
+{% if page == 'level' %}{% set heading = level.name %}{% set sub = level.summary %}
+{% elif page == 'organogram' %}{% set heading = 'The organogram' %}{% set sub = 'How the ministries are organised under the leadership.' %}
+{% else %}{% set heading = 'Foundational principles' %}{% set sub = 'The five principles that shape our structure.' %}{% endif %}
+{% block title %}{{ heading }} — Leadership — The Generation Family{% endblock %}
+{% block content %}
+{{ pg.hero('leadership', heading, sub, 'Leadership' ~ (' · Level ' ~ number if page == 'level' else '')) }}
+
+<section class="x-sec light">
+    <div class="x-wrap">
+        {% if page == 'level' %}
+            {% for paragraph in level.body %}<p class="x-p x-rev">{{ paragraph }}</p>{% endfor %}
+            {% if level.list %}
+            <h2 class="x-h3 x-rev" style="margin-top:36px">{{ level.list_title }}</h2>
+            <ul class="x-list x-rev">{% for item in level.list %}<li>{{ item }}</li>{% endfor %}</ul>
+            {% endif %}
+            {% if level.note_box %}<p class="x-note x-rev">{{ level.note_box }}</p>{% endif %}
+            {% if people %}
+            <h2 class="x-h3" style="margin:44px 0 18px">Our leaders</h2>
+            <div class="x-people">
+                {% for leader in people %}
+                <article class="x-person">
+                    {% if leader.image_url %}<img src="{{ leader.image_url }}" alt="{{ leader.name }}" loading="lazy">{% endif %}
+                    <div><strong>{{ leader.name }}</strong><span>{{ leader.title }}</span></div>
+                </article>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% elif page == 'organogram' %}
+            <div class="x-org">
+                <div class="x-org-top">
+                    <span class="x-org-node">The Bible</span><span class="x-org-link"></span>
+                    <div class="x-org-roles">{% for role in org.roles %}<span>{{ role }}</span>{% endfor %}</div>
+                    <span class="x-org-link"></span>
+                </div>
+                <div class="x-units">
+                    {% for unit in org.ministries %}
+                    <article class="x-unit x-rev" style="--d: {{ (loop.index0 % 4) * 0.08 }}s">
+                        <h3>{{ unit.name }}</h3>
+                        {% if unit['items'] %}<ul>{% for item in unit['items'] %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <div class="x-principles">
+                {% for title, text in principles %}
+                <article class="x-principle x-rev">
+                    <span class="x-num">0{{ loop.index }}</span>
+                    <div><h2 class="x-h3">{{ title }}</h2><p class="x-p" style="margin:0">{{ text }}</p></div>
+                </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="x-pager">
+            {% if page == 'level' and previous_level %}<a class="x-btn ghost" href="{{ url_for('leadership_level', slug=previous_level.slug) }}"><i class="fas fa-arrow-left"></i> {{ previous_level.name }}</a>{% else %}<a class="x-btn ghost" href="{{ url_for('leadership_page') }}"><i class="fas fa-arrow-left"></i> All leadership</a>{% endif %}
+            {% if page == 'level' and next_level %}<a class="x-btn" href="{{ url_for('leadership_level', slug=next_level.slug) }}">{{ next_level.name }} <i class="fas fa-arrow-right"></i></a>{% elif page == 'level' %}<a class="x-btn" href="{{ url_for('leadership_page') }}">All leadership</a>{% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
