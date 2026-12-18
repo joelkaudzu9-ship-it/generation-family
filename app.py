@@ -1,4 +1,5 @@
 from leadership_data import LEVELS, ORGANOGRAM, PRINCIPLES
+from siteurl import SITE_URL, configured_site_url
 from datetime import datetime, timedelta, timezone
 from flask import Flask, render_template, request, redirect, url_for, jsonify, session, flash, make_response, Response
 from supabase_client import (
@@ -62,13 +63,13 @@ def browser_safety_headers(response):
 
 @app.route('/robots.txt')
 def robots_txt():
-    base = request.url_root.rstrip('/')
+    base = public_base()
     body = f"User-agent: *\nDisallow: /admin\nDisallow: /member/\nDisallow: /unsubscribe/\nDisallow: /resources/apparel\nSitemap: {base}/sitemap.xml\n"
     return Response(body, mimetype='text/plain')
 
 @app.route('/sitemap.xml')
 def sitemap_xml():
-    base = request.url_root.rstrip('/')
+    base = public_base()
     paths = ['/', '/about', '/story', '/giving', '/ministries', '/sermons', '/prayer-rhythms', '/family-groups',
              '/retreats', '/creatives', '/resources', '/resources/media', '/resources/books', '/resources/tgf-music',
              '/resources/tgf-drama', '/resources/tgf-poems', '/blog', '/news', '/testimonials', '/leadership',
@@ -111,12 +112,22 @@ def inject_settings():
 def inject_member():
     member = None
     if session.get('member_id'):
-        members = supabase_get('members', {'id': f'eq.{session["member_id"]}'})
-        member = members[0] if members else None
+        try:
+            members = supabase_get('members', {'id': f'eq.{session["member_id"]}'})
+            member = members[0] if members else None
+        except Exception:  # a database hiccup should show a logged-out header, not an error page
+            member = None
     return {'current_member': member}
 
 
-SITE_URL = (os.getenv('SITE_URL') or os.getenv('RENDER_EXTERNAL_URL') or 'https://generation-family.onrender.com').rstrip('/')
+def public_base():
+    """The site's address: the one set in SITE_URL, otherwise the address this visitor used."""
+    return configured_site_url() or request.url_root.rstrip('/')
+
+
+@app.context_processor
+def inject_site_url():
+    return {'site_url': public_base()}
 
 
 def find_member(email):
@@ -238,7 +249,7 @@ def podcast_rss():
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/">
 <channel>
     <title>The Generation Family Sermons</title>
-    <link>https://generation-family.onrender.com</link>
+    <link>{public_base()}</link>
     <description>Life-changing messages from The Generation Family. A spiritual and growth family raising a generation rooted in faith.</description>
     <language>en</language>
     <itunes:author>The Generation Family</itunes:author>

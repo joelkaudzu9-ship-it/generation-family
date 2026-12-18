@@ -1,4 +1,6 @@
 import os
+import time
+import logging
 import requests
 from dotenv import load_dotenv
 
@@ -14,17 +16,64 @@ HEADERS = {
     'Prefer': 'return=representation'
 }
 
+log = logging.getLogger(__name__)
+
+# Last good answer for each lookup, so a slow or failing database does not take every page down
+_LAST_GOOD = {}
+_LAST_GOOD_LIMIT = 400
+# Site settings and section photos are needed on every page, so they are kept briefly
+_SHORT_CACHE = {}
+SHORT_CACHE_SECONDS = 60
+REQUEST_TIMEOUT = 8
+WRITE_TIMEOUT = 15
+
+
+def forget_cached():
+    """Called after any change so edits made in Admin show straight away."""
+    _SHORT_CACHE.clear()
+
+
 def supabase_get(table, params=None):
-    """Fetch records from a Supabase table."""
+    """Fetch records from a Supabase table.
+
+    If the database cannot be reached, the last good answer for the same lookup is used
+    (and the problem is logged). With no earlier answer the error is raised as before.
+    """
     url = f"{SUPABASE_URL}/rest/v1/{table}"
-    response = requests.get(url, headers=HEADERS, params=params, timeout=15)
-    response.raise_for_status()
-    return response.json()
+    key = (table, tuple(sorted((params or {}).items())))
+    try:
+        response = requests.get(url, headers=HEADERS, params=params, timeout=REQUEST_TIMEOUT)
+        response.raise_for_status()
+        data = response.json()
+    except (requests.RequestException, ValueError) as error:
+        if key in _LAST_GOOD:
+            log.warning('Supabase unavailable for %s, serving the last good copy: %s', table, error)
+            return _LAST_GOOD[key]
+        raise
+    if len(_LAST_GOOD) >= _LAST_GOOD_LIMIT and key not in _LAST_GOOD:
+        _LAST_GOOD.pop(next(iter(_LAST_GOOD)))
+    _LAST_GOOD[key] = data
+    return data
+
+
+def _briefly_cached(name, loader, fallback):
+    """Run loader at most once a minute; if it fails, use the last answer or the fallback."""
+    now = time.time()
+    hit = _SHORT_CACHE.get(name)
+    if hit and now - hit[0] < SHORT_CACHE_SECONDS:
+        return hit[1]
+    try:
+        value = loader()
+    except Exception as error:  # a missing settings table must never stop a page loading
+        log.warning('Could not load %s: %s', name, error)
+        return hit[1] if hit else fallback
+    _SHORT_CACHE[name] = (now, value)
+    return value
 
 def supabase_get_one(table, record_id):
     """Fetch a single record by ID."""
     url = f"{SUPABASE_URL}/rest/v1/{table}?id=eq.{record_id}"
-    response = requests.get(url, headers=HEADERS, timeout=15)
+    response = requests.get(url, headers=HEADERS, timeout=REQUEST_TIMEOUT)
     response.raise_for_status()
     data = response.json()
     return data[0] if data else None
@@ -42,7 +91,8 @@ def supabase_insert(table, data):
             processed_data[key] = value
     
     
-    response = requests.post(url, headers=HEADERS, json=processed_data, timeout=15)
+    forget_cached()
+    response = requests.post(url, headers=HEADERS, json=processed_data, timeout=WRITE_TIMEOUT)
     
     if response.status_code not in [200, 201]:
         print(f"Supabase insert error: {response.status_code} - {response.text}")
@@ -68,7 +118,8 @@ def supabase_update(table, record_id, data):
         else:
             processed_data[key] = value
     
-    response = requests.patch(url, headers=headers, json=processed_data, timeout=15)
+    forget_cached()
+    response = requests.patch(url, headers=headers, json=processed_data, timeout=WRITE_TIMEOUT)
     if response.status_code not in [200, 201, 204]:
         print(f"Supabase update error: {response.status_code} - {response.text}")
         response.raise_for_status()
@@ -129,10 +180,12 @@ DEFAULT_SECTION_IMAGES = {
 }
 
 def get_section_images():
-    images = supabase_get('section_images')
-    chosen = {item['section_name']: item['image_url'] for item in images if item.get('image_url')}
-    # Photos set in Admin always win; these bundled ones fill any page left without one.
-    return {**DEFAULT_SECTION_IMAGES, **chosen}
+    def load():
+        images = supabase_get('section_images')
+        chosen = {item['section_name']: item['image_url'] for item in images if item.get('image_url')}
+        # Photos set in Admin always win; these bundled ones fill any page left without one.
+        return {**DEFAULT_SECTION_IMAGES, **chosen}
+    return _briefly_cached('section_images', load, dict(DEFAULT_SECTION_IMAGES))
 
 def get_story_sections():
     return supabase_get('story_sections', {'order': 'display_order.asc'})
@@ -146,7 +199,8 @@ def get_faqs():
 def supabase_delete(table, record_id):
     """Delete a record by ID."""
     url = f"{SUPABASE_URL}/rest/v1/{table}?id=eq.{record_id}"
-    response = requests.delete(url, headers=HEADERS, timeout=15)
+    forget_cached()
+    response = requests.delete(url, headers=HEADERS, timeout=WRITE_TIMEOUT)
     response.raise_for_status()
     return True
 
@@ -167,8 +221,10 @@ def get_events():
     return supabase_get('events', {'order': 'event_date.asc'})
 
 def get_site_settings():
-    settings = supabase_get('site_settings')
-    return {item['setting_key']: item['setting_value'] for item in settings}
+    def load():
+        settings = supabase_get('site_settings')
+        return {item['setting_key']: item['setting_value'] for item in settings}
+    return _briefly_cached('site_settings', load, {})
 
 def get_blog_posts():
     return supabase_get('blog_posts', {'published': 'eq.true', 'order': 'created_at.desc'})

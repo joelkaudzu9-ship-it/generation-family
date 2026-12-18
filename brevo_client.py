@@ -2,6 +2,7 @@ import os
 import requests
 from markupsafe import escape
 from dotenv import load_dotenv
+from siteurl import SITE_URL
 
 load_dotenv()
 
@@ -76,7 +77,7 @@ def send_subscriber_welcome(email):
             <h1 style="color:#D4AF37; text-align:center;">Welcome to The Generation Family</h1>
             <p style="text-align:center; font-size:16px; color:#ccc;">Thank you for subscribing. You'll receive updates, sermon notifications, and event reminders straight to your inbox.</p>
             <div style="text-align:center; margin:30px 0;">
-                <a href="https://generation-family.onrender.com/" style="background:#D4AF37; color:#000; padding:12px 30px; text-decoration:none; border-radius:50px; font-weight:bold;">Visit Our Website</a>
+                <a href="{SITE_URL}/" style="background:#D4AF37; color:#000; padding:12px 30px; text-decoration:none; border-radius:50px; font-weight:bold;">Visit Our Website</a>
             </div>
             <p style="color:#666; font-size:12px; text-align:center;">If you did not subscribe, you can ignore this email.</p>
         </div>
@@ -226,9 +227,9 @@ def send_group_approval_email(email, name, group_name):
             <h1 style="color:#D4AF37; text-align:center;">Welcome to {group_name}!</h1>
             <p style="text-align:center; font-size:16px; color:#ccc;">Hi {name},</p>
             <p style="text-align:center; font-size:16px; color:#ccc;">Your request to join <strong style="color:#D4AF37;">{group_name}</strong> has been approved. You are now part of the family!</p>
-            <p style="text-align:center; font-size:14px; color:#ccc;">Log in with this email to see your group. If you have not set a password yet, use <a href="https://generation-family.onrender.com/member/forgot-password" style="color:#D4AF37;">Forgot your password</a>.</p>
+            <p style="text-align:center; font-size:14px; color:#ccc;">Log in with this email to see your group. If you have not set a password yet, use <a href="{SITE_URL}/member/forgot-password" style="color:#D4AF37;">Forgot your password</a>.</p>
             <div style="text-align:center; margin:30px 0;">
-                <a href="https://generation-family.onrender.com/family-groups" style="background:#D4AF37; color:#000; padding:12px 30px; text-decoration:none; border-radius:50px; font-weight:bold;">View Your Groups</a>
+                <a href="{SITE_URL}/family-groups" style="background:#D4AF37; color:#000; padding:12px 30px; text-decoration:none; border-radius:50px; font-weight:bold;">View Your Groups</a>
             </div>
             <p style="color:#666; font-size:12px; text-align:center;">The Generation Family — Revival in me. Awakening through us.</p>
         </div>
