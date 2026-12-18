@@ -1,45 +1,20 @@
 {% extends "base.html" %}
 {% import "partials/_page.html" as pg with context %}
+{% block title %}Books — The Generation Family{% endblock %}
 {% block content %}
-
-{{ pg.hero('books', 'Books', 'Faith-building books and reading resources recommended by the family', 'Resources') }}
-
-<section class="marketplace-detail">
-    <div class="container">
-        {% if items %}
-        <div class="mp-grid">
-            {% for item in items %}
-            {% if item.category == 'Books' %}
-            <div class="mp-card">
-                {% if item.image_url %}
-                <img src="{{ item.image_url }}" alt="{{ item.title }}" class="mp-image" style="width:100%;border-radius:12px;margin-bottom:14px;">
-                {% else %}
-                <div class="mp-icon"><i class="fas fa-book"></i></div>
-                {% endif %}
-                <h3>{{ item.title }}</h3>
-                {% if item.price %}<p class="mp-price gold-text">{{ item.price }}</p>{% endif %}
-                <p>{{ item.description }}</p>
-                {% if item.seller_name %}
-                <p class="mp-seller" style="color:var(--gray);font-size:0.78rem;">Offered by {{ item.seller_name }}</p>
-                {% endif %}
-            </div>
-            {% endif %}
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="empty-state-page">
-            <i class="fas fa-book"></i>
-            <h3>Library Coming Soon</h3>
-            <p>Curated books and reading resources will be listed here.</p>
-        </div>
-        {% endif %}
-        
-        <div class="mp-cta">
-            <h3>Have a book to recommend?</h3>
-            <p>Share it through a family group.</p>
-            <a href="/family-groups" class="btn-gold">Find a Family Group</a>
-        </div>
-    </div>
-</section>
-
+{{ pg.hero('books', 'Books', 'Faith-building books and reading resources recommended by the family.', 'Resources') }}
+<section class="x-sec light marketplace-section"><div class="x-wrap">
+{% set visible_items = items|selectattr('category', 'equalto', 'Books')|list %}
+{% if visible_items %}
+<div class="marketplace-grid-premium">
+{% for item in visible_items %}
+<article class="marketplace-card-premium">
+{% if item.image_url %}<div class="marketplace-image book-image"><img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy"></div>{% else %}<div class="marketplace-image marketplace-placeholder book-placeholder"><i class="fas fa-book-open" aria-hidden="true"></i></div>{% endif %}
+<div class="marketplace-copy"><span class="x-tag">Reading</span><h2>{{ item.title }}</h2>{% if item.price %}<p class="marketplace-price">{{ item.price }}</p>{% endif %}<p>{{ item.description }}</p>{% if item.seller_name %}<span class="marketplace-seller">Recommended by {{ item.seller_name }}</span>{% endif %}</div>
+</article>
+{% endfor %}
+</div>
+{% else %}<div class="x-empty"><i class="fas fa-book-open"></i><h3>Library Coming Soon</h3><p>Curated books and reading resources will be listed here.</p></div>{% endif %}
+<div class="marketplace-cta"><div><span class="x-kicker">GROW TOGETHER</span><h2 class="x-h2">Have a book to recommend?</h2><p>Share it through a family group.</p></div><a href="/family-groups" class="x-btn">Find a family group <i class="fas fa-arrow-right"></i></a></div>
+</div></section>
 {% endblock %}
