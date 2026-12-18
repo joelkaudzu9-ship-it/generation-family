@@ -324,3 +324,19 @@ a.x-post:hover .x-post-img img { transform: scale(1.05); }
 .apple-btn { background: #a84a18; color: #fff; }
 .rss-btn { background: #d95b21; color: #fff; }
 @media (max-width: 640px) { .ministry-card:last-child:nth-child(odd) { grid-column: auto; width: 100%; } }
+
+/* Sermon archive controls */
+.podcast-subscribe-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.sermon-search-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 26px; }
+.search-input-wrapper { position: relative; flex: 1; max-width: 440px; min-width: 0; }
+.search-input-wrapper > i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #80620d; }
+.sermon-search-bar .search-input-wrapper input { width: 100%; min-height: 48px; padding: 11px 16px 11px 44px; border: 1px solid rgba(23,20,13,.16); border-radius: 999px; background: #faf8f2; color: var(--ink); font: inherit; }
+.sermon-search-bar .search-input-wrapper input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.sermon-count { color: #6d675a; font-size: .9rem; }
+.sermon-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 10px; color: #6d675a; font-size: .88rem; }
+.sermon-meta i { width: 18px; color: #8c7020; }
+.sermons-list-premium .sermon-audio audio { height: 46px; border-radius: 10px; }
+.sermon-download-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 15px; border: 1px solid #a88724; border-radius: 999px; color: #80620d; background: rgba(212,175,55,.1); font-size: .84rem; text-decoration: none; transition: background .2s ease, color .2s ease; }
+.sermon-download-btn:hover { background: #d9aa35; color: #17140d; }
+.no-results { padding: 38px 18px; text-align: center; color: #6d675a; }
+@media (max-width: 640px) { .sermon-search-bar { align-items: stretch; flex-direction: column; } .search-input-wrapper { max-width: none; } }
