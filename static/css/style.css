@@ -19,7 +19,7 @@
 
 html {
     scroll-behavior: smooth;
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 body {
@@ -27,7 +27,7 @@ body {
     color: var(--white);
     font-weight: 300;
     line-height: 1.7;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     padding-top: 70px;
 }
