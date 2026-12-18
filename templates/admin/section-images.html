@@ -4,7 +4,7 @@
 {% block content %}
 
 <h1>Section Images</h1>
-<p>Upload background images for page headers. Best size: 1200 x 400px.</p>
+<p>Upload page-header photography. For crisp, well-lit headers, use original images at least 1920px wide (ideally 1920 × 800px), with the subject positioned away from the left-side title. Avoid screenshots, compressed WhatsApp copies and heavily filtered images.</p>
 
 <form method="POST" enctype="multipart/form-data" class="admin-form" id="sectionImageForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-row">
@@ -55,7 +55,7 @@
         <div class="form-group">
             <label>Image (JPG, PNG, WEBP)</label>
             <input type="file" name="image" accept="image/*" required>
-            <p class="form-hint">Recommended: 1200x400px, max 2MB</p>
+            <p class="form-hint">Recommended: 1920 × 800px or larger, max 2MB. Use a sharp original photo with natural light and room for the page title.</p>
         </div>
     </div>
     <div class="form-actions">
