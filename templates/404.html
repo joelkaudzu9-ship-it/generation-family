@@ -1,19 +1,7 @@
 {% extends "base.html" %}
+{% import "partials/_page.html" as pg with context %}
+{% block title %}Page Not Found — The Generation Family{% endblock %}
 {% block content %}
-
-<section class="page-header">
-    <div class="container">
-        <h1 class="page-title">Page Not Found</h1>
-        <p class="page-subtitle">The page you're looking for doesn't exist or has been moved.</p>
-    </div>
-</section>
-
-<section style="padding:60px 0;background:var(--black);text-align:center;">
-    <div class="container">
-        <div style="font-size:6rem;color:var(--gold);margin-bottom:20px;font-family:var(--font-display);">404</div>
-        <p style="color:var(--gray);margin-bottom:30px;">Let's get you back to the family.</p>
-        <a href="/" class="btn-gold">Go Home</a>
-    </div>
-</section>
-
+{{ pg.hero('story', 'Not every path leads here.', 'The page you are looking for may have moved, or the address may be incorrect.', '404 · Page not found') }}
+<section class="x-sec light x-error-page"><div class="x-wrap x-error-inner"><span class="x-error-number">404</span><h2 class="x-h2">Let’s get you back to the family.</h2><p class="x-p">The page may have been moved or is no longer available. You can return home or explore the site from there.</p><a href="/" class="x-btn">Return home <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div></section>
 {% endblock %}
