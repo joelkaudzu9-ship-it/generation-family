@@ -1176,13 +1176,8 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
 .ig-e { grid-column: span 2; grid-row: span 1; }
 .ig-f { grid-column: span 2; grid-row: span 1; }
 @media (max-width: 760px) {
-    .ig-mosaic { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 118px; gap: 8px; }
-    .ig-a { grid-column: span 2; grid-row: span 2; }
-    .ig-b { grid-column: span 1; grid-row: span 2; }
-    .ig-c { grid-column: span 1; grid-row: span 3; }
-    .ig-d { grid-column: span 1; grid-row: span 1; }
-    .ig-e { grid-column: span 2; grid-row: span 2; }
-    .ig-f { grid-column: span 2; grid-row: span 1; }
+    .ig-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; gap: 8px; }
+    .ig-mosaic figure { grid-column: span 1; grid-row: span 1; aspect-ratio: 1; }
     .ig-mosaic figure { border-radius: 8px; }
     .identity-mission-image img { aspect-ratio: 16 / 10; }
 }
