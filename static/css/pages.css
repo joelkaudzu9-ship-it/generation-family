@@ -209,7 +209,7 @@ a.x-post:hover .x-post-img img { transform: scale(1.05); }
 /* ---------- Unified public-page refinements ---------- */
 .ministry-directory { padding: 76px 0 92px; }
 .ministry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; max-width: 960px; margin: 0 auto; }
-.ministry-card { min-width: 0; background: #fff; color: var(--ink); border: 1px solid rgba(23,20,13,.11); border-radius: 22px; box-shadow: 0 12px 32px rgba(23,20,13,.06); text-decoration: none; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.ministry-card { display: flex; flex-direction: column; min-width: 0; background: #fff; color: var(--ink); border: 1px solid rgba(23,20,13,.11); border-radius: 22px; box-shadow: 0 12px 32px rgba(23,20,13,.06); text-decoration: none; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
 .ministry-card:hover { transform: translateY(-5px); border-color: rgba(176,141,30,.65); box-shadow: 0 20px 42px rgba(23,20,13,.12); }
 .ministry-card .min-media { height: auto; aspect-ratio: 16 / 8.5; background: #e9e3d5; overflow: hidden; color: #8c7020; }
 .ministry-card .min-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .55s ease; }
