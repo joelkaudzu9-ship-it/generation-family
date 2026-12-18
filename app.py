@@ -38,6 +38,7 @@ from security import hash_password, verify_password, too_many
 import requests
 from itsdangerous import URLSafeTimedSerializer, BadData, URLSafeSerializer
 import hashlib
+import re
 port = int(os.environ.get('PORT', 5000))
 app = Flask(__name__)
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
@@ -424,30 +425,51 @@ def leadership_page():
 @app.route('/contact', methods=['GET', 'POST'])
 def contact():
     settings = get_site_settings()
-    
+    form_data = {'name': '', 'email': '', 'subject': '', 'message': ''}
+
     if request.method == 'POST':
-        name = request.form.get('name')
-        email = request.form.get('email')
-        subject = request.form.get('subject')
-        message = request.form.get('message')
-        
-        supabase_insert('contact_submissions', {
-            'name': name,
-            'email': email,
-            'subject': subject,
-            'message': message
-        })
-        
+        form_data = {
+            'name': (request.form.get('name') or '').strip(),
+            'email': (request.form.get('email') or '').strip(),
+            'subject': (request.form.get('subject') or '').strip(),
+            'message': (request.form.get('message') or '').strip()
+        }
+        name, email, subject, message = (form_data[key] for key in ('name', 'email', 'subject', 'message'))
+        errors = []
+
+        if not name or len(name) > 100:
+            errors.append('Please enter your name (up to 100 characters).')
+        if not email or len(email) > 254 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+            errors.append('Please enter a valid email address.')
+        if len(subject) > 120:
+            errors.append('Please keep the subject to 120 characters or fewer.')
+        if not message or len(message) > 5000:
+            errors.append('Please enter a message (up to 5,000 characters).')
+
+        if errors:
+            for error in errors:
+                flash(error, 'error')
+            return render_template('contact.html', settings=settings, form_data=form_data), 400
+
+        try:
+            supabase_insert('contact_submissions', {
+                'name': name, 'email': email, 'subject': subject, 'message': message
+            })
+        except Exception:
+            app.logger.exception('Contact form submission could not be saved')
+            flash('We could not send your message just now. Please try again in a moment.', 'error')
+            return render_template('contact.html', settings=settings, form_data=form_data), 503
+
         try:
             from brevo_client import send_contact_notification
             send_contact_notification(name, email, subject, message)
-        except Exception as e:
-            print(f"Brevo failed: {e}")
-        
-        return redirect(url_for('contact') + '?success=1')
-    
-    success = request.args.get('success') == '1'
-    return render_template('contact.html', settings=settings, success=success)
+        except Exception:
+            app.logger.exception('Contact notification email could not be sent')
+
+        flash("Message sent! We'll get back to you soon.", 'success')
+        return redirect(url_for('contact'))
+
+    return render_template('contact.html', settings=settings, form_data=form_data)
 
 def pending_request(group_id, email):
     """True if this email already has an unanswered request for this group."""

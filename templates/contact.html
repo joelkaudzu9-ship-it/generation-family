@@ -1,86 +1,79 @@
 {% extends "base.html" %}
+{% block title %}Contact Us | The Generation Family{% endblock %}
+{% block meta_description %}Contact The Generation Family. Send a message and connect with our team.{% endblock %}
 {% block content %}
-
 <section class="page-header" {% if section_images.get('contact') %}style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{{ section_images.get('contact') }}'); background-size: cover; background-position: center;"{% endif %}>
     <div class="container">
         <h1 class="page-title">Contact Us</h1>
         <p class="page-subtitle">We'd love to hear from you. Reach out and we'll get back to you shortly.</p>
     </div>
 </section>
-
 <section class="contact-section">
     <div class="container">
         <div class="contact-grid">
             <div class="contact-form-wrapper">
                 <h3>Send Us a Message</h3>
-                <form class="contact-form" method="POST" action="/contact"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <form class="contact-form" method="POST" action="{{ url_for('contact') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="form-group">
                         <label for="name">Name *</label>
-                        <input type="text" id="name" name="name" placeholder="Your full name" required>
+                        <input type="text" id="name" name="name" placeholder="Your full name" autocomplete="name" maxlength="100" value="{{ form_data.get('name', '') }}" required>
                     </div>
                     <div class="form-group">
                         <label for="email">Email *</label>
-                        <input type="email" id="email" name="email" placeholder="Your email address" required>
+                        <input type="email" id="email" name="email" placeholder="Your email address" autocomplete="email" maxlength="254" value="{{ form_data.get('email', '') }}" required>
                     </div>
                     <div class="form-group">
                         <label for="subject">Subject</label>
-                        <input type="text" id="subject" name="subject" placeholder="What's this about?">
+                        <input type="text" id="subject" name="subject" placeholder="What's this about?" maxlength="120" value="{{ form_data.get('subject', '') }}">
                     </div>
                     <div class="form-group">
                         <label for="message">Message *</label>
-                        <textarea id="message" name="message" rows="5" placeholder="Write your message here..." required></textarea>
+                        <textarea id="message" name="message" rows="6" maxlength="5000" placeholder="Write your message here..." required>{{ form_data.get('message', '') }}</textarea>
+                        <small class="contact-form-hint">Please keep your message under 5,000 characters.</small>
                     </div>
                     <button type="submit" class="btn-gold">Send Message</button>
                 </form>
-                {% if success %}
-                <script>
-                    document.addEventListener('DOMContentLoaded', function() {
-                        showToast("Message sent! We'll get back to you soon.", 'success');
-                    });
-                </script>
-                {% endif %}
             </div>
-
             <div class="contact-info">
                 <h3>Get In Touch</h3>
                 <div class="contact-detail">
-                    <i class="fas fa-map-marker-alt"></i>
-                    <div>
-                        <h4>Location</h4>
-                        <p>{{ settings.get('church_address', '[Address Coming Soon]') }}</p>
-                    </div>
+                    <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                    <div><h4>Location</h4><p>{{ settings.get('church_address', '[Address Coming Soon]') }}</p></div>
                 </div>
                 <div class="contact-detail">
-                    <i class="fas fa-phone"></i>
+                    <i class="fas fa-phone" aria-hidden="true"></i>
                     <div>
                         <h4>Phone</h4>
-                        <p>{{ settings.get('church_phone', '[Phone Coming Soon]') }}</p>
+                        {% set contact_phone = settings.get('church_phone', '') %}
+                        {% if contact_phone %}
+                        <p><a href="tel:{{ contact_phone|replace(' ', '')|replace('-', '') }}">{{ contact_phone }}</a></p>
+                        {% else %}<p>[Phone Coming Soon]</p>{% endif %}
                     </div>
                 </div>
                 <div class="contact-detail">
-                    <i class="fas fa-envelope"></i>
+                    <i class="fas fa-envelope" aria-hidden="true"></i>
                     <div>
                         <h4>Email</h4>
-                        <p>{{ settings.get('church_email', 'info@thegenerationfamily.org') }}</p>
+                        {% set contact_email = settings.get('church_email', 'info@thegenerationfamily.org') %}
+                        <p><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </section>
-
 <script>
-    var contactForm = document.querySelector('.contact-form');
-    if (contactForm) {
-        contactForm.addEventListener('submit', function() {
-            var btn = this.querySelector('.btn-gold');
+    document.querySelectorAll('.contact-form').forEach(function(form) {
+        form.addEventListener('submit', function() {
+            if (!form.checkValidity()) return;
+            var btn = form.querySelector('button[type="submit"]');
             if (btn) {
                 btn.classList.add('btn-loading');
                 btn.textContent = 'Sending...';
                 btn.disabled = true;
             }
         });
-    }
+    });
 </script>
-
 {% endblock %}
