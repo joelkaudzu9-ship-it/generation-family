@@ -1,6 +1,6 @@
 from leadership_data import LEVELS, ORGANOGRAM, PRINCIPLES
 from datetime import datetime, timedelta, timezone
-from flask import Flask, render_template, request, redirect, url_for, jsonify, session, flash, make_response
+from flask import Flask, render_template, request, redirect, url_for, jsonify, session, flash, make_response, Response
 from supabase_client import (
     get_leadership,
     get_ministries,
@@ -49,6 +49,35 @@ def keep_photos_in_browser(response):
     if request.path.startswith('/static/') and request.path.lower().endswith(('.webp', '.jpg', '.jpeg', '.png', '.svg', '.woff2', '.ico')):
         response.headers['Cache-Control'] = 'public, max-age=2592000'
     return response
+@app.after_request
+def browser_safety_headers(response):
+    # Stops the site being framed by other sites, sniffed as the wrong file type, or leaking full URLs
+    response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+    response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
+    response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+    response.headers.setdefault('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()')
+    if os.getenv('RENDER'):
+        response.headers.setdefault('Strict-Transport-Security', 'max-age=31536000')
+    return response
+
+@app.route('/robots.txt')
+def robots_txt():
+    base = request.url_root.rstrip('/')
+    body = f"User-agent: *\nDisallow: /admin\nDisallow: /member/\nDisallow: /unsubscribe/\nDisallow: /resources/apparel\nSitemap: {base}/sitemap.xml\n"
+    return Response(body, mimetype='text/plain')
+
+@app.route('/sitemap.xml')
+def sitemap_xml():
+    base = request.url_root.rstrip('/')
+    paths = ['/', '/about', '/story', '/giving', '/ministries', '/sermons', '/prayer-rhythms', '/family-groups',
+             '/retreats', '/creatives', '/resources', '/resources/media', '/resources/books', '/resources/tgf-music',
+             '/resources/tgf-drama', '/resources/tgf-poems', '/blog', '/news', '/testimonials', '/leadership',
+             '/leadership/organogram', '/leadership/principles', '/contact', '/faqs', '/marketplace', '/privacy', '/terms']
+    paths += ['/leadership/' + level['slug'] for level in LEVELS]
+    urls = ''.join(f'<url><loc>{base}{p}</loc></url>' for p in paths)
+    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
+    return Response(xml, mimetype='application/xml')
+
 app.secret_key = os.environ['FLASK_SECRET_KEY']
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,

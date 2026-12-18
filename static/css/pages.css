@@ -348,3 +348,9 @@ a.x-post:hover .x-post-img img { transform: scale(1.05); }
 .sermon-download-btn:hover { background: #d9aa35; color: #17140d; }
 .no-results { padding: 38px 18px; text-align: center; color: #6d675a; }
 @media (max-width: 640px) { .sermon-search-bar { align-items: stretch; flex-direction: column; } .search-input-wrapper { max-width: none; } }
+
+/* Ministries and family groups: centred rows, so a last card is never left alone on the left */
+.min-grid, .grp-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+.min-grid > *, .grp-grid > * { flex: 0 0 calc((100% - 48px) / 3); max-width: calc((100% - 48px) / 3); }
+@media (max-width: 900px) { .min-grid > *, .grp-grid > * { flex-basis: calc((100% - 24px) / 2); max-width: calc((100% - 24px) / 2); } }
+@media (max-width: 560px) { .min-grid > *, .grp-grid > * { flex-basis: 100%; max-width: 100%; } }

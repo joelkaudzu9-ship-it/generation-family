@@ -9,7 +9,7 @@ cloudinary==1.44.2
 colorama==0.4.6
 cryptography==46.0.5
 Flask==2.3.3
-gunicorn==21.2.0
+gunicorn==23.0.0
 h11==0.16.0
 idna==3.11
 itsdangerous==2.2.0
@@ -23,11 +23,11 @@ pydantic==2.13.4
 pydantic_core==2.46.4
 Pygments==2.19.2
 python-dotenv==1.0.0
-requests==2.31.0
+requests==2.32.4
 rich==13.9.4
 six==1.17.0
 typing-extensions==4.15.0
 typing-inspection==0.4.2
 urllib3==2.6.3
-Werkzeug==2.3.7
+Werkzeug==2.3.8
 Flask-WTF==1.2.2
