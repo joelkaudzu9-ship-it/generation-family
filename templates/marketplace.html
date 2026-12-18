@@ -1,45 +1,58 @@
 {% extends "base.html" %}
 {% import "partials/_page.html" as pg with context %}
+{% block title %}Marketplace — The Generation Family{% endblock %}
 {% block content %}
 
 {{ pg.hero('marketplace', 'Marketplace', 'A community economy: members buy from members.', 'Resources') }}
 
-<section class="marketplace-detail">
-    <div class="container">
-        <div class="mp-intro">
-            <p>The marketplace is one of the most distinctive things about The Generation Family. It's a simple idea: before you buy from a stranger, check if someone in the family can provide it. Skills, goods, and services circulate within the community. Everyone benefits. Everyone belongs.</p>
+<section class="x-sec light marketplace-section">
+    <div class="x-wrap">
+        <div class="x-head">
+            <span class="x-kicker">THE FAMILY ECONOMY</span>
+            <h2 class="x-h2">Good things grow when we share.</h2>
+            <p class="x-p">The marketplace is one of the most distinctive things about The Generation Family. Before you buy from a stranger, check whether someone in the family can provide it. Skills, goods and services circulate within the community — creating opportunity and helping everyone benefit.</p>
         </div>
-        
+
         {% if items %}
-        <div class="mp-grid">
+        <div class="marketplace-grid-premium">
             {% for item in items %}
-            <div class="mp-card">
+            <article class="marketplace-card-premium x-rev" style="--d: {{ (loop.index0 % 3) * 0.08 }}s">
                 {% if item.image_url %}
-                <img src="{{ item.image_url }}" alt="{{ item.title }}" class="mp-image">
+                <div class="marketplace-image">
+                    <img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy">
+                </div>
                 {% else %}
-                <div class="mp-icon"><i class="fas fa-{{ 'bag-shopping' if item.category == 'Goods' else 'tools' if item.category == 'Services' else 'seedling' }}"></i></div>
+                <div class="marketplace-image marketplace-placeholder">
+                    <i class="fas fa-{{ 'bag-shopping' if item.category == 'Goods' else 'tools' if item.category == 'Services' else 'seedling' }}" aria-hidden="true"></i>
+                </div>
                 {% endif %}
-                <h3>{{ item.title }}</h3>
-                {% if item.price %}<p class="mp-price gold-text">{{ item.price }}</p>{% endif %}
-                <p>{{ item.description }}</p>
-                {% if item.seller_name %}
-                <p class="mp-seller">Offered by {{ item.seller_name }}</p>
-                {% endif %}
-            </div>
+                <div class="marketplace-copy">
+                    <span class="x-tag">{{ item.category or 'Community listing' }}</span>
+                    <h2>{{ item.title }}</h2>
+                    {% if item.price %}<p class="marketplace-price">{{ item.price }}</p>{% endif %}
+                    {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+                    {% if item.seller_name %}
+                    <span class="marketplace-seller">Offered by {{ item.seller_name }}</span>
+                    {% endif %}
+                </div>
+            </article>
             {% endfor %}
         </div>
         {% else %}
-        <div class="empty-state-page">
-            <i class="fas fa-store"></i>
-            <h3>Marketplace Opening Soon</h3>
-            <p>Items from the community will be listed here.</p>
+        <div class="x-empty">
+            <i class="fas fa-store" aria-hidden="true"></i>
+            <h3 class="x-h3">The marketplace is getting ready.</h3>
+            <p class="x-p" style="margin: 0 auto;">Community listings will appear here as members share what they offer.</p>
         </div>
         {% endif %}
-        
-        <div class="mp-cta">
-            <h3>Have something to offer? Looking for something?</h3>
-            <p>The marketplace runs through family groups. Join one and you're in.</p>
-            <a href="/family-groups" class="btn-gold">Find a Family Group</a>
+
+        <div class="marketplace-cta">
+            <div>
+                <span class="x-kicker">SHARE WITH THE FAMILY</span>
+                <h2 class="x-h2">Have something to offer?</h2>
+                <p>The marketplace runs through family groups. Join one to connect, share your skills and discover what the community has to offer.</p>
+            </div>
+            <a href="/family-groups" class="x-btn">Find a family group <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </div>
     </div>
 </section>
