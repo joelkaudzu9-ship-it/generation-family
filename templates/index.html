@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 
+{% block head_extra %}{% if not hero_images %}<link rel="preload" as="image" href="{{ url_for('static', filename='images/community/hero-celebration.webp') }}" fetchpriority="high">{% endif %}{% endblock %}
 {% block title %}The Generation Family | Revival in me. Awakening through us.{% endblock %}
 {% block meta_title %}The Generation Family | Revival in me. Awakening through us.{% endblock %}
 {% block meta_description %}The Generation Family exists for revival through raising Christ-centred leaders who transform every sphere of life through Kingdom values and lifestyle.{% endblock %}
@@ -13,14 +14,13 @@
         <div class="hero-slide {% if loop.first %}active{% endif %}" style="background-image: url('{{ img.image_url|replace('/image/upload/', '/image/upload/f_auto,q_auto,c_limit,w_1920/') }}');"></div>
         {% endfor %}
     {% else %}
-        <div class="hero-slide hs-pink active" style="background-image: url('{{ url_for('static', filename='images/community/hero-worship-pink.webp') }}');"></div>
-        <div class="hero-slide hs-crowd" style="background-image: url('{{ url_for('static', filename='images/community/hero-crowd-listening.webp') }}');"></div>
+        <div class="hero-slide hs-celebration active" style="background-image: url('{{ url_for('static', filename='images/community/hero-celebration.webp') }}');"></div>
+        <div class="hero-slide hs-audience" style="background-image: url('{{ url_for('static', filename='images/community/hero-retreat-audience.webp') }}');"></div>
         <div class="hero-slide hs-face" style="background-image: url('{{ url_for('static', filename='images/community/hero-worship-face.webp') }}');"></div>
-        <div class="hero-slide hs-hand" style="background-image: url('{{ url_for('static', filename='images/community/hero-worship-raised-hand.webp') }}');"></div>
+        <div class="hero-slide hs-prayer" style="background-image: url('{{ url_for('static', filename='images/community/gallery-prayer.webp') }}');"></div>
     {% endif %}
     <div class="hm-shade"></div>
     <div class="wrap">
-        <span class="identity-eyebrow">THE GENERATION FAMILY</span>
         <h1>Revival in me.<br>Awakening through us.</h1>
         <p>A generation of passionate and connected lovers of Jesus Christ, stewarding Kingdom values from one generation to the next.</p>
         <div class="hm-actions">
@@ -72,12 +72,12 @@
     <div class="wrap identity-mandate-grid">
         <div>
             <span class="identity-kicker">OUR MANDATE</span>
-            <h2>Revival in me.<br>Awakening through us.<br>On earth as in heaven.</h2>
+            <h2><span class="nb">Revival in me.</span> <span class="nb">Awakening through us.</span><br><span class="nb">On earth as in heaven.</span></h2>
         </div>
         <div class="identity-motto">
             <span class="identity-kicker">OUR MOTTO</span>
             <p>Like Jesus:</p>
-            <h3>Heavenly minded,<br>Earthly incredible.</h3>
+            <h3><span class="nb">Heavenly minded,</span> <span class="nb">Earthly incredible.</span></h3>
         </div>
     </div>
 </section>
@@ -90,7 +90,7 @@
             <p>These are the values that shape our identity, our relationships and the way we live out the vision.</p>
         </div>
         <div class="identity-values-grid">
-            {% for value in ['Christ-centeredness', 'Intimacy with God', 'Familyship', 'Honor', 'Personal and territorial transformation', 'Nothing is impossible with God'] %}
+            {% for value in ['Intimacy with God', 'Familyship', 'Revival'] %}
             <div class="identity-value"><span>0{{ loop.index }}</span><h3>{{ value }}</h3></div>
             {% endfor %}
         </div>
@@ -104,12 +104,12 @@
             <h2>A family living out the vision.</h2>
         </div>
         <div class="ig-mosaic">
-            <figure class="ig-a"><img src="{{ url_for('static', filename='images/community/gallery-community-outing.webp') }}" alt="The Generation Family community together" loading="lazy" style="object-position: 50% 40%;"></figure>
-            <figure class="ig-b"><img src="{{ url_for('static', filename='images/community/gallery-worship-pink.webp') }}" alt="Worship at the August retreat" loading="lazy" style="object-position: 60% 25%;"></figure>
-            <figure class="ig-c"><img src="{{ url_for('static', filename='images/community/gallery-friends-laughing.webp') }}" alt="Friends laughing together at the retreat" loading="lazy" style="object-position: 50% 30%;"></figure>
-            <figure class="ig-d"><img src="{{ url_for('static', filename='images/community/hero-crowd-listening.webp') }}" alt="Members listening together" loading="lazy" style="object-position: 30% 40%;"></figure>
-            <figure class="ig-e"><img src="{{ url_for('static', filename='images/community/community-prayer.webp') }}" alt="Members gathered in prayer" loading="lazy" style="object-position: 50% 35%;"></figure>
-            <figure class="ig-f"><img src="{{ url_for('static', filename='images/community/hero-worship-raised-hand.webp') }}" alt="A hand raised in worship" loading="lazy" style="object-position: 66% 20%;"></figure>
+            <figure class="ig-a"><img src="{{ url_for('static', filename='images/community/hero-celebration.webp') }}" alt="Members worshipping together at the August retreat" loading="lazy" style="object-position: 40% 35%;"></figure>
+            <figure class="ig-b"><img src="{{ url_for('static', filename='images/community/gallery-singing.webp') }}" alt="The worship team singing" loading="lazy" style="object-position: 55% 30%;"></figure>
+            <figure class="ig-c"><img src="{{ url_for('static', filename='images/community/gallery-worship-face.webp') }}" alt="A member lost in worship" loading="lazy" style="object-position: 35% 30%;"></figure>
+            <figure class="ig-d"><img src="{{ url_for('static', filename='images/community/gallery-listening.webp') }}" alt="Members listening together" loading="lazy" style="object-position: 50% 30%;"></figure>
+            <figure class="ig-e"><img src="{{ url_for('static', filename='images/community/gallery-prayer.webp') }}" alt="Members gathered in prayer" loading="lazy" style="object-position: 50% 35%;"></figure>
+            <figure class="ig-f"><img src="{{ url_for('static', filename='images/community/hero-retreat-audience.webp') }}" alt="The congregation at a retreat session" loading="lazy" style="object-position: 40% 60%;"></figure>
         </div>
     </div>
 </section>

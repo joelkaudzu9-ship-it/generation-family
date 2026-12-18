@@ -41,6 +41,13 @@ import hashlib
 port = int(os.environ.get('PORT', 5000))
 app = Flask(__name__)
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
+
+@app.after_request
+def keep_photos_in_browser(response):
+    # Photos, fonts and icons are renamed when they change, so browsers can keep them for a month
+    if request.path.startswith('/static/') and request.path.lower().endswith(('.webp', '.jpg', '.jpeg', '.png', '.svg', '.woff2', '.ico')):
+        response.headers['Cache-Control'] = 'public, max-age=2592000'
+    return response
 app.secret_key = os.environ['FLASK_SECRET_KEY']
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,

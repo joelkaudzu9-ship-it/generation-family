@@ -348,7 +348,7 @@ function stopSlideshow() {
 function startSlideshow() {
     stopSlideshow();
     if (slides.length > 1 && !slideshowPaused) {
-        slideInterval = window.setInterval(nextSlide, 6000);
+        slideInterval = window.setInterval(nextSlide, 5000);
     }
 }
 

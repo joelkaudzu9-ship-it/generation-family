@@ -340,12 +340,14 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
 .identity-mission-copy h2 { font-size: clamp(2.4rem, 4.5vw, 4rem); line-height: 1.08; font-weight: 400; margin-bottom: 22px; }
 .identity-mission-copy > p { max-width: 48ch; color: var(--gray-light); font-size: 1.08rem; line-height: 1.8; }
 .identity-mission-copy .text-link { color: var(--ivory); border-color: var(--line); }
-.identity-mandate { padding: 86px 0; background: #211d12; }
-.identity-mandate-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 8%; align-items: center; }
-.identity-mandate h2 { font-size: clamp(2.4rem, 5vw, 4.4rem); line-height: 1.13; font-weight: 400; }
-.identity-motto { border-left: 1px solid rgba(212,175,55,.5); padding-left: 36px; }
-.identity-motto p { color: var(--gray-light); margin-bottom: 8px; }
-.identity-motto h3 { color: var(--gold-light); font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 400; line-height: 1.2; }
+.identity-mandate { padding: 86px 0; background: var(--gold); color: var(--ink); }
+.identity-mandate-grid { display: grid; grid-template-columns: 1fr; gap: 44px; }
+.nb { display: inline-block; white-space: nowrap; }
+.identity-mandate .identity-kicker { color: rgba(23,20,13,.7); }
+.identity-mandate h2 { color: var(--ink); font-size: clamp(1.9rem, 4.1vw, 3.6rem); line-height: 1.2; font-weight: 500; }
+.identity-motto { border-top: 1px solid rgba(23,20,13,.3); padding-top: 30px; }
+.identity-motto p { color: rgba(23,20,13,.75); margin-bottom: 8px; }
+.identity-motto h3 { color: var(--ink); font-size: clamp(1.5rem, 3vw, 2.4rem); font-weight: 500; line-height: 1.25; }
 .identity-values { padding: 100px 0; background: var(--ivory); color: var(--ink); }
 .identity-section-heading { max-width: 700px; margin-bottom: 44px; }
 .identity-values .identity-kicker, .identity-gallery .identity-kicker, .identity-explore .identity-kicker { color: #8c7020; }
@@ -1132,10 +1134,10 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
 
 /* Home hero photo focus on phones */
 @media (max-width: 760px) {
-    .hm-hero .hs-pink { background-position: 62% center; }
-    .hm-hero .hs-crowd { background-position: 30% center; }
+    .hm-hero .hs-celebration { background-position: 38% center; }
+    .hm-hero .hs-audience { background-position: 30% center; }
     .hm-hero .hs-face { background-position: 42% center; }
-    .hm-hero .hs-hand { background-position: 66% center; }
+    .hm-hero .hs-prayer { background-position: 50% center; }
 }
 
 /* ---------- Phone home: photo band on top, copy underneath ---------- */
@@ -1150,10 +1152,10 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
     }
     .identity-hero .wrap { padding-top: calc(clamp(300px, 46svh, 440px) - 64px); padding-bottom: 36px; }
     .identity-hero h1 { font-size: clamp(2.5rem, 11vw, 3.6rem); }
-    .hm-hero .hs-pink { background-position: 60% 22%; }
-    .hm-hero .hs-crowd { background-position: 30% 30%; }
+    .hm-hero .hs-celebration { background-position: 36% 25%; }
+    .hm-hero .hs-audience { background-position: 28% 40%; }
     .hm-hero .hs-face { background-position: 42% 25%; }
-    .hm-hero .hs-hand { background-position: 66% 15%; }
+    .hm-hero .hs-prayer { background-position: 50% 30%; }
 
     .identity-intro, .identity-statement, .identity-mission,
     .identity-mandate, .identity-values, .identity-gallery, .identity-explore { padding: 48px 0; }
@@ -1181,3 +1183,13 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
     .ig-mosaic figure { border-radius: 8px; }
     .identity-mission-image img { aspect-ratio: 16 / 10; }
 }
+
+/* Mandate on phones: the two statements keep their phrases whole */
+@media (max-width: 760px) {
+    .identity-mandate-grid { gap: 28px; }
+    .identity-mandate h2 { font-size: clamp(1.55rem, 6.6vw, 2.2rem); }
+    .identity-motto h3 { font-size: clamp(1.4rem, 6vw, 1.9rem); }
+    .identity-motto { padding-top: 22px; border-left: 0; }
+}
+.identity-values-grid { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 760px) { .identity-values-grid { grid-template-columns: 1fr; } .identity-value { min-height: 0; } .identity-value h3 { margin-top: 12px; } }

@@ -39,6 +39,7 @@
     <link rel="preload" href="{{ url_for('static', filename='fonts/fraunces-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <meta name="theme-color" content="#0b0a08">
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+    {% block head_extra %}{% endblock %}
 </head>
 
 <body>
