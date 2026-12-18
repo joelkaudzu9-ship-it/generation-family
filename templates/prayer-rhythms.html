@@ -1,12 +1,8 @@
 {% extends "base.html" %}
+{% import "partials/_page.html" as pg with context %}
 {% block content %}
 
-<section class="page-header" {% if section_images.get('prayer-rhythms') %}style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{{ section_images.get('prayer-rhythms') }}'); background-size: cover; background-position: center;"{% endif %}>
-    <div class="container">
-        <h1 class="page-title">Prayer & Fasting Rhythms</h1>
-        <p class="page-subtitle">The engine of everything we are</p>
-    </div>
-</section>
+{{ pg.hero('prayer-rhythms', 'Prayer & Fasting Rhythms', 'The engine of everything we are', 'Prayer') }}
 
 <section class="rhythms-detail">
     <div class="container">

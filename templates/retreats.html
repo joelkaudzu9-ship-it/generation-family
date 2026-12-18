@@ -1,12 +1,8 @@
 {% extends "base.html" %}
+{% import "partials/_page.html" as pg with context %}
 {% block content %}
 
-<section class="page-header" {% if section_images.get('retreats') %}style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{{ section_images.get('retreats') }}'); background-size: cover; background-position: center;"{% endif %}>
-    <div class="container">
-        <h1 class="page-title">Retreats</h1>
-        <p class="page-subtitle">Every midsemester break, we withdraw together</p>
-    </div>
-</section>
+{{ pg.hero('retreats', 'Retreats', 'Every midsemester break, we withdraw together', 'Gather & withdraw') }}
 
 <section class="retreats-detail">
     <div class="container">

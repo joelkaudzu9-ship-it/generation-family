@@ -1,14 +1,9 @@
 {% extends "base.html" %}
+{% import "partials/_page.html" as pg with context %}
 {% block title %}Ministries — The Generation Family{% endblock %}
 
 {% block content %}
-<section class="pg-hero" {% if section_images.get('ministries') %}style="background-image: linear-gradient(90deg, rgba(10,10,10,.94), rgba(10,10,10,.6)), url('{{ section_images.get('ministries') }}');"{% endif %}>
-    <div class="pg-wrap">
-        <p class="pg-eyebrow">Serve and grow</p>
-        <h1>Ministries</h1>
-        <p class="pg-sub">Every member is a minister. Find your place in the family.</p>
-    </div>
-</section>
+{{ pg.hero('ministries', 'Ministries', 'Every member is a minister. Find your place in the family.', 'Serve and grow') }}
 
 <section class="pg-body">
     <div class="pg-wrap">

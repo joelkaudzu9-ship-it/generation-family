@@ -120,6 +120,9 @@ DEFAULT_SECTION_IMAGES = {
         'giving': 'gallery-prayer',
         'news': 'hero-retreat-audience',
         'blog': 'gallery-listening',
+        'books': 'community-listening',
+        'faqs': 'community-prayer',
+        'contact': 'community-celebration',
         'resources': 'community-listening',
         'marketplace': 'hero-celebration',
     }.items()

@@ -166,3 +166,41 @@ a.x-post:hover .x-post-img img { transform: scale(1.05); }
     .x-modal-box { padding: 40px 22px 26px; }
 }
 @media (min-width: 901px) and (max-width: 1100px) { .x-methods .x-card { flex-basis: calc((100% - 20px) / 2); } }
+
+/* ---- Light skin for the older inner pages: ivory body under the photo header ---- */
+.retreats-detail, .creatives-detail, .rhythms-detail, .contact-section, .faqs-section { background: var(--ivory); color: var(--ink); padding: 84px 0; }
+.retreats-detail .container, .creatives-detail .container, .rhythms-detail .container, .contact-section .container, .faqs-section .container { max-width: 1140px; }
+.retreats-detail h2, .retreats-detail h3, .creatives-detail h2, .creatives-detail h3, .rhythms-detail h2, .rhythms-detail h3, .contact-section h2, .contact-section h3, .faqs-section h2, .faqs-section h3, .faqs-section h4 { font-family: var(--font-display); font-weight: 400; color: var(--ink); }
+.retreats-detail p, .creatives-detail p, .rhythms-detail p, .contact-section p, .faqs-section p, .retreats-detail li, .contact-section li, .contact-section span, .retreat-meta span { color: rgba(23,20,13,.78); }
+.retreats-intro, .creatives-intro { max-width: 760px; margin: 0 auto 48px; text-align: left; }
+.retreats-intro p, .creatives-intro p { font-size: 1.12rem; line-height: 1.8; }
+.retreat-card, .retreat-highlight, .creative-card, .rhythm-detail-card, .contact-form-wrapper, .contact-info, .faq-item { background: #fff; border: 1px solid rgba(23,20,13,.1); border-radius: 18px; box-shadow: 0 10px 30px rgba(23,20,13,.06); color: var(--ink); }
+.retreat-card, .retreat-highlight, .creative-card, .rhythm-detail-card, .contact-form-wrapper, .contact-info { padding: 28px; }
+.retreat-card { display: grid; gap: 14px; margin-bottom: 18px; }
+.retreat-card .retreat-info, .rhythm-detail-card .rhythm-schedule { padding: 0; background: none; border: 0; }
+.retreat-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 6px 0 10px; font-size: .92rem; }
+.creative-card-icon, .rhythm-detail-icon { background: rgba(212,175,55,.16); border: 0; border-radius: 14px; width: 52px; height: 52px; display: grid; place-items: center; margin-bottom: 14px; box-shadow: none; }
+.creative-card h3, .rhythm-detail-card h3, .retreat-card h3, .contact-form-wrapper h3, .contact-info h3 { margin: 0 0 8px; font-size: 1.35rem; }
+.rhythm-detail-card .schedule-item { background: none; border: 0; box-shadow: none; padding: 4px 0; }
+.contact-detail { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 16px; }
+.retreats-highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+.retreat-highlight { text-align: center; }
+.retreats-detail i, .creatives-detail i, .rhythms-detail i, .contact-section i { color: #a8841c; }
+.retreats-detail .highlight-number { color: #a8841c; font-family: var(--font-display); font-size: 2.6rem; }
+.retreats-detail .highlight-label { color: var(--ink); font-weight: 600; }
+.contact-form .form-group { margin-bottom: 16px; }
+.contact-form input, .contact-form textarea { width: 100%; padding: 13px 16px; }
+.contact-form .btn-gold { width: 100%; }
+.retreats-cta, .creatives-cta, .rhythms-cta { background: var(--gold); color: var(--ink); text-align: center; padding: 56px 28px; margin-top: 56px; border-radius: 24px; }
+.retreats-cta *, .creatives-cta *, .rhythms-cta * { color: var(--ink); }
+.retreats-cta .btn-gold, .creatives-cta .btn-gold, .rhythms-cta .btn-gold { background: var(--ink); color: var(--ivory); }
+.retreats-cta .btn-outline, .retreats-cta a:not(.btn-gold) { border-color: var(--ink); color: var(--ink); }
+.contact-section label { color: var(--ink); font-weight: 600; }
+.contact-section input, .contact-section textarea { background: #fff; color: var(--ink); border: 1px solid rgba(23,20,13,.2); border-radius: 12px; }
+.contact-section input::placeholder, .contact-section textarea::placeholder { color: rgba(23,20,13,.45); }
+.contact-section input:focus, .contact-section textarea:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+.faq-item { padding: 22px 26px; margin-bottom: 14px; }
+.faq-item h3, .faq-item h4, .faq-item summary, .faq-item button { color: var(--ink); }
+.contact-grid, .retreats-grid, .rhythms-detail-grid { gap: 28px; }
+.x-podcast { background: #14110a; border-bottom: 1px solid var(--line); padding: 16px 0; }
+.x-podcast .podcast-subscribe-bar { margin: 0; justify-content: flex-start; }

@@ -1,12 +1,8 @@
 {% extends "base.html" %}
+{% import "partials/_page.html" as pg with context %}
 {% block content %}
 
-<section class="page-header" {% if section_images.get('media') %}style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{{ section_images.get('media') }}'); background-size: cover; background-position: center;"{% endif %}>
-    <div class="container">
-        <h1 class="page-title">Media</h1>
-        <p class="page-subtitle">Audio, images, and videos from the family</p>
-    </div>
-</section>
+{{ pg.hero('media', 'Media', 'Audio, images, and videos from the family', 'Gallery') }}
 
 <section class="media-gallery">
     <div class="container">
