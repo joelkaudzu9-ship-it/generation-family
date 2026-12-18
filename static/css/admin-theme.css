@@ -598,3 +598,7 @@ dialog.admin-modal { position: fixed; inset: 0; margin: auto; height: fit-conten
 .admin-modal .admin-modal-actions button { flex: 1; width: auto; min-height: 46px; }
 .admin-modal .btn-modal-secondary { background: none; color: var(--white); }
 .admin-modal .btn-modal-danger { border-color: #d94435; background: #d94435; }
+
+/* Official transparent flame mark */
+.brand img { width: 32px; height: 38px; object-fit: contain; border-radius: 0; background: transparent; }
+.topbar .brand img { width: 26px; height: 34px; }
