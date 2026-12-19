@@ -1391,3 +1391,13 @@ section .retreats-cta .btn-gold { color: #17140d; }
 .seg-opt span { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 14px; border: 1px solid rgba(23,20,13,.2); border-radius: 12px; background: #fff; color: #17140d; font: 600 1rem/1 var(--font-body, sans-serif); transition: background .15s, border-color .15s; }
 .seg-opt input:checked + span { background: #17140d; border-color: #17140d; color: #f3ede0; box-shadow: inset 0 0 0 2px #d4af37; }
 .seg-opt input:focus-visible + span { outline: 2px solid #d4af37; outline-offset: 2px; }
+
+/* Phone: marketplace cards one per row; explore list without sequence numbers */
+@media (max-width: 640px) {
+  .marketplace-section .marketplace-grid-premium { grid-template-columns: 1fr; gap: 18px; }
+  .marketplace-section .marketplace-image { aspect-ratio: 16 / 10; }
+  .marketplace-section .marketplace-copy { padding: 18px 20px 22px; }
+  .marketplace-section .marketplace-whatsapp { width: 100%; white-space: nowrap; }
+}
+.identity-explore-links a > span { display: none; }
+.identity-explore-links a { grid-template-columns: 1fr auto; }
