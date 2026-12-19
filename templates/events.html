@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "partials/_page.html" as pg with context %}
+{% block title %}Events — The Generation Family{% endblock %}
+{% block content %}
+{{ pg.hero('events', 'Events', 'Gatherings, retreats and moments we come together as a family', 'Come and join us') }}
+
+<section class="x-sec light">
+    <div class="x-wrap">
+        <p class="x-kicker x-rev">Coming up</p>
+        <h2 class="x-h2 x-rev">Upcoming events</h2>
+        {% if upcoming %}
+        <div class="x-events">
+            {% for e in upcoming %}
+            <article class="x-card x-event x-rev" style="--d: {{ loop.index0 * 0.08 }}s">
+                {% set d = e.event_date[:10] %}
+                <div class="x-event-date" aria-hidden="true"><b>{{ d[8:10]|int }}</b><span>{{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][(d[5:7]|int) - 1] }}</span></div>
+                <div class="x-event-body">
+                    {% if e.image_url %}<img class="x-event-img" src="{{ e.image_url }}" alt="" loading="lazy">{% endif %}
+                    <h3 class="x-h3">{{ e.title }}</h3>
+                    <p class="x-event-meta">
+                        {% if e.event_time %}<span><i class="far fa-clock"></i> {{ e.event_time }}</span>{% endif %}
+                        {% if e.location %}<span><i class="fas fa-location-dot"></i> {{ e.location }}</span>{% endif %}
+                    </p>
+                    {% if e.description %}<p>{{ e.description }}</p>{% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="x-empty"><i class="far fa-calendar"></i><p>No events are scheduled right now. Check back soon, or follow our <a href="/news">news</a> for updates.</p></div>
+        {% endif %}
+    </div>
+</section>
+
+{% if past %}
+<section class="x-sec dim">
+    <div class="x-wrap">
+        <p class="x-kicker x-rev">Looking back</p>
+        <h2 class="x-h2 x-rev">Recent events</h2>
+        <ul class="x-past">
+            {% for e in past %}
+            <li class="x-rev"><span>{{ e.event_date[:10] }}</span><strong>{{ e.title }}</strong>{% if e.location %}<em>{{ e.location }}</em>{% endif %}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

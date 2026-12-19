@@ -153,3 +153,7 @@ a.stat:hover { border-color: var(--gold); transform: translateY(-2px); box-shado
 .btn-edit, .btn-delete, .btn-view, .filter-chips button { min-height: 40px; }
 .btn-delete { padding-inline: 16px; }
 .btn-delete:not(:has(span)) { font-size: .9rem; }
+
+/* Checkbox rows ("Published", "Featured"): a normal box with its label beside it */
+.checkbox-label { display: flex !important; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; font-weight: 600; }
+.admin-main input[type="checkbox"], .admin-main input[type="radio"] { width: 22px !important; height: 22px; min-width: 22px; padding: 0; accent-color: #c9a227; flex: none; }

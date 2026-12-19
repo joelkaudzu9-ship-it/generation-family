@@ -56,6 +56,32 @@
 </section>
 {% endif %}
 
+{% if upcoming_events %}
+<section class="x-sec {{ 'dim' if announcements else 'light' }}" id="coming-up" style="padding:72px 0">
+    <div class="x-wrap">
+        <div class="x-head" style="display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px">
+            <div><p class="x-kicker x-rev">Coming up</p><h2 class="x-h2 x-rev" style="margin:0">Join us at our next gatherings</h2></div>
+            <a class="x-btn ghost" href="/events">All events <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="x-events">
+            {% for e in upcoming_events %}
+            <a class="x-card x-event lift x-rev" style="--d: {{ loop.index0 * 0.1 }}s" href="/events">
+                {% set d = e.event_date[:10] %}
+                <div class="x-event-date" aria-hidden="true"><b>{{ d[8:10]|int }}</b><span>{{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][(d[5:7]|int) - 1] }}</span></div>
+                <div class="x-event-body">
+                    <h3 class="x-h3">{{ e.title }}</h3>
+                    <p class="x-event-meta">
+                        {% if e.event_time %}<span><i class="far fa-clock"></i> {{ e.event_time }}</span>{% endif %}
+                        {% if e.location %}<span><i class="fas fa-location-dot"></i> {{ e.location }}</span>{% endif %}
+                    </p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
 <a href="https://wa.me/265983142415" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><i class="fab fa-whatsapp"></i></a>
 
 <section class="identity-intro" id="who-we-are">

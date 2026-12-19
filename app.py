@@ -86,7 +86,7 @@ def robots_txt():
 @app.route('/sitemap.xml')
 def sitemap_xml():
     base = public_base()
-    paths = ['/', '/about', '/story', '/giving', '/ministries', '/sermons', '/family-groups',
+    paths = ['/', '/about', '/story', '/giving', '/ministries', '/sermons', '/family-groups', '/events',
              '/retreats', '/resources', '/resources/media', '/blog', '/news', '/testimonials', '/leadership',
              '/leadership/organogram', '/leadership/principles', '/contact', '/faqs', '/marketplace', '/privacy', '/terms']
     if has_content('prayer', get_prayer_rhythms):
@@ -267,7 +267,8 @@ def home():
         ministries=ministries,
         testimonials=testimonials,
         hero_images=hero_images,
-        next_event=next_event
+        next_event=next_event,
+        upcoming_events=[e for e in events if str(e.get('event_date') or '')[:10] >= today][:3]
     )
 
 @app.route('/podcast.xml')
@@ -482,6 +483,14 @@ def blog():
 def news():
     posts = [p for p in get_blog_posts() if is_news(p)]
     return render_template('blog.html', posts=posts, kind='news')
+
+@app.route('/events')
+def events_page():
+    today = datetime.now(timezone(timedelta(hours=2))).date().isoformat()  # Malawi time
+    events = [e for e in get_events() if e.get('event_date')]
+    upcoming = [e for e in events if str(e['event_date'])[:10] >= today]
+    past = [e for e in events if str(e['event_date'])[:10] < today][::-1][:6]
+    return render_template('events.html', upcoming=upcoming, past=past)
 
 # ==================== BLOG ====================
 @app.route('/blog/<slug>')
