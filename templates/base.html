@@ -74,10 +74,11 @@
                 </div>
                 <a href="/ministries" class="{% if request.path.startswith('/ministries') %}current{% endif %}">Ministries</a>
                 <div class="nav-dropdown">
-                    <a href="/family-groups" class="{% if request.path in ['/family-groups', '/events', '/testimonials', '/contact'] %}current{% endif %}" aria-haspopup="true">Get Connected <i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+                    <a href="/family-groups" class="{% if request.path in ['/family-groups', '/events', '/retreats', '/testimonials', '/contact'] %}current{% endif %}" aria-haspopup="true">Get Connected <i class="fas fa-chevron-down" aria-hidden="true"></i></a>
                     <div class="dropdown-panel">
                         <a href="/family-groups">Family Groups</a>
                         <a href="/events">Events</a>
+                        <a href="/retreats">Retreats</a>
                         <a href="/testimonials">Testimonies</a>
                         <a href="/contact">Contact</a>
                     </div>
@@ -130,6 +131,7 @@
                 <div class="mobile-accordion-content">
                     <a href="/family-groups" class="menu-sublink{% if request.path == '/family-groups' %} current{% endif %}">Family Groups</a>
                     <a href="/events" class="menu-sublink{% if request.path == '/events' %} current{% endif %}">Events</a>
+                    <a href="/retreats" class="menu-sublink{% if request.path.startswith('/retreats') %} current{% endif %}">Retreats</a>
                     <a href="/testimonials" class="menu-sublink{% if request.path == '/testimonials' %} current{% endif %}">Testimonies</a>
                     <a href="/contact" class="menu-sublink{% if request.path == '/contact' %} current{% endif %}">Contact</a>
                 </div>
@@ -183,6 +185,7 @@
                     <li><a href="/story">Our story</a></li>
                     <li><a href="/ministries">Ministries</a></li>
                     <li><a href="/family-groups">Family groups</a></li>
+                    <li><a href="/retreats">Retreats</a></li>
                     <li><a href="/sermons">Sermons</a></li>
                     <li><a href="/giving">Give</a></li>
                 </ul>
