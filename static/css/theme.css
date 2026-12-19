@@ -1265,3 +1265,13 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
 .x-hero .x-kicker { color: #f0cf68; text-shadow: 0 1px 10px rgba(0,0,0,.75), 0 0 2px rgba(0,0,0,.5); }
 .x-hero h1, .x-hero .x-sub { text-shadow: 0 2px 18px rgba(0,0,0,.55); }
 .x-hero-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,7,5,.55), rgba(8,7,5,.15) 70%); }
+
+/* Marketplace on phones: listings first, the submit form after */
+@media (max-width: 760px) {
+    .marketplace-section > .x-wrap { display: flex; flex-direction: column; }
+    .marketplace-section .x-head { order: 0; }
+    .marketplace-section .x-head .x-p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .marketplace-section .marketplace-grid-premium, .marketplace-section > .x-wrap > .x-empty { order: 1; }
+    .marketplace-section .marketplace-submit-panel { order: 2; margin-top: 36px; }
+    .marketplace-section .marketplace-cta { order: 3; }
+}

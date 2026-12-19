@@ -1,17 +1,24 @@
 {% extends "base.html" %}
+{% import "_auth.html" as au %}
 {% block title %}My Group — The Generation Family{% endblock %}
 
 {% block content %}
 
 {% if not group %}
 
-<section class="page-header">
-    <div class="container">
-        <h1 class="page-title">Welcome, {{ session.get('member_name', 'Member') }}!</h1>
-        <p class="page-subtitle">You haven't joined a family group yet.</p>
-        <a href="/family-groups" class="btn-gold">Browse Family Groups</a>
+<div class="au">
+    {{ au.hero('community-celebration', 'Welcome, ' ~ (session.get('member_name') or 'friend').split()[0], 'You haven\'t joined a family group yet.') }}
+    <div class="au-col au-main">
+        <div class="au-card">
+            <p style="margin:0 0 18px">Family groups are where we meet every week to pray, eat and grow together. Find the one nearest you and ask to join.</p>
+            <a class="btn-gold" style="display:flex;justify-content:center" href="/family-groups">Find a family group</a>
+        </div>
+        <div class="au-alt">
+            <a class="au-outline" href="/marketplace"><i class="fas fa-store" aria-hidden="true"></i>Family marketplace</a>
+            <a class="au-quiet" href="{{ url_for('member_logout') }}">Sign out</a>
+        </div>
     </div>
-</section>
+</div>
 
 {% else %}
 
