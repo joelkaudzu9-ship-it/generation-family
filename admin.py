@@ -454,6 +454,45 @@ def delete_retreat(id):
     supabase_delete('retreats', id)
     return redirect_with_toast('admin.dashboard', 'Retreat deleted.', 'success')
 
+@admin_bp.route('/retreats/<int:retreat_id>/registrations')
+@role_required('admin')
+def manage_retreat_registrations(retreat_id):
+    retreat = supabase_get_one('retreats', retreat_id)
+    if not retreat:
+        abort(404)
+    registrations = supabase_get('retreat_registrations', {
+        'retreat_id': f'eq.{retreat_id}', 'order': 'created_at.desc'
+    })
+    counts = {
+        status: sum(1 for item in registrations if item.get('status') == status)
+        for status in ('pending', 'confirmed', 'cancelled', 'attended')
+    }
+    return render_template(
+        'admin/retreat-registrations.html',
+        retreat=retreat, registrations=registrations, counts=counts
+    )
+
+
+@admin_bp.route('/retreats/<int:retreat_id>/registrations/<int:registration_id>/status', methods=['POST'])
+@role_required('admin')
+def update_retreat_registration_status(retreat_id, registration_id):
+    registration = supabase_get_one('retreat_registrations', registration_id)
+    if not registration or int(registration.get('retreat_id', 0)) != retreat_id:
+        abort(404)
+    status = request.form.get('status', '').strip().lower()
+    if status not in ('pending', 'confirmed', 'cancelled', 'attended'):
+        return redirect_with_toast('admin.manage_retreat_registrations', 'Choose a valid registration status.', 'error', retreat_id=retreat_id)
+    from datetime import datetime, timezone
+    supabase_update('retreat_registrations', registration_id, {
+        'status': status, 'updated_at': datetime.now(timezone.utc).isoformat()
+    })
+    return redirect_with_toast(
+        'admin.manage_retreat_registrations',
+        'Registration status updated.',
+        'success',
+        retreat_id=retreat_id
+    )
+
 # ==================== SERMONS (CRUD) ====================
 @admin_bp.route('/sermons', methods=['GET', 'POST'])
 @role_required('admin', 'sermons')
