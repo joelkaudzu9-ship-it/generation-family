@@ -82,7 +82,7 @@
                         <button type="submit" class="btn-delete small"><i class="fas fa-trash"></i></button>
                     </form>
                     {% endif %}
-                    <form method="POST" action="/admin/users/{{ user.id }}/edit" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <form method="POST" action="/admin/users/{{ user.id }}/edit" class="pw-form" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="password" name="password" minlength="12" autocomplete="new-password" placeholder="New password" aria-label="New password for {{ user.display_name }}" class="user-password-input" required>
                         <button type="submit" class="btn-edit small">Change PW</button>
                     </form>
