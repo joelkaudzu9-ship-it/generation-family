@@ -461,11 +461,52 @@ def manage_retreats():
     today = datetime.now(timezone(timedelta(hours=2))).date().isoformat()
     return render_template('admin/retreats-manage.html', retreats=retreats, today=today)
 
+@admin_bp.route('/retreats/<int:retreat_id>/edit', methods=['GET', 'POST'])
+@role_required('admin')
+def edit_retreat(retreat_id):
+    retreat = supabase_get_one('retreats', retreat_id)
+    if not retreat:
+        abort(404)
+    if request.method == 'POST':
+        title = request.form.get('title', '').strip()
+        start_date = request.form.get('start_date') or None
+        end_date = request.form.get('end_date') or None
+        if not title or not start_date:
+            return redirect_with_toast('admin.edit_retreat', 'A title and start date are required.', 'error', retreat_id=retreat_id)
+        if end_date and end_date < start_date:
+            return redirect_with_toast('admin.edit_retreat', 'The end date cannot be before the start date.', 'error', retreat_id=retreat_id)
+
+        image_url = request.form.get('existing_image_url') or retreat.get('image_url') or ''
+        image_file = request.files.get('image')
+        if image_file and image_file.filename:
+            try:
+                result = upload_image(image_file, folder='generation/retreats')
+                image_url = result['url']
+            except Exception as error:
+                return redirect_with_toast('admin.edit_retreat', f'Image upload failed: {str(error)}', 'error', retreat_id=retreat_id)
+
+        today = datetime.now(timezone(timedelta(hours=2))).date().isoformat()
+        supabase_update('retreats', retreat_id, {
+            'title': title,
+            'description': request.form.get('description', '').strip(),
+            'location': request.form.get('location', '').strip(),
+            'start_date': start_date,
+            'end_date': end_date,
+            'image_url': image_url,
+            'is_upcoming': start_date >= today
+        })
+        return redirect_with_toast('admin.manage_retreats', 'Retreat updated successfully.', 'success')
+
+    retreats = supabase_get('retreats', {'order': 'start_date.desc'})
+    today = datetime.now(timezone(timedelta(hours=2))).date().isoformat()
+    return render_template('admin/retreats-manage.html', retreats=retreats, today=today, edit_retreat=retreat)
+
+
 @admin_bp.route('/retreats/<int:id>/delete', methods=['POST'])
 @role_required('admin')
 def delete_retreat(id):
     supabase_delete('retreats', id)
-    return redirect_with_toast('admin.dashboard', 'Retreat deleted.', 'success')
+    return redirect_with_toast('admin.manage_retreats', 'Retreat deleted.', 'success')
 
 @admin_bp.route('/retreats/<int:retreat_id>/registrations.csv')
 @role_required('admin')
