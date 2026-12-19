@@ -201,3 +201,8 @@ a.stat:hover { border-color: var(--gold); transform: translateY(-2px); box-shado
   .admin-stats-grid { gap:9px; }
   .admin-stat-card { padding:14px; }
 }
+
+.admin-filter-row { display:flex; align-items:center; gap:12px; max-width:520px; margin:0 0 16px; }
+.admin-filter-row label { color:#5f594d; font-size:.84rem; font-weight:650; white-space:nowrap; }
+.admin-filter-row input { flex:1; min-width:0; padding:10px 13px; border:1px solid rgba(23,20,13,.16); border-radius:9px; background:#fff; color:#211d14; }
+@media (max-width:560px) { .admin-filter-row { align-items:stretch; flex-direction:column; gap:6px; } }
