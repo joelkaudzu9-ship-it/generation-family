@@ -191,6 +191,8 @@ def limit_form_posts():
         limited = too_many(f'login:{account}', 10, 900) or too_many(f'login-ip:{ip}', 100, 900)
     elif path == '/member/forgot-password':
         limited = too_many(f'reset:{account}', 3, 3600) or too_many(f'reset-ip:{ip}', 30, 3600)
+    elif path.startswith('/retreats/') and path.endswith('/register'):
+        limited = too_many(f'retreat-register:{account}:{ip}', 5, 3600) or too_many(f'retreat-register-ip:{ip}', 25, 3600)
     elif path in ('/contact', '/subscribe', '/member/signup') or path.endswith('/join'):
         limited = too_many(f'form:{path}:{ip}', 30, 600)
     if limited:
@@ -415,10 +417,94 @@ def marketplace():
     return render_template('marketplace.html', items=items)
 
 # ==================== RETREATS ====================
+def malawi_today():
+    return datetime.now(timezone(timedelta(hours=2))).date().isoformat()
+
+
 @app.route('/retreats')
 def retreats():
-    retreats = get_retreats()
-    return render_template('retreats.html', retreats=retreats)
+    all_retreats = get_retreats()
+    today = malawi_today()
+    upcoming = sorted(
+        [r for r in all_retreats if str(r.get('end_date') or r.get('start_date') or '')[:10] >= today],
+        key=lambda r: str(r.get('start_date') or '')
+    )
+    past = sorted(
+        [r for r in all_retreats if str(r.get('end_date') or r.get('start_date') or '')[:10] < today],
+        key=lambda r: str(r.get('start_date') or ''), reverse=True
+    )
+    return render_template('retreats.html', retreats=upcoming, past_retreats=past, today=today)
+
+
+@app.route('/retreats/<int:retreat_id>/register', methods=['POST'])
+def register_for_retreat(retreat_id):
+    retreat = next((r for r in get_retreats() if int(r.get('id', 0)) == retreat_id), None)
+    if not retreat:
+        abort(404)
+
+    today = malawi_today()
+    if not retreat.get('start_date') or str(retreat['start_date'])[:10] < today:
+        flash('Registration for this retreat is closed.', 'error')
+        return redirect(url_for('retreats'))
+
+    full_name = request.form.get('full_name', '').strip()
+    email = request.form.get('email', '').strip().lower()
+    phone = request.form.get('phone', '').strip()
+    attendee_type = request.form.get('attendee_type', '').strip().lower()
+    family_group = request.form.get('family_group', '').strip()
+
+    if (len(full_name) < 2 or len(full_name) > 160 or
+            len(email) > 254 or '@' not in email or '.' not in email.rsplit('@', 1)[-1] or
+            len(phone) < 5 or len(phone) > 40 or
+            attendee_type not in ('member', 'visitor') or len(family_group) > 120):
+        flash('Please check your name, email, phone number and attendee type.', 'error')
+        return redirect(url_for('retreats') + f'#register-{retreat_id}')
+
+    try:
+        existing = supabase_get('retreat_registrations', {
+            'retreat_id': f'eq.{retreat_id}', 'email': f'eq.{email}', 'limit': '1'
+        })
+        if existing:
+            flash('This email is already registered for this retreat. Contact the team if you need to change your details.', 'info')
+            return redirect(url_for('retreats') + f'#register-{retreat_id}')
+
+        supabase_insert('retreat_registrations', {
+            'retreat_id': retreat_id,
+            'full_name': full_name,
+            'email': email,
+            'phone': phone,
+            'attendee_type': attendee_type,
+            'family_group': family_group or None,
+            'status': 'pending'
+        })
+    except Exception as error:
+        # The database unique index is the final protection against simultaneous duplicate submissions.
+        try:
+            duplicate = supabase_get('retreat_registrations', {
+                'retreat_id': f'eq.{retreat_id}', 'email': f'eq.{email}', 'limit': '1'
+            })
+        except Exception:
+            duplicate = []
+        if duplicate:
+            flash('This email is already registered for this retreat.', 'info')
+        else:
+            app.logger.exception('Retreat registration failed: %s', error)
+            flash('We could not save your registration just now. Please try again shortly.', 'error')
+        return redirect(url_for('retreats') + f'#register-{retreat_id}')
+
+    email_sent = False
+    try:
+        from brevo_client import send_retreat_registration_confirmation
+        email_sent = send_retreat_registration_confirmation(full_name, email, retreat)
+    except Exception:
+        app.logger.exception('Retreat confirmation email failed.')
+
+    flash(
+        'Registration received. A confirmation email has been sent.' if email_sent
+        else 'Registration received. The team will follow up with the details.',
+        'success'
+    )
+    return redirect(url_for('retreats') + f'?registered=1#register-{retreat_id}')
 
 # ==================== CREATIVES ====================
 @app.route('/creatives')
