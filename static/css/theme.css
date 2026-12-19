@@ -1205,3 +1205,10 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
 .x-level-intro .x-level-art::after { display: none; }
 .x-level-big { font-family: 'Fraunces', Georgia, serif; font-size: clamp(5.5rem, 26vw, 8.5rem); line-height: 1; color: #d4af37; letter-spacing: -.02em; }
 .x-level-intro .x-level-number { display: none; }
+
+/* Testimony portraits */
+.x-who { display: flex; align-items: center; gap: 14px; }
+.x-who .x-who-text strong { display: block; }
+.x-avatar { flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+    background: #1b1608; color: #d4af37; font-family: 'Fraunces', Georgia, serif; font-size: 1.4rem; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(212,175,55,.65); }
+.x-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }

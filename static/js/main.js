@@ -766,6 +766,16 @@ document.addEventListener('click', async e => {
                 dialog.querySelector('.x-quote').textContent = card.dataset.full;
                 dialog.querySelector('.x-who strong').textContent = card.dataset.name;
                 dialog.querySelector('.x-who span').textContent = card.dataset.role || '';
+                const avatar = dialog.querySelector('.x-avatar');
+                avatar.textContent = '';
+                if (card.dataset.image) {
+                    const img = document.createElement('img');
+                    img.src = card.dataset.image;
+                    img.alt = 'Portrait of ' + card.dataset.name;
+                    avatar.appendChild(img);
+                } else {
+                    avatar.textContent = (card.dataset.name || '?').charAt(0).toUpperCase();
+                }
                 dialog.showModal();
             } else if (e.target.closest('.x-modal-close') || e.target === dialog) {
                 dialog.close();
