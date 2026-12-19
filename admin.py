@@ -1,7 +1,9 @@
 import event_links
+import csv
+import io
 import json
 import re
-from flask import Blueprint, render_template, request, redirect, url_for, session, jsonify, flash, abort, current_app
+from flask import Blueprint, render_template, request, redirect, url_for, session, jsonify, flash, abort, current_app, Response
 from itsdangerous import URLSafeSerializer
 from functools import wraps
 import os
@@ -464,6 +466,38 @@ def manage_retreats():
 def delete_retreat(id):
     supabase_delete('retreats', id)
     return redirect_with_toast('admin.dashboard', 'Retreat deleted.', 'success')
+
+@admin_bp.route('/retreats/<int:retreat_id>/registrations.csv')
+@role_required('admin')
+def export_retreat_registrations(retreat_id):
+    retreat = supabase_get_one('retreats', retreat_id)
+    if not retreat:
+        abort(404)
+    registrations = supabase_get('retreat_registrations', {
+        'retreat_id': f'eq.{retreat_id}', 'order': 'created_at.asc'
+    })
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(['Name', 'Email', 'Phone', 'Attendee type', 'Family group', 'Status', 'Registered at'])
+    for item in registrations:
+        values = [
+            item.get('full_name'), item.get('email'), item.get('phone'),
+            item.get('attendee_type'), item.get('family_group'), item.get('status'),
+            item.get('created_at')
+        ]
+        # Prevent spreadsheet formula execution when staff open the export.
+        writer.writerow([
+            ("'" + str(value) if str(value).startswith(('=', '+', '-', '@')) else value)
+            if value is not None else ''
+            for value in values
+        ])
+    filename = f"retreat-{retreat_id}-registrations.csv"
+    return Response(
+        output.getvalue(),
+        mimetype='text/csv; charset=utf-8',
+        headers={'Content-Disposition': f'attachment; filename="{filename}"'}
+    )
+
 
 @admin_bp.route('/retreats/<int:retreat_id>/registrations')
 @role_required('admin')
