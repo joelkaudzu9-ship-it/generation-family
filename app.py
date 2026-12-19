@@ -61,37 +61,21 @@ def browser_safety_headers(response):
     response.headers.setdefault('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()')
     if os.getenv('RENDER'):
         response.headers.setdefault('Strict-Transport-Security', 'max-age=31536000')
-    if not request.path.startswith('/admin'):
-        # Public pages only load their own scripts, and can't be framed, re-based or posted to other sites
-        response.headers.setdefault('Content-Security-Policy', "; ".join([
-            "default-src 'self'",
-            "script-src 'self' 'unsafe-inline'",
-            "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data: https:",
-            "media-src 'self' https:",
-            "font-src 'self' data:",
-            "connect-src 'self'",
-            "object-src 'none'",
-            "base-uri 'self'",
-            "form-action 'self'",
-            "frame-ancestors 'self'",
-        ]))
-    else:
-        # Admin uses the TinyMCE editor from its CDN, so for now this is report-only (the browser console
-        # lists anything it would block) until it has been checked against the live editor.
-        response.headers.setdefault('Content-Security-Policy-Report-Only', "; ".join([
-            "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' https://cdn.tiny.cloud https://cdnjs.cloudflare.com",
-            "style-src 'self' 'unsafe-inline' https://cdn.tiny.cloud https://cdnjs.cloudflare.com",
-            "img-src 'self' data: blob: https:",
-            "media-src 'self' https:",
-            "font-src 'self' data: https://cdn.tiny.cloud https://cdnjs.cloudflare.com",
-            "connect-src 'self' https://*.tiny.cloud",
-            "object-src 'none'",
-            "base-uri 'self'",
-            "form-action 'self'",
-            "frame-ancestors 'self'",
-        ]))
+    # Public and admin pages load only their own scripts, styles and fonts (icons and fonts are self-hosted),
+    # and can't be framed, re-based or posted to other sites
+    response.headers.setdefault('Content-Security-Policy', "; ".join([
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob: https:",
+        "media-src 'self' https:",
+        "font-src 'self' data:",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'self'",
+    ]))
     return response
 
 @app.route('/robots.txt')
