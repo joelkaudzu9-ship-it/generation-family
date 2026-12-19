@@ -675,6 +675,37 @@ def events_page():
     past = [e for e in events if str(e['event_date'])[:10] < today][::-1][:6]
     return render_template('events.html', upcoming=upcoming, past=past)
 
+@app.template_filter('post_body')
+def post_body(content):
+    """Blog text: admin HTML is kept; plain text (with **bold**) becomes tidy paragraphs and headings."""
+    import re
+    from markupsafe import Markup
+    raw = (content or '').strip()
+    if re.search(r'<(p|h[1-6]|ul|ol|div|br)[\s>/]', raw, re.I):
+        return Markup(raw)
+    t = str(escape(raw)).replace('\r\n', '\n')
+    t = re.sub(r'[ \t]+(?=\*\*\d+\.)', '\n\n', t)
+    out = []
+    for para in re.split(r'\n\s*\n', t):
+        para = para.strip()
+        if not para:
+            continue
+        m = re.match(r'^\*\*(.{1,90}?)\*\*\s*(.*)$', para, re.S)
+        if m:
+            out.append('<h2>%s</h2>' % m.group(1).strip())
+            para = m.group(2).strip()
+            if not para:
+                continue
+        para = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', para, flags=re.S).replace('\n', '<br>')
+        out.append('<p>%s</p>' % para)
+    return Markup(''.join(out))
+
+@app.template_filter('read_minutes')
+def read_minutes(content):
+    import re
+    words = len(re.sub(r'<[^>]+>', ' ', content or '').split())
+    return max(1, round(words / 200))
+
 # ==================== BLOG ====================
 @app.route('/blog/<slug>')
 def blog_post(slug):
@@ -682,8 +713,8 @@ def blog_post(slug):
     post = posts[0] if posts else None
     if not post:
         return render_template('404.html'), 404
-    recent_posts = supabase_get('blog_posts', {'published': 'eq.true', 'order': 'created_at.desc', 'limit': '3'})
-    return render_template('blog-detail.html', post=post, recent_posts=recent_posts)
+    more = [p for p in supabase_get('blog_posts', {'published': 'eq.true', 'order': 'created_at.desc', 'limit': '4'}) if p.get('id') != post.get('id')][:2]
+    return render_template('blog-detail.html', post=post, more=more)
 
 
 # ==================== TESTIMONIALS PAGE ====================
