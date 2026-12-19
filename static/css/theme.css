@@ -1195,3 +1195,13 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
 @media (max-width: 760px) { .identity-values-grid { grid-template-columns: 1fr; } .identity-value { min-height: 0; } .identity-value h3 { margin-top: 12px; } }
 
 @media (max-width: 760px) { .hm-hero .hs-arms { background-position: 52% 28%; } }
+
+.sermons-section audio, .x-sec.light audio { color-scheme: light; width: 100%; }
+.media-card-copy { padding-bottom: 6px; }
+
+/* Leadership level panel: a numeral instead of repeating the header photo */
+.x-level-intro .x-level-art { position: relative; overflow: hidden; display: grid; place-items: center; min-height: 170px;
+    background: radial-gradient(120% 140% at 80% 0%, rgba(212,175,55,.28), transparent 55%), linear-gradient(160deg, #1b1608, #0b0a08); }
+.x-level-intro .x-level-art::after { display: none; }
+.x-level-big { font-family: 'Fraunces', Georgia, serif; font-size: clamp(5.5rem, 26vw, 8.5rem); line-height: 1; color: #d4af37; letter-spacing: -.02em; }
+.x-level-intro .x-level-number { display: none; }

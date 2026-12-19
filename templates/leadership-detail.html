@@ -12,7 +12,7 @@
         {% if page == 'level' %}
             <div class="x-level-intro">
                 <div class="x-level-art">
-                    <img src="{{ url_for('static', filename='images/community/leadership-group.webp') }}" alt="The Generation Family gathered together" loading="lazy">
+                    <span class="x-level-big" aria-hidden="true">{{ '%02d'|format(number) }}</span>
                     <span class="x-level-number">LEVEL {{ '%02d'|format(number) }}</span>
                 </div>
                 <div class="x-level-summary">
