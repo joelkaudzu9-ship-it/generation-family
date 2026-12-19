@@ -1,5 +1,6 @@
 {% extends "admin/base_admin.html" %}
-{% block title %}Blog{% endblock %}
+{% set news = (kind == 'news') or (edit_post and edit_post.category in ['News', 'Announcement']) %}
+{% block title %}{{ 'News' if news else 'Blog' }}{% endblock %}
 
 {% block nav %}
 <nav class="admin-nav">
@@ -14,20 +15,23 @@
 {% endblock %}
 
 {% block content %}
-<h1>{% if edit_post %}Edit Post{% else %}New Post{% endif %}</h1>
-<p class="page-note">Create thoughtful updates for the community. Save as a draft or publish when ready.</p>
+<h1>{% if edit_post %}Edit {{ 'news' if news else 'post' }}{% else %}{{ 'Add news' if news else 'New post' }}{% endif %}</h1>
+<p class="page-note">{% if news %}News and announcements appear on the home page and the News page. Save as a draft or publish when ready.{% else %}Create thoughtful updates for the community. Save as a draft or publish when ready.{% endif %}</p>
 
-<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/blog"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<form method="POST" enctype="multipart/form-data" class="admin-form" action="/admin/blog"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if news %}<input type="hidden" name="kind" value="news">{% endif %}
     {% if edit_post %}<input type="hidden" name="post_id" value="{{ edit_post.id }}"><input type="hidden" name="slug" value="{{ edit_post.slug }}"><input type="hidden" name="existing_image_url" value="{{ edit_post.image_url }}">{% endif %}
     <div class="form-row">
         <div class="form-group"><label>Title *</label><input type="text" name="title" value="{{ edit_post.title if edit_post else '' }}" required></div>
         <div class="form-group"><label>Category</label>
             <select name="category">
-                <option value="General" {% if edit_post and edit_post.category=='General' %}selected{% endif %}>General</option>
-                <option value="News" {% if edit_post and edit_post.category=='News' %}selected{% endif %}>News</option>
+                {% if news %}
+                <option value="News" {% if not edit_post or edit_post.category=='News' %}selected{% endif %}>News</option>
                 <option value="Announcement" {% if edit_post and edit_post.category=='Announcement' %}selected{% endif %}>Announcement</option>
+                {% else %}
+                <option value="General" {% if edit_post and edit_post.category=='General' %}selected{% endif %}>General</option>
                 <option value="Devotional" {% if edit_post and edit_post.category=='Devotional' %}selected{% endif %}>Devotional</option>
                 <option value="Testimony" {% if edit_post and edit_post.category=='Testimony' %}selected{% endif %}>Testimony</option>
+                {% endif %}
             </select>
         </div>
     </div>
@@ -43,7 +47,7 @@
 
 <hr class="admin-divider">
 
-<h2 class="admin-section-title"><span class="eyebrow">PUBLISHING</span> All Posts <span class="heading-count">{{ posts|length }}</span></h2>
+<h2 class="admin-section-title"><span class="eyebrow">PUBLISHING</span> {{ 'All news' if news else 'All posts' }} <span class="heading-count">{{ posts|length }}</span></h2>
 {% if posts %}
 <div class="admin-table-wrapper">
     <table class="admin-table" data-mobile-cards>
@@ -67,6 +71,6 @@
     </table>
 </div>
 {% else %}
-<p class="empty-state">No posts yet.</p>
+<p class="empty-state">{{ "No news yet. Add your first announcement above." if news else "No posts yet." }}</p>
 {% endif %}
 {% endblock %}

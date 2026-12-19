@@ -1,0 +1,155 @@
+/* Admin: ivory work area with a dark sidebar, matching the public site. Loaded last. */
+body.admin-body {
+    --ivory: #f5f0e4; --paper: #fffdf8;
+    --surface: #fffdf8; --line: rgba(23,20,13,.12); --ink: #f5f0e4;
+    --white: #17140d; --gray: #6a6558; --gray-light: #4a463b;
+    --gold-ink: #8a6a10; --shade: 0 10px 28px rgba(23,20,13,.07);
+    --black: #f5f0e4; --dark: #fffdf8; --darker: #f6f1e5;
+    --admin-bg: #f5f0e4; --admin-panel: #fffdf8; --admin-panel-raised: #f6f1e5; --admin-border: rgba(23,20,13,.12);
+    --admin-gold: #8a6a10; --admin-gold-bright: #b8921f; --admin-text: #17140d; --admin-muted: #6a6558;
+    background: var(--ivory); color: var(--white);
+}
+/* The sidebar and phone bars stay dark */
+.sidebar, .topbar, .tabbar, .scrim-menu {
+    --surface: #141310; --line: #2a2720; --ink: #0b0a08; --white: #fff; --gray: #999; --gray-light: #ccc;
+    --black: #0a0a0a; --dark: #111; --darker: #1a1a1a;
+    --admin-border: rgba(226,203,133,.13); --admin-text: #f4f0e5; --admin-muted: #989283; --admin-gold: #d8b84f;
+}
+.sidebar, .topbar, .tabbar { background: #0f0e0b; color: #fff; }
+.side-link { color: #cfc9b8; }
+.side-link:hover { background: #1e1c17; }
+.side-heading { color: #8b8574; }
+
+/* Page */
+.admin-main h1, .admin-main h2, .admin-main h3 { font-family: var(--font-display, Georgia, serif); font-weight: 400; color: var(--white); }
+.admin-main h1 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); letter-spacing: -.01em; }
+.eyebrow, .breadcrumb, .crumbs { color: var(--gold-ink); font-weight: 700; }
+.admin-main p, .admin-main label, .admin-main li { color: var(--gray-light); }
+.admin-main a:not(.btn-gold):not(.btn-save):not(.btn-edit):not(.btn-delete):not(.stat):not(.btn-view) { color: var(--gold-ink); }
+
+/* Cards, panels, tables, forms */
+.stat, .panel, .admin-form, .admin-table-wrapper, .message-card, .admin-card-small, .hero-admin-card, .empty-state, .welcome-card {
+    background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shade); color: var(--white);
+}
+.empty-state { border-style: dashed; box-shadow: none; background: transparent; }
+a.stat:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 14px 32px rgba(23,20,13,.12); }
+.stat { transition: transform .18s, box-shadow .18s, border-color .18s; }
+.stat-icon { background: rgba(212,175,55,.2); color: var(--gold-ink); }
+.stat-number, .column-value { color: var(--white); }
+.stat-name, .muted, .panel h2 small, .column { color: var(--gray); }
+.stat-note { color: #2f7a36; }
+.bar-track { background: #ece5d4; }
+.column-bar { background: linear-gradient(#e2bf4a, #b8921f); }
+.panel h2 { color: var(--white); }
+
+.admin-table th { color: var(--gray); background: #f6f1e5; }
+.admin-table th, .admin-table td { border-bottom-color: var(--line); color: var(--white); }
+.admin-table tbody tr:hover { background: #faf5e8; }
+.form-group label { color: var(--white); font-weight: 600; }
+.form-group input, .form-group textarea, .form-group select, .admin-main input[type="search"], .admin-main input[type="text"], .admin-main select, .list-search input {
+    background: #fff; color: var(--white); border: 1px solid rgba(23,20,13,.2);
+}
+.form-group input::placeholder, .form-group textarea::placeholder, .admin-main input::placeholder { color: rgba(23,20,13,.42); }
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,.25); }
+.admin-main small, .form-hint, .help-text { color: var(--gray); }
+
+/* Buttons */
+.btn-save, .btn-gold, .btn-add { background: linear-gradient(135deg, #e5c35a, #c9a227); color: #17140d; border: 0; font-weight: 700; }
+.btn-edit, .btn-view { background: #fff; color: var(--white); border: 1px solid rgba(23,20,13,.2); }
+.btn-edit:hover, .btn-view:hover { border-color: var(--gold); color: var(--gold-ink); }
+.btn-delete { background: #fff; color: #b3342c; border: 1px solid rgba(179,52,44,.35); }
+.btn-delete:hover { background: #b3342c; color: #fff; }
+
+/* Status chips and filters */
+.badge, .chip, .status { border-radius: 999px; }
+.filters a, .filters button, .filter-pill { background: #fff; color: var(--gray-light); border: 1px solid var(--line); }
+.filters .active, .filter-pill.active { background: #17140d; color: #f5f0e4; border-color: #17140d; }
+
+/* Modals and toasts */
+.admin-modal { background: var(--paper); color: var(--white); border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(23,20,13,.35); }
+.admin-modal::backdrop { background: rgba(23,20,13,.55); }
+.admin-modal h2 { color: var(--white); }
+.admin-modal p { color: var(--gray-light); }
+.admin-modal .btn-modal-secondary { color: var(--white); border-color: rgba(23,20,13,.25); background: #fff; }
+.toast { background: #17140d; color: #f5f0e4; border-color: #17140d; }
+.toast * { color: inherit; }
+
+/* Controls that had fixed dark colours */
+.inline-form .form-group input, .inline-form .form-group textarea, .inline-form .form-group select,
+.inline-form .form-group input:focus, .inline-form .form-group textarea:focus, .inline-form .form-group select:focus,
+.user-password-input, .filter-chips button { background: #fff; color: var(--white); border-color: rgba(23,20,13,.2); }
+.filter-chips button { color: var(--gray-light); }
+.filter-chips button.active, .filter-chips button[aria-pressed="true"] { background: #17140d; color: #f5f0e4; border-color: #17140d; }
+.btn-cancel { background: #fff; color: var(--white); border-color: rgba(23,20,13,.22); }
+.form-hint, .admin-form .form-hint { color: var(--gray); }
+.form-group input[type="file"]::file-selector-button { background: #17140d; color: #f5f0e4; }
+.admin-table[data-mobile-cards] tbody tr { background: var(--paper); border-color: var(--line); box-shadow: var(--shade); }
+.admin-table[data-mobile-cards] td::before { color: var(--gray); }
+.message-card.unread, .message-card.is-unread { background: #fffaf0; }
+.msg-stat, .message-stats > * { background: var(--paper); border: 1px solid var(--line); color: var(--white); }
+.message-card *, .admin-card-small * { border-color: var(--line); }
+.message-card .message-subject, .message-card strong { color: var(--white); }
+.admin-card-section, .settings-group, .settings-card, .admin-form fieldset { background: var(--paper); border: 1px solid var(--line); color: var(--white); box-shadow: var(--shade); }
+.admin-card-section h2, .settings-group h2, .settings-group h3, .admin-form legend { color: var(--white); }
+.sticky-save, .save-bar { background: #17140d; color: #f5f0e4; }
+.sticky-save *, .save-bar * { color: inherit; }
+.sticky-save .btn-save, .save-bar .btn-save { color: #17140d; }
+
+/* Rich text editor */
+.tox .tox-editor-header, .tox .tox-toolbar, .tox .tox-toolbar__primary, .tox .tox-edit-area__iframe, .tox .tox-statusbar { background: #fffdf8 !important; border-color: rgba(23,20,13,.12) !important; color: #4a463b !important; }
+.tox.tox-tinymce { border-color: rgba(23,20,13,.2) !important; }
+.tox .tox-tbtn { color: #4a463b !important; }
+.tox .tox-tbtn svg { fill: #4a463b !important; }
+.tox .tox-tbtn:hover { background: #f1ead8 !important; color: #8a6a10 !important; }
+
+/* Every field, in the work area */
+.admin-main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="submit"]):not([type="button"]),
+.admin-main textarea, .admin-main select { background: #fff; color: var(--white); border-color: rgba(23,20,13,.2); }
+.admin-main select option { background: #fff; color: #17140d; }
+.admin-main input[type="file"] { background: #fff; color: var(--gray-light); border: 1px dashed rgba(23,20,13,.28); border-radius: 12px; }
+.admin-main label, .form-group label, .admin-form label { color: var(--white); }
+.admin-main .badge:not(.badge-success):not(.badge-draft):not(.badge-new):not(.badge-pending):not(.badge-members) { background: #ece5d4; color: #4a463b; }
+.badge-success { background: #e1f1e0; color: #2a6b31; }
+.badge-draft { background: #fdebd0; color: #8a5a10; }
+.badge-new { background: #dcecf8; color: #1f5f8f; }
+.upload-progress { background: #ece5d4; }
+.newsletter-preview { background: #fff; color: #17140d; border: 1px solid var(--line); }
+.message-card p, .message-card .message-body { color: var(--gray-light); }
+.msg-summary > *, .message-summary > *, .inbox-stats > *, .stat-pill, .mini-stat { background: var(--paper); color: var(--white); border: 1px solid var(--line); }
+.filter-chips button, .filter-tabs button, .tab-filters button, .pill-filter, .message-filters button, .message-filters a { background: #fff; color: var(--gray-light); border: 1px solid var(--line); }
+.message-filters .active, .filter-tabs .active, .tab-filters .active, .filter-chips .active, .message-filters [aria-pressed="true"] { background: #17140d; color: #f5f0e4; border-color: #17140d; }
+.filter-chips button.on { background: #17140d; color: #f5f0e4; border-color: #17140d; }
+.admin-list-summary > div { background: var(--paper); border: 1px solid var(--line); color: var(--white); box-shadow: var(--shade); }
+.summary-label { color: var(--gray); }
+.admin-list-summary .summary-attention { color: var(--gold-ink); }
+.admin-list-summary .summary-positive { color: #2f7a36; }
+.message-card .message-text, .message-card .message-content { color: var(--gray-light); }
+
+/* Wins over older fixed colours */
+.admin-main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="submit"]):not([type="button"]),
+.admin-main textarea, .admin-main select { background-color: #fff !important; color: #17140d !important; border-color: rgba(23,20,13,.2) !important; }
+.admin-main input:focus, .admin-main textarea:focus, .admin-main select:focus { border-color: #c9a227 !important; box-shadow: 0 0 0 3px rgba(212,175,55,.25) !important; }
+.admin-main label, .admin-form label, .form-group label, .inline-form label { color: #17140d !important; }
+.admin-list-summary strong { color: #17140d; }
+.admin-list-summary .summary-attention { color: #8a6a10; }
+.admin-main .form-group > small, .admin-main .form-hint { color: #6a6558 !important; }
+.settings-group h2, .settings-group h3, .admin-card-section h2, .admin-card-section h3 { color: #17140d !important; }
+
+/* Phones: each list row becomes a compact card.
+   The title leads, status and category sit beside it as small chips, details are quiet, actions fill the width. */
+@media (max-width: 760px) {
+    .admin-table[data-mobile-cards] tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 16px; border-radius: 18px; }
+    .admin-table[data-mobile-cards] tbody td { display: block; padding: 0; border: 0; grid-template-columns: none; width: auto; font-size: .88rem; }
+    .admin-table[data-mobile-cards] tbody td::before { display: none; }
+    .admin-table[data-mobile-cards] tbody td:first-child { flex: 0 0 100%; font-size: 1.04rem; line-height: 1.35; margin-bottom: 2px; }
+    .admin-table[data-mobile-cards] tbody td:first-child strong { font-weight: 650; }
+    .admin-table[data-mobile-cards] tbody td[data-label="Date"], .admin-table[data-mobile-cards] tbody td[data-label="Created"], .admin-table[data-mobile-cards] tbody td[data-label="Joined"] { color: var(--gray); font-size: .8rem; margin-left: auto; }
+    .admin-table[data-mobile-cards] tbody td.actions-cell { flex: 0 0 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .admin-table[data-mobile-cards] tbody td.actions-cell > *, .admin-table[data-mobile-cards] tbody td.actions-cell form { width: 100%; }
+    .admin-table[data-mobile-cards] .actions-cell .btn-edit, .admin-table[data-mobile-cards] .actions-cell .btn-delete, .admin-table[data-mobile-cards] .actions-cell button, .admin-table[data-mobile-cards] .actions-cell .btn-view { min-height: 44px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: .92rem; }
+}
+@media (max-width: 760px) { .admin-table[data-mobile-cards] .actions-cell .btn-delete::after { content: 'Delete'; font-weight: 600; } }
+/* Touch targets: nothing small to tap */
+.btn-edit, .btn-delete, .btn-view, .filter-chips button { min-height: 40px; }
+.btn-delete { padding-inline: 16px; }
+.btn-delete:not(:has(span)) { font-size: .9rem; }

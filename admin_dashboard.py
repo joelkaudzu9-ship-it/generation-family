@@ -14,6 +14,7 @@ NAV = [
     ('Content', [
         ('Sermons', '/admin/sermons', 'fa-microphone-lines', ('admin', 'sermons')),
         ('Events', '/admin/events', 'fa-calendar-days', ('admin', 'events')),
+        ('News', '/admin/news', 'fa-bullhorn', ('admin', 'blog')),
         ('Blog', '/admin/blog', 'fa-pen-nib', ('admin', 'blog')),
         ('Testimonials', '/admin/testimonials', 'fa-quote-left', ('admin', 'testimonials')),
         ('Ministries', '/admin/ministries', 'fa-church', ('admin', 'ministries')),
@@ -92,7 +93,7 @@ def dashboard_data(roles, user_id=None):
 
         since = (today - timedelta(days=30)).isoformat()
         new = sum(1 for m in active_members or [] if (_day(m, 'approved_at') or _day(m)) >= since)
-        card('Active members', _count(active_members), 'fa-users', None, f'{new} new in 30 days' if new else '')
+        card('Active members', _count(active_members), 'fa-users', '/admin/family-groups', f'{new} new in 30 days' if new else '')
         card('Pending approvals', _count(pending_members), 'fa-user-clock', '/admin/family-groups', 'Awaiting review')
         card('Family groups', _count(groups), 'fa-people-roof', '/admin/family-groups')
         unread = None if messages is None else sum(1 for m in messages if not m.get('is_read'))
@@ -137,6 +138,11 @@ def dashboard_data(roles, user_id=None):
 
     if can('sermons'):
         card('Sermons', _count(_rows('sermons')), 'fa-microphone-lines', '/admin/sermons')
+    if can('blog'):
+        posts = _rows('blog_posts', {'order': 'created_at.desc'})
+        news_posts = None if posts is None else [p for p in posts if (p.get('category') or '').lower() in ('news', 'announcement')]
+        card('News posts', _count(news_posts), 'fa-bullhorn', '/admin/news',
+             f"{sum(1 for p in news_posts if not p.get('published'))} drafts" if news_posts and any(not p.get('published') for p in news_posts) else '')
     if can('events'):
         events = _rows('events', {'order': 'event_date.asc'})
         data['events'] = [e for e in events or [] if _day(e, 'event_date') >= today.isoformat()][:4]
