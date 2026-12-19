@@ -13,10 +13,40 @@
             <p class="x-p">The marketplace is one of the most distinctive things about The Generation Family. Before you buy from a stranger, check whether someone in the family can provide it. Skills, goods and services circulate within the community — creating opportunity and helping everyone benefit.</p>
         </div>
 
+        <div class="marketplace-submit-panel" id="submit-listing">
+            <div class="marketplace-submit-copy">
+                <span class="x-kicker">SELL WITHIN THE FAMILY</span>
+                <h2 class="x-h2">Have something to offer?</h2>
+                <p>Members can submit goods and services here. Your family group leader reviews every listing before it goes live.</p>
+            </div>
+            {% if marketplace_member and marketplace_member.status == 'active' and marketplace_member.is_active and marketplace_group %}
+            <form class="marketplace-submit-form" method="POST" action="{{ url_for('submit_marketplace_item') }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <p class="marketplace-group-note"><i class="fas fa-users"></i> Submitting through <strong>{{ marketplace_group.name }}</strong></p>
+                <div class="marketplace-submit-grid">
+                    <label>Item or service name<input type="text" name="title" maxlength="140" required placeholder="What are you offering?"></label>
+                    <label>Category<select name="category" required><option value="">Choose a category</option><option value="Goods">Goods</option><option value="Services">Services</option><option value="Other">Other</option></select></label>
+                    <label>Price<input type="text" name="price" maxlength="80" placeholder="e.g. MWK 25,000 or Negotiable"></label>
+                    <label>WhatsApp number<input type="tel" name="seller_contact" maxlength="40" value="{{ marketplace_member.phone or '' }}" required placeholder="+265..."></label>
+                    <label class="marketplace-submit-wide">Description<textarea name="description" rows="3" maxlength="2000" placeholder="Add useful details about the item or service."></textarea></label>
+                    <label class="marketplace-submit-wide">Photo <span>(optional)</span><input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
+                </div>
+                <button class="x-btn marketplace-submit-button" type="submit">Send to group leader for approval <i class="fas fa-arrow-right"></i></button>
+                <p class="marketplace-form-note">Your listing will only be visible after your group leader approves it.</p>
+            </form>
+            {% elif marketplace_member and marketplace_member.status == 'active' and marketplace_member.is_active %}
+            <div class="marketplace-submit-message">Your account is active, but it is not currently assigned to a family group. Contact the team to be connected to a group before submitting a listing.</div>
+            {% elif marketplace_member %}
+            <div class="marketplace-submit-message">Marketplace submissions are available to active members. Your membership must be approved first.</div>
+            {% else %}
+            <div class="marketplace-submit-message">Log in with your TGF member account to submit an item through your family group. <a href="/member/login">Member login <i class="fas fa-arrow-right"></i></a></div>
+            {% endif %}
+        </div>
+
         {% if items %}
         <div class="marketplace-grid-premium">
             {% for item in items %}
-            <article class="marketplace-card-premium x-rev" style="--d: {{ (loop.index0 % 3) * 0.08 }}s">
+            <article class="marketplace-card-premium x-rev" id="marketplace-item-{{ item.id }}" style="--d: {{ (loop.index0 % 3) * 0.08 }}s">
                 {% if item.image_url %}
                 <div class="marketplace-image">
                     <img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy">
@@ -34,6 +64,11 @@
                     {% if item.seller_name %}
                     <span class="marketplace-seller">Offered by {{ item.seller_name }}</span>
                     {% endif %}
+                    {% if item.whatsapp_url %}
+                    <a class="marketplace-whatsapp" href="{{ item.whatsapp_url }}" target="_blank" rel="noopener noreferrer">
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i> Chat on WhatsApp
+                    </a>
+                    {% endif %}
                 </div>
             </article>
             {% endfor %}
@@ -49,8 +84,8 @@
         <div class="marketplace-cta">
             <div>
                 <span class="x-kicker">SHARE WITH THE FAMILY</span>
-                <h2 class="x-h2">Have something to offer?</h2>
-                <p>The marketplace runs through family groups. Join one to connect, share your skills and discover what the community has to offer.</p>
+                <h2 class="x-h2">Not part of a family group yet?</h2>
+                <p>Find a group, get connected and start sharing your goods, skills and services with the community.</p>
             </div>
             <a href="/family-groups" class="x-btn">Find a family group <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </div>
