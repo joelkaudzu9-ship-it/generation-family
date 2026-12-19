@@ -1455,15 +1455,59 @@ def manage_single_group(group_id):
     gallery = supabase_get('group_gallery', {'group_id': f'eq.{group_id}', 'order': 'uploaded_at.desc', 'limit': '12'})
     posts = supabase_get('group_posts', {'group_id': f'eq.{group_id}', 'order': 'created_at.desc', 'limit': '20'})
     
+    marketplace_pending = supabase_get('marketplace_items', {
+        'group_id': f'eq.{group_id}', 'approval_status': 'eq.pending',
+        'order': 'created_at.desc'
+    })
+
     return render_template('admin/group-manage.html', 
                          group=group,
                          announcements=announcements,
                          members=members,
                          join_requests=join_requests,
                          gallery=gallery,
-                         posts=posts)
+                         posts=posts,
+                         marketplace_pending_count=len(marketplace_pending))
     
     
+
+# ==================== GROUP MARKETPLACE APPROVAL ====================
+@admin_bp.route('/family-groups/<int:group_id>/marketplace')
+@group_leader_required
+def manage_group_marketplace(group_id):
+    group = supabase_get_one('family_groups', group_id)
+    if not group:
+        abort(404)
+    pending_items = supabase_get('marketplace_items', {
+        'group_id': f'eq.{group_id}', 'approval_status': 'eq.pending',
+        'order': 'created_at.desc'
+    })
+    return render_template(
+        'admin/group-marketplace.html', group=group,
+        pending_items=pending_items
+    )
+
+
+@admin_bp.route('/family-groups/<int:group_id>/marketplace/<int:item_id>/<decision>', methods=['POST'])
+@group_leader_required
+def decide_group_marketplace_item(group_id, item_id, decision):
+    if decision not in ('approve', 'reject'):
+        abort(404)
+    item = supabase_get_one('marketplace_items', item_id)
+    if not item or str(item.get('group_id')) != str(group_id) or item.get('approval_status') != 'pending':
+        abort(404)
+
+    approved = decision == 'approve'
+    user_id = (session.get('admin_user') or {}).get('id')
+    supabase_update('marketplace_items', item_id, {
+        'approval_status': 'approved' if approved else 'rejected',
+        'approved_by': str(user_id) if approved and user_id else None,
+        'approved_at': datetime.now(timezone.utc).isoformat() if approved else None
+    })
+    flash('Listing approved and published.' if approved else 'Listing rejected.', 'success' if approved else 'info')
+    return redirect(url_for('admin.manage_group_marketplace', group_id=group_id))
+
+
 # ==================== GROUP POSTS ====================
 @admin_bp.route('/family-groups/<int:group_id>/post', methods=['POST'])
 @group_leader_required

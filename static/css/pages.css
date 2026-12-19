@@ -424,3 +424,27 @@ a.x-post:hover .x-post-img img { transform: scale(1.05); }
   .retreat-archive-item { align-items: flex-start; flex-direction: column; gap: 7px; padding: 17px; }
   .retreats-cta { padding: 34px 20px; }
 }
+
+
+/* Marketplace member submissions and direct seller contact */
+.marketplace-submit-panel{display:grid;grid-template-columns:minmax(220px,.72fr) minmax(0,1.28fr);gap:28px;margin:42px 0 46px;padding:30px;border:1px solid rgba(23,20,13,.12);border-radius:22px;background:#f2ecdc}
+.marketplace-submit-copy .x-h2{margin:8px 0 10px;color:var(--ink);font-size:clamp(1.6rem,3vw,2.15rem)}
+.marketplace-submit-copy p,.marketplace-submit-message{color:rgba(23,20,13,.72);line-height:1.7}
+.marketplace-submit-form{min-width:0;padding:22px;border-radius:16px;background:#fff;border:1px solid rgba(23,20,13,.1)}
+.marketplace-group-note{margin:0 0 16px;color:#6d675a;font-size:.9rem}
+.marketplace-group-note i{color:#8c7020;margin-right:6px}
+.marketplace-submit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.marketplace-submit-grid label{display:grid;gap:7px;min-width:0;color:var(--ink);font-size:.85rem;font-weight:650}
+.marketplace-submit-grid input,.marketplace-submit-grid select,.marketplace-submit-grid textarea{width:100%;min-width:0;padding:11px 13px;border:1px solid rgba(23,20,13,.18);border-radius:10px;background:#fcfbf7;color:var(--ink);font:inherit;font-weight:400}
+.marketplace-submit-grid input:focus,.marketplace-submit-grid select:focus,.marketplace-submit-grid textarea:focus{outline:2px solid #c6a13a;outline-offset:1px}
+.marketplace-submit-wide{grid-column:1/-1}
+.marketplace-submit-grid label span{font-weight:400;color:#777064}
+.marketplace-submit-button{display:inline-flex;align-items:center;gap:10px;margin-top:18px;border:0;cursor:pointer}
+.marketplace-form-note{margin:10px 0 0;color:#777064;font-size:.78rem}
+.marketplace-submit-message{padding:18px;border-radius:14px;background:#fff;border:1px solid rgba(23,20,13,.1)}
+.marketplace-submit-message a{display:inline-flex;margin-left:5px;color:#80620d;font-weight:700;text-decoration:none}
+.marketplace-whatsapp{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin-top:16px;padding:11px 16px;border-radius:999px;background:#16834a;color:#fff;text-decoration:none;font-size:.88rem;font-weight:700;transition:transform .2s,background .2s}
+.marketplace-whatsapp:hover{transform:translateY(-2px);background:#116d3d;color:#fff}
+.marketplace-whatsapp i{font-size:1.05rem}
+@media(max-width:760px){.marketplace-submit-panel{grid-template-columns:1fr;padding:22px;gap:16px}}
+@media(max-width:560px){.marketplace-submit-panel{margin:28px 0 32px;padding:17px}.marketplace-submit-form{padding:16px}.marketplace-submit-grid{grid-template-columns:1fr;gap:12px}.marketplace-submit-wide{grid-column:auto}.marketplace-submit-button{width:100%;justify-content:center}}

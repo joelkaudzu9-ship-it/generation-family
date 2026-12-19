@@ -1,0 +1,68 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Marketplace approvals — {{ group.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="eyebrow">FAMILY GROUP MARKETPLACE</p>
+        <h1>{{ group.name }} listings</h1>
+        <p>Review each member submission before it appears on the public marketplace.</p>
+    </div>
+    <a href="{{ url_for('admin.manage_single_group', group_id=group.id) }}" class="btn-secondary">Back to group</a>
+</div>
+
+<section class="admin-card-section">
+    <div class="section-header">
+        <h2><i class="fas fa-clock gold-text"></i> Waiting for review</h2>
+        <span class="badge badge-pending">{{ pending_items|length }} pending</span>
+    </div>
+    {% if pending_items %}
+    <div class="group-marketplace-list">
+        {% for item in pending_items %}
+        <article class="group-marketplace-item">
+            {% if item.image_url %}
+            <img class="group-marketplace-image" src="{{ item.image_url }}" alt="{{ item.title }}">
+            {% else %}
+            <div class="group-marketplace-image group-marketplace-placeholder"><i class="fas fa-store"></i></div>
+            {% endif %}
+            <div class="group-marketplace-details">
+                <span class="group-marketplace-category">{{ item.category or 'Community listing' }}</span>
+                <h3>{{ item.title }}</h3>
+                {% if item.price %}<p class="group-marketplace-price">{{ item.price }}</p>{% endif %}
+                {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+                <p class="group-marketplace-seller"><strong>Submitted by:</strong> {{ item.seller_name or 'Member' }}</p>
+                {% if item.seller_contact %}<p class="group-marketplace-seller"><strong>WhatsApp:</strong> {{ item.seller_contact }}</p>{% endif %}
+                <p class="group-marketplace-date">Submitted {{ item.created_at[:10] if item.created_at else '' }}</p>
+                <div class="group-marketplace-actions">
+                    <form method="POST" action="{{ url_for('admin.decide_group_marketplace_item', group_id=group.id, item_id=item.id, decision='approve') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn-approve" type="submit"><i class="fas fa-check"></i> Approve & publish</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.decide_group_marketplace_item', group_id=group.id, item_id=item.id, decision='reject') }}" data-confirm="Reject this marketplace submission?" data-confirm-title="Reject listing">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn-reject" type="submit"><i class="fas fa-times"></i> Reject</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state-small"><i class="fas fa-check-circle"></i>No listings are waiting for approval.</div>
+    {% endif %}
+</section>
+
+<style>
+.group-marketplace-list{display:grid;gap:18px}
+.group-marketplace-item{display:grid;grid-template-columns:190px minmax(0,1fr);gap:22px;padding:18px;border:1px solid #292929;border-radius:14px;background:var(--darker)}
+.group-marketplace-image{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#24211b}
+.group-marketplace-placeholder{display:grid;place-items:center;color:var(--gold);font-size:2.5rem}
+.group-marketplace-category,.group-marketplace-date{font-size:.75rem;color:var(--gray);letter-spacing:.06em}
+.group-marketplace-details h3{margin:5px 0 8px;color:var(--white);font-size:1.25rem}
+.group-marketplace-details p{margin:5px 0;color:var(--gray-light);line-height:1.55}
+.group-marketplace-price{font-weight:700;color:var(--gold)!important}
+.group-marketplace-seller{font-size:.85rem}
+.group-marketplace-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.group-marketplace-actions form{margin:0}
+@media(max-width:640px){.group-marketplace-item{grid-template-columns:1fr}.group-marketplace-image{max-height:220px}.group-marketplace-actions{display:grid;grid-template-columns:1fr 1fr}.group-marketplace-actions button{width:100%}}
+</style>
+{% endblock %}

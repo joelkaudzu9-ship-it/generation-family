@@ -21,6 +21,18 @@
     <p class="group-stats">{{ members|length }} members · {{ join_requests|length }} pending requests</p>
 </div>
 
+<section class="admin-card-section group-marketplace-shortcut">
+    <div class="section-header">
+        <div>
+            <h2><i class="fas fa-store gold-text"></i> Marketplace submissions</h2>
+            <p class="group-stats">Review items submitted by members of {{ group.name }} before they appear publicly.</p>
+        </div>
+        <a class="btn-toggle-form" href="/admin/family-groups/{{ group.id }}/marketplace">
+            Review listings{% if marketplace_pending_count %} ({{ marketplace_pending_count }} pending){% endif %}
+        </a>
+    </div>
+</section>
+
 <!-- ==================== GROUP PHOTO SECTION ==================== -->
 <section class="admin-card-section">
     <div class="section-header">
