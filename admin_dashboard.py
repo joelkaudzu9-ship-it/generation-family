@@ -10,6 +10,7 @@ NAV = [
         ('Family Groups', '/admin/family-groups', 'fa-people-roof', ('admin',)),
         ('Newsletter', '/admin/newsletter', 'fa-paper-plane', ('admin',)),
         ('Users', '/admin/users', 'fa-user-shield', ('admin',)),
+        ('Activity', '/admin/activity', 'fa-clock-rotate-left', ('admin',)),
     ]),
     ('Content', [
         ('Sermons', '/admin/sermons', 'fa-microphone-lines', ('admin', 'sermons')),

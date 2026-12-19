@@ -1,0 +1,45 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Activity — TGF Admin{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <p class="eyebrow">PEOPLE</p>
+        <h1>Activity</h1>
+        <p class="page-note">A record of what admins add, change and delete, newest first. Passwords and message text are never recorded.</p>
+    </div>
+</header>
+
+{% if not set_up %}
+<section class="panel act-setup">
+    <h2>One quick setup step</h2>
+    <p>The activity log needs a small table in your database. This only has to be done once.</p>
+    <ol>
+        <li>Open your project in <strong>Supabase</strong> and choose <strong>SQL Editor</strong>, then <strong>New query</strong>.</li>
+        <li>Paste the text below and press <strong>Run</strong>.</li>
+        <li>Come back here and refresh. Activity is recorded from then on.</li>
+    </ol>
+    <pre class="act-sql" id="actSql">{{ setup_sql }}</pre>
+    <button type="button" class="btn-save" onclick="navigator.clipboard.writeText(document.getElementById('actSql').innerText).then(()=>{this.textContent='Copied'})">Copy the text</button>
+</section>
+{% elif rows %}
+<div class="admin-table-wrapper">
+    <table class="admin-table" data-mobile-cards>
+        <thead><tr><th>What happened</th><th>Item</th><th>Who</th><th>When</th></tr></thead>
+        <tbody>
+            {% for r in rows %}
+            <tr>
+                <td data-label="What happened"><strong>{{ r.action }}</strong></td>
+                <td data-label="Item">{{ r.target or '—' }}</td>
+                <td data-label="Who">{{ r.admin_name or '—' }}</td>
+                <td data-label="When">{{ r.when }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="page-note" style="margin-top:14px">Showing the latest {{ rows|length }} actions. Times are Malawi time.</p>
+{% else %}
+<p class="empty-state">Nothing recorded yet. Changes made in admin from now on will appear here.</p>
+{% endif %}
+{% endblock %}
