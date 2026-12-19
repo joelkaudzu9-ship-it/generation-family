@@ -77,9 +77,8 @@ def browser_safety_headers(response):
             "frame-ancestors 'self'",
         ]))
     else:
-        # Admin uses the TinyMCE editor from its CDN, so for now this is report-only (the browser console
-        # lists anything it would block) until it has been checked against the live editor.
-        response.headers.setdefault('Content-Security-Policy-Report-Only', "; ".join([
+        # Admin also loads the TinyMCE editor from its CDN (checked on the live site: nothing blocked)
+        response.headers.setdefault('Content-Security-Policy', "; ".join([
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' https://cdn.tiny.cloud https://cdnjs.cloudflare.com",
             "style-src 'self' 'unsafe-inline' https://cdn.tiny.cloud https://cdnjs.cloudflare.com",
