@@ -1370,8 +1370,11 @@ section .retreats-intro p { color: #4a4435; }
   section .retreat-card-featured .retreat-register-link { display: none; }
   section .retreat-card-featured .retreat-registration { grid-area: reg; margin: 24px; align-self: stretch; }
   section .retreat-card-featured .retreat-form-grid { grid-template-columns: 1fr; }
+  section .retreat-card-featured:not(:has(.retreat-image)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "reg"; grid-template-rows: auto; }
+  section .retreat-card-featured:not(:has(.retreat-image)) .retreat-register-link { display: none; }
+  section .retreat-card-featured:not(:has(.retreat-image)) .retreat-registration { margin: 0 32px 32px; }
+  section .retreat-card-featured:not(:has(.retreat-image)) .retreat-form-grid { grid-template-columns: 1fr 1fr; }
 }
-section .retreat-card-featured:not(:has(.retreat-image)) { grid-template-areas: "info reg"; }
 section .retreats-cta { background: #17140d; padding: 48px 28px; }
 section .retreats-cta h3 { font-family: 'Fraunces', Georgia, serif; font-size: clamp(1.6rem, 4vw, 2.1rem); color: #f3ede0; margin: 0 0 10px; }
 section .retreats-cta p { color: #cfc9b8; }
