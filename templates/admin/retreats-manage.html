@@ -1,23 +1,48 @@
 {% extends "admin/base_admin.html" %}
 {% block title %}Retreats{% endblock %}
-{% block nav %}
-<nav class="admin-nav"><h2><a href="/admin"><i class="fas fa-crown gold-text"></i> TGF Admin</a></h2><div class="admin-nav-links"><a href="/admin">Dashboard</a><a href="/admin/retreats" class="active">Retreats</a><a href="/">View Site</a><a href="/admin/logout" class="logout-link">Logout</a></div></nav>
-{% endblock %}
 {% block content %}
-<h1>Add Retreat</h1>
-<form method="POST" enctype="multipart/form-data" class="admin-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="form-group"><label>Title *</label><input type="text" name="title" required></div>
-    <div class="form-row"><div class="form-group"><label>Start Date</label><input type="date" name="start_date"></div><div class="form-group"><label>End Date</label><input type="date" name="end_date"></div></div>
-    <div class="form-group"><label>Location</label><input type="text" name="location"></div>
-    <div class="form-group"><label>Description</label><textarea name="description" rows="4"></textarea></div>
-    <div class="form-row"><div class="form-group"><label>Image</label><input type="file" name="image" accept="image/*"></div><div class="form-group"><label>Status</label><select name="is_upcoming"><option value="true">Upcoming</option><option value="false">Past Retreat</option></select></div></div>
-    <button type="submit" class="btn-save">Add Retreat</button>
-</form>
-<hr class="admin-divider">
-<h2>All Retreats</h2>
-{% if retreats %}
-<div class="admin-table-wrapper"><table class="admin-table"><thead><tr><th>Title</th><th>Dates</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-{% for r in retreats %}<tr><td><strong>{{ r.title }}</strong></td><td>{{ r.start_date or '—' }}{% if r.end_date %} — {{ r.end_date }}{% endif %}</td><td>{{ r.location or '—' }}</td><td>{% if r.is_upcoming %}<span class="badge badge-success">Upcoming</span>{% else %}<span class="badge">Past</span>{% endif %}</td><td><a href="/admin/edit/retreats/{{ r.id }}" class="btn-edit" aria-label="Edit"><i class="fas fa-pen"></i></a> <form method="POST" action="/admin/retreats/{{ r.id }}/delete" class="delete-form" data-name="{{ r.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button></form></td></tr>{% endfor %}
-</tbody></table></div>
-{% else %}<p class="empty-state">No retreats yet.</p>{% endif %}
+<div class="admin-page-heading">
+    <div><p class="admin-eyebrow">Gather & withdraw</p><h1>Retreats</h1><p>Publish upcoming retreats and manage the people registering to attend.</p></div>
+</div>
+
+<section class="admin-card">
+    <h2>Add a retreat</h2>
+    <form method="POST" enctype="multipart/form-data" class="admin-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group"><label>Title *</label><input type="text" name="title" maxlength="180" required></div>
+        <div class="form-row">
+            <div class="form-group"><label>Start date *</label><input type="date" name="start_date" required></div>
+            <div class="form-group"><label>End date</label><input type="date" name="end_date"></div>
+        </div>
+        <div class="form-group"><label>Location</label><input type="text" name="location" maxlength="180" placeholder="e.g. Zomba Mountain"></div>
+        <div class="form-group"><label>Description</label><textarea name="description" rows="4" maxlength="3000"></textarea></div>
+        <div class="form-group"><label>Retreat image</label><input type="file" name="image" accept="image/*"></div>
+        <p class="admin-help-text">Upcoming or past status is determined automatically from the retreat dates.</p>
+        <button type="submit" class="btn-save">Add retreat</button>
+    </form>
+</section>
+
+<section class="admin-card">
+    <div class="admin-section-heading"><div><h2>All retreats</h2><p>Open a retreat's registration list to review attendees and update their status.</p></div></div>
+    {% if retreats %}
+    <div class="admin-table-wrapper"><table class="admin-table">
+        <thead><tr><th>Retreat</th><th>Dates</th><th>Location</th><th>Status</th><th>Registrations</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for r in retreats %}
+        <tr>
+            <td><strong>{{ r.title }}</strong></td>
+            <td>{{ r.start_date or '—' }}{% if r.end_date %} – {{ r.end_date }}{% endif %}</td>
+            <td>{{ r.location or '—' }}</td>
+            <td>{% if r.start_date and r.start_date|string >= today %}<span class="badge badge-success">Upcoming</span>{% else %}<span class="badge">Past</span>{% endif %}</td>
+            <td><a href="{{ url_for('admin.manage_retreat_registrations', retreat_id=r.id) }}" class="btn-edit">View registrations</a></td>
+            <td>
+                <a href="/admin/edit/retreats/{{ r.id }}" class="btn-edit" aria-label="Edit retreat"><i class="fas fa-pen"></i></a>
+                <form method="POST" action="/admin/retreats/{{ r.id }}/delete" class="delete-form" data-name="{{ r.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn-delete" aria-label="Delete retreat"><i class="fas fa-trash"></i></button></form>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="empty-state">No retreats have been added yet.</p>{% endif %}
+</section>
 {% endblock %}
