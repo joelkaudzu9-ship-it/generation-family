@@ -535,7 +535,7 @@ def export_retreat_registrations(retreat_id):
     filename = f"retreat-{retreat_id}-registrations.csv"
     return Response(
         output.getvalue(),
-        mimetype='text/csv; charset=utf-8',
+        mimetype='text/csv',
         headers={'Content-Disposition': f'attachment; filename="{filename}"'}
     )
 
