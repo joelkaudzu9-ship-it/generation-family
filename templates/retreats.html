@@ -1,63 +1,114 @@
 {% extends "base.html" %}
 {% import "partials/_page.html" as pg with context %}
 {% block title %}Retreats — The Generation Family{% endblock %}
+{% block meta_description %}Join The Generation Family for a time of prayer, rest, reconnection and encounter at our upcoming retreat.{% endblock %}
 {% block content %}
 
-{{ pg.hero('retreats', 'Retreats', 'Every midsemester break, we withdraw together', 'Gather & withdraw') }}
+{{ pg.hero('retreats', 'Retreats', 'A space to withdraw, reconnect and encounter God', 'Gather & withdraw') }}
 
 <section class="retreats-detail">
     <div class="container">
         <div class="retreats-intro">
-            <p>Twice a year, during the university midsemester breaks, The Generation Family leaves campus and city life behind. We go away together — to pray, to rest, to reconnect, and to encounter God away from the noise.</p>
-            <p>These retreats are entirely funded by the generous, joyful giving of members. Nobody is turned away for lack of funds. Everyone who wants to come, comes.</p>
+            <p>We step away from campus and city life to pray, rest, reconnect and encounter God away from the noise. Our retreats are made possible through the generous giving of the family, and we want everyone who wishes to attend to have a way to express their interest.</p>
+            <p>Choose the upcoming retreat below and submit your details. You do not need a member account to register.</p>
         </div>
-        
+
+        <div class="retreats-section-heading">
+            <span class="retreats-eyebrow">The next gathering</span>
+            <h2>Upcoming retreat</h2>
+        </div>
+
         {% if retreats %}
         <div class="retreats-grid">
             {% for retreat in retreats %}
-            <div class="retreat-card">
+            <article class="retreat-card retreat-card-featured">
                 {% if retreat.image_url %}
-                <div class="retreat-image">
-                    <img src="{{ retreat.image_url }}" alt="{{ retreat.title }}">
-                </div>
+                <div class="retreat-image"><img src="{{ retreat.image_url }}" alt="{{ retreat.title }}"></div>
                 {% endif %}
                 <div class="retreat-info">
+                    <span class="retreat-status">Registration open</span>
                     <h3>{{ retreat.title }}</h3>
                     <div class="retreat-meta">
-                        {% if retreat.start_date %}<span><i class="fas fa-calendar gold-text"></i> {{ retreat.start_date }}{% if retreat.end_date %} — {{ retreat.end_date }}{% endif %}</span>{% endif %}
-                        {% if retreat.location %}<span><i class="fas fa-map-marker-alt gold-text"></i> {{ retreat.location }}</span>{% endif %}
+                        {% if retreat.start_date %}<span><i class="fas fa-calendar"></i> {{ retreat.start_date|nice_date }}{% if retreat.end_date %} – {{ retreat.end_date|nice_date }}{% endif %}</span>{% endif %}
+                        {% if retreat.location %}<span><i class="fas fa-map-marker-alt"></i> {{ retreat.location }}</span>{% endif %}
                     </div>
-                    <p>{{ retreat.description }}</p>
+                    <p>{{ retreat.description or 'A few days set apart for prayer, fellowship, rest and spiritual renewal with The Generation Family.' }}</p>
+                    {% if retreat.start_date and retreat.start_date|string >= today %}
+                    <a class="retreat-register-link" href="#register-{{ retreat.id }}">Register for this retreat <i class="fas fa-arrow-down"></i></a>
+                    {% endif %}
                 </div>
-            </div>
+                {% if retreat.start_date and retreat.start_date|string >= today %}
+                <div class="retreat-registration" id="register-{{ retreat.id }}">
+                    <div class="retreat-registration-heading">
+                        <span class="retreats-eyebrow">Your place starts here</span>
+                        <h4>Register your interest</h4>
+                        <p>Share the details below. The team will follow up with arrangements and any practical information.</p>
+                    </div>
+                    <form method="POST" action="{{ url_for('register_for_retreat', retreat_id=retreat.id) }}" class="retreat-registration-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="retreat-form-grid">
+                            <div class="retreat-form-field">
+                                <label for="retreat-name-{{ retreat.id }}">Full name</label>
+                                <input id="retreat-name-{{ retreat.id }}" name="full_name" type="text" maxlength="160" autocomplete="name" value="{{ current_member.full_name if current_member else '' }}" required>
+                            </div>
+                            <div class="retreat-form-field">
+                                <label for="retreat-email-{{ retreat.id }}">Email address</label>
+                                <input id="retreat-email-{{ retreat.id }}" name="email" type="email" maxlength="254" autocomplete="email" value="{{ current_member.email if current_member else '' }}" required>
+                            </div>
+                            <div class="retreat-form-field">
+                                <label for="retreat-phone-{{ retreat.id }}">Phone / WhatsApp</label>
+                                <input id="retreat-phone-{{ retreat.id }}" name="phone" type="tel" maxlength="40" autocomplete="tel" value="{{ current_member.phone if current_member else '' }}" required>
+                            </div>
+                            <div class="retreat-form-field">
+                                <label for="retreat-type-{{ retreat.id }}">I am registering as</label>
+                                <select id="retreat-type-{{ retreat.id }}" name="attendee_type" required>
+                                    <option value="member" {% if current_member %}selected{% endif %}>TGF member</option>
+                                    <option value="visitor" {% if not current_member %}selected{% endif %}>Visitor / not yet a member</option>
+                                </select>
+                            </div>
+                            <div class="retreat-form-field retreat-form-field-wide">
+                                <label for="retreat-group-{{ retreat.id }}">Family group <span>(optional)</span></label>
+                                <input id="retreat-group-{{ retreat.id }}" name="family_group" type="text" maxlength="120" placeholder="e.g. Zomba, Blantyre, Lilongwe">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-gold retreat-submit">Submit registration <i class="fas fa-arrow-right"></i></button>
+                        <p class="retreat-form-note">Your details are used only to coordinate this retreat. Please do not submit sensitive personal information here.</p>
+                    </form>
+                </div>
+                {% endif %}
+            </article>
             {% endfor %}
         </div>
         {% else %}
-        <div class="retreats-highlights">
-            <div class="retreat-highlight">
-                <div class="highlight-number">2x</div>
-                <div class="highlight-label">Per Year</div>
-                <p>During every midsemester break</p>
+        <div class="retreats-empty">
+            <h3>The next retreat is being prepared.</h3>
+            <p>There is no retreat currently open for registration. Check back here for the next announcement.</p>
+        </div>
+        {% endif %}
+
+        {% if past_retreats %}
+        <div class="retreats-archive">
+            <div class="retreats-section-heading">
+                <span class="retreats-eyebrow">Looking back</span>
+                <h2>Past retreats</h2>
             </div>
-            <div class="retreat-highlight">
-                <div class="highlight-number">100%</div>
-                <div class="highlight-label">Member Funded</div>
-                <p>Through the generous giving of the family</p>
-            </div>
-            <div class="retreat-highlight">
-                <div class="highlight-number">Open</div>
-                <div class="highlight-label">To All</div>
-                <p>No one is turned away. Everyone belongs.</p>
+            <div class="retreats-archive-list">
+                {% for retreat in past_retreats %}
+                <article class="retreat-archive-item">
+                    <div><h3>{{ retreat.title }}</h3><p>{{ retreat.location or 'The Generation Family' }}</p></div>
+                    <time>{{ retreat.start_date|nice_date }}{% if retreat.end_date %} – {{ retreat.end_date|nice_date }}{% endif %}</time>
+                </article>
+                {% endfor %}
             </div>
         </div>
         {% endif %}
-        
+
         <div class="retreats-cta">
-            <h3>The next retreat is being planned now.</h3>
-            <p>Want to come? Want to give toward it? Connect with a family group.</p>
+            <h3>Be part of the journey.</h3>
+            <p>Connect with a family group or support the retreats that make these moments possible.</p>
             <div class="retreats-buttons">
-                <a href="/family-groups" class="btn-gold">Join a Family Group</a>
-                <a href="/giving" class="btn-outline">Give Toward Retreats</a>
+                <a href="/family-groups" class="btn-gold">Find a family group</a>
+                <a href="/giving" class="btn-outline">Give toward retreats</a>
             </div>
         </div>
     </div>
