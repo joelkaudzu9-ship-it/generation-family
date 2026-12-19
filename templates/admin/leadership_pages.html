@@ -1,0 +1,48 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Leadership Pages — TGF Admin{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <p class="eyebrow">WEBSITE</p>
+        <h1>Leadership Pages</h1>
+        <p class="page-note">Edit the wording on each level of the leadership structure. Names and the order stay fixed. “Reset” brings back the original wording.</p>
+    </div>
+</header>
+
+<div class="lp-list">
+{% for level in levels %}
+    <details class="lp-item"{% if loop.first %} open{% endif %}>
+        <summary>
+            <span class="lp-num">{{ loop.index }}</span>
+            <span class="lp-title"><strong>{{ level.name }}</strong><small>{{ level.note }}</small></span>
+            {% if level.slug in edited %}<span class="badge badge-success">Edited</span>{% endif %}
+            <i class="fas fa-chevron-down lp-chevron" aria-hidden="true"></i>
+        </summary>
+        <form method="POST" class="admin-form lp-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="slug" value="{{ level.slug }}">
+            <div class="form-group"><label>One-line summary</label>
+                <input type="text" name="summary" maxlength="300" value="{{ level.summary or '' }}">
+                <small class="form-hint">Shown at the top of this level’s page.</small></div>
+            <div class="form-group"><label>Main text</label>
+                <textarea name="body" rows="7">{{ (level.body or [])|join('\n\n') }}</textarea>
+                <small class="form-hint">Leave a blank line between paragraphs.</small></div>
+            <div class="form-row">
+                <div class="form-group"><label>List heading</label>
+                    <input type="text" name="list_title" maxlength="120" value="{{ level.list_title or '' }}" placeholder="e.g. Roles"></div>
+                <div class="form-group"><label>List items</label>
+                    <textarea name="list" rows="5" placeholder="One item per line">{{ (level.list or [])|join('\n') }}</textarea></div>
+            </div>
+            <div class="form-group"><label>Highlighted note (optional)</label>
+                <textarea name="note_box" rows="2">{{ level.note_box or '' }}</textarea></div>
+            <div class="lp-actions">
+                <button type="submit" name="action" value="save" class="btn-save">Save changes</button>
+                <a class="btn-view" href="/leadership/{{ level.slug }}" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> View page</a>
+                {% if level.slug in edited %}<button type="submit" name="action" value="reset" class="btn-cancel" data-confirm="Reset this page to its original wording?">Reset</button>{% endif %}
+            </div>
+        </form>
+    </details>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,4 +1,4 @@
-from leadership_data import LEVELS, ORGANOGRAM, PRINCIPLES
+from leadership_data import LEVELS, ORGANOGRAM, PRINCIPLES, merged_levels
 from siteurl import SITE_URL, configured_site_url
 from datetime import datetime, timedelta, timezone
 from flask import Flask, render_template, request, redirect, url_for, jsonify, session, flash, make_response, Response, abort
@@ -525,26 +525,27 @@ def testimony_detail(testimony_id):
 # PHASE 4: Added /leadership route
 @app.route('/leadership')
 def leadership_page():
-    return render_template('leadership-page.html', leaders=get_leadership(), levels=LEVELS)
+    return render_template('leadership-page.html', leaders=get_leadership(), levels=merged_levels(get_site_settings()))
 
 @app.route('/leadership/organogram')
 def leadership_organogram():
-    return render_template('leadership-detail.html', page='organogram', org=ORGANOGRAM, levels=LEVELS)
+    return render_template('leadership-detail.html', page='organogram', org=ORGANOGRAM, levels=merged_levels(get_site_settings()))
 
 @app.route('/leadership/principles')
 def leadership_principles():
-    return render_template('leadership-detail.html', page='principles', principles=PRINCIPLES, levels=LEVELS)
+    return render_template('leadership-detail.html', page='principles', principles=PRINCIPLES, levels=merged_levels(get_site_settings()))
 
 @app.route('/leadership/<slug>')
 def leadership_level(slug):
-    position = next((i for i, level in enumerate(LEVELS) if level['slug'] == slug), None)
+    levels = merged_levels(get_site_settings())
+    position = next((i for i, level in enumerate(levels) if level['slug'] == slug), None)
     if position is None:
         return render_template('404.html'), 404
-    level = LEVELS[position]
+    level = levels[position]
     people = get_leadership() if level.get('people') else []
     return render_template('leadership-detail.html', page='level', level=level, number=position + 1, people=people,
-                           previous_level=LEVELS[position - 1] if position else None,
-                           next_level=LEVELS[position + 1] if position + 1 < len(LEVELS) else None, levels=LEVELS)
+                           previous_level=levels[position - 1] if position else None,
+                           next_level=levels[position + 1] if position + 1 < len(levels) else None, levels=levels)
 
 
 # ==================== CONTACT ====================

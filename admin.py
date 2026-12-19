@@ -1,4 +1,5 @@
 import event_links
+import json
 import re
 from flask import Blueprint, render_template, request, redirect, url_for, session, jsonify, flash, abort, current_app
 from itsdangerous import URLSafeSerializer
@@ -246,6 +247,28 @@ def settings():
     return render_template('admin/settings.html', settings=current_settings, error=error)
 
 # ==================== EMAIL TEST ====================
+@admin_bp.route('/leadership-pages', methods=['GET', 'POST'])
+@role_required('admin', 'leadership')
+def leadership_pages():
+    from leadership_data import LEVELS, LEVEL_SETTING, edits_from_form, merged_levels
+    if request.method == 'POST':
+        slug = request.form.get('slug')
+        if slug not in {level['slug'] for level in LEVELS}:
+            return redirect_with_toast('admin.leadership_pages', 'That page was not found.', 'error')
+        key = LEVEL_SETTING + slug
+        value = '' if request.form.get('action') == 'reset' else json.dumps(edits_from_form(request.form))
+        existing = supabase_get('site_settings', {'setting_key': f'eq.{key}'})
+        if existing:
+            supabase_update('site_settings', existing[0]['id'], {'setting_value': value})
+        elif value:
+            supabase_insert('site_settings', {'setting_key': key, 'setting_value': value})
+        name = next(level['name'] for level in LEVELS if level['slug'] == slug)
+        return redirect_with_toast('admin.leadership_pages',
+                                   f'{name} page reset to its original wording.' if not value else f'{name} page saved.', 'success')
+    return render_template('admin/leadership_pages.html', levels=merged_levels(get_site_settings()),
+                           edited={level['slug'] for level in LEVELS if (get_site_settings().get(LEVEL_SETTING + level['slug']) or '').strip()})
+
+
 @admin_bp.route('/email-test', methods=['GET', 'POST'])
 @role_required('admin')
 def email_test():

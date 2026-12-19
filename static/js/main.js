@@ -757,3 +757,15 @@ document.addEventListener('click', async e => {
     }
 
 })();
+
+// Buttons marked data-confirm ask first, using the same dialog as deletes
+document.addEventListener('click', function (e) {
+    const button = e.target.closest('button[data-confirm]');
+    if (!button || button.dataset.confirmed) return;
+    e.preventDefault();
+    const form = button.form;
+    showConfirm(button.dataset.confirm, 'This cannot be undone.', function () {
+        button.dataset.confirmed = '1';
+        form.requestSubmit(button);
+    });
+});

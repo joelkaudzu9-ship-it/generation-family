@@ -19,6 +19,7 @@ NAV = [
         ('Testimonials', '/admin/testimonials', 'fa-quote-left', ('admin', 'testimonials')),
         ('Ministries', '/admin/ministries', 'fa-church', ('admin', 'ministries')),
         ('Leadership', '/admin/leadership', 'fa-user-tie', ('admin', 'leadership')),
+        ('Leadership Pages', '/admin/leadership-pages', 'fa-sitemap', ('admin', 'leadership')),
         ('Creatives', '/admin/creatives', 'fa-palette', ('admin', 'creatives')),
         ('Media', '/admin/media', 'fa-photo-film', ('admin', 'media')),
         ('Marketplace', '/admin/marketplace', 'fa-store', ('admin',)),

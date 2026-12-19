@@ -35,7 +35,7 @@
             {% for heading, items in admin_nav %}
             <p class="side-heading">{{ heading }}</p>
             {% for label, path, icon, roles in items %}
-            <a href="{{ path }}" class="side-link{% if here.startswith(path) %} current{% endif %}"{% if here.startswith(path) %} aria-current="page"{% endif %}><i class="fas {{ icon }}"></i> {{ label }}</a>
+            <a href="{{ path }}" class="side-link{% if (here == path or here.startswith(path ~ "/")) %} current{% endif %}"{% if (here == path or here.startswith(path ~ "/")) %} aria-current="page"{% endif %}><i class="fas {{ icon }}"></i> {{ label }}</a>
             {% endfor %}
             {% endfor %}
         </nav>
@@ -51,7 +51,7 @@
         {% set shortcuts = [] %}
         {% for heading, items in admin_nav %}{% for item in items %}{% if shortcuts|length < 3 %}{% set _ = shortcuts.append(item) %}{% endif %}{% endfor %}{% endfor %}
         {% for label, path, icon, roles in shortcuts %}
-        <a href="{{ path }}" {% if here.startswith(path) %}class="current"{% endif %}><i class="fas {{ icon }}"></i> {{ label.split(' ')[-1] }}</a>
+        <a href="{{ path }}" {% if (here == path or here.startswith(path ~ "/")) %}class="current"{% endif %}><i class="fas {{ icon }}"></i> {{ label.split(' ')[-1] }}</a>
         {% endfor %}
         <button type="button" id="menuMore"><i class="fas fa-ellipsis"></i> More</button>
     </nav>

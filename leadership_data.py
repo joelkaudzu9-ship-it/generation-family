@@ -55,3 +55,48 @@ PRINCIPLES = [
     ('Ministry Heads Above Technical Teams', 'Ministry Heads are positioned above technical teams. The technical team refers to the individuals who function under each Ministry Head. Group Heads serve as pastoral and leadership overseers, offering spiritual direction, mentorship, and governance.'),
     ('Two Membership Categories: Affiliate & FSG Members', 'TGF members are divided into two distinct classifications: Foundation School Graduates (FSG Members) and Affiliate Members. Only FSG Members are eligible for appointments into leadership roles across the organisation.'),
 ]
+
+
+# ---- Text edited in Admin ----------------------------------------------------------------
+# Each level's edits are kept as JSON in the site settings under leadership_level_<slug>.
+# Anything not edited, and any level whose edits are removed, falls back to the wording above.
+import json
+
+LEVEL_SETTING = 'leadership_level_'
+EDITABLE = ('summary', 'body', 'list_title', 'list', 'note_box')
+
+
+def merged_levels(settings):
+    """LEVELS with any text edited in Admin applied. Bad or missing edits are ignored."""
+    levels = []
+    for level in LEVELS:
+        merged = dict(level)
+        raw = (settings or {}).get(LEVEL_SETTING + level['slug'])
+        try:
+            edits = json.loads(raw) if raw else {}
+        except (TypeError, ValueError):
+            edits = {}
+        if isinstance(edits, dict):
+            for key in EDITABLE:
+                value = edits.get(key)
+                if key in ('body', 'list'):
+                    if isinstance(value, list):
+                        merged[key] = [str(item) for item in value if str(item).strip()]
+                elif isinstance(value, str):
+                    merged[key] = value.strip()
+        levels.append(merged)
+    return levels
+
+
+def edits_from_form(form):
+    """Clean values from the Admin form, as a dict ready to store."""
+    def lines(text, limit, blank_line=False):
+        parts = (text or '').replace('\r', '').split('\n\n' if blank_line else '\n')
+        return [part.strip()[:limit] for part in parts if part.strip()][:30]
+    return {
+        'summary': (form.get('summary') or '').strip()[:300],
+        'body': lines(form.get('body'), 2000, blank_line=True),
+        'list_title': (form.get('list_title') or '').strip()[:120],
+        'list': lines(form.get('list'), 200),
+        'note_box': (form.get('note_box') or '').strip()[:500],
+    }
