@@ -206,3 +206,10 @@ a.stat:hover { border-color: var(--gold); transform: translateY(-2px); box-shado
 .admin-filter-row label { color:#5f594d; font-size:.84rem; font-weight:650; white-space:nowrap; }
 .admin-filter-row input { flex:1; min-width:0; padding:10px 13px; border:1px solid rgba(23,20,13,.16); border-radius:9px; background:#fff; color:#211d14; }
 @media (max-width:560px) { .admin-filter-row { align-items:stretch; flex-direction:column; gap:6px; } }
+
+/* phone polish: labelled delete, spacing under page header actions */
+.sr-delete{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:640px){
+  .btn-delete{min-width:44px;min-height:44px}
+  .btn-secondary{margin-top:.75rem}
+}
