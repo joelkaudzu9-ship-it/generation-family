@@ -19,6 +19,7 @@ from cloudinary_client import upload_image, upload_audio, delete_upload
 from security import hash_password, verify_password
 from admin_dashboard import dashboard_data, nav_for
 from urllib.parse import urlparse
+from datetime import datetime, timedelta, timezone
 
 load_dotenv()
 
@@ -434,19 +435,29 @@ def manage_retreats():
             except Exception as e:
                 return redirect_with_toast('admin.dashboard', f'Upload failed: {str(e)}', 'error')
         
+        title = request.form.get('title', '').strip()
+        start_date = request.form.get('start_date') or None
+        end_date = request.form.get('end_date') or None
+        if not title or not start_date:
+            return redirect_with_toast('admin.manage_retreats', 'A title and start date are required.', 'error')
+        if end_date and end_date < start_date:
+            return redirect_with_toast('admin.manage_retreats', 'The end date cannot be before the start date.', 'error')
+
+        today = datetime.now(timezone(timedelta(hours=2))).date().isoformat()
         supabase_insert('retreats', {
-            'title': request.form.get('title'),
-            'description': request.form.get('description'),
-            'location': request.form.get('location'),
-            'start_date': request.form.get('start_date'),
-            'end_date': request.form.get('end_date'),
+            'title': title,
+            'description': request.form.get('description', '').strip(),
+            'location': request.form.get('location', '').strip(),
+            'start_date': start_date,
+            'end_date': end_date,
             'image_url': image_url,
-            'is_upcoming': request.form.get('is_upcoming') == 'true'
+            'is_upcoming': start_date >= today
         })
-        return redirect_with_toast('admin.dashboard', 'Retreat added successfully!', 'success')
-    
+        return redirect_with_toast('admin.manage_retreats', 'Retreat added successfully!', 'success')
+
     retreats = supabase_get('retreats', {'order': 'start_date.desc'})
-    return render_template('admin/retreats-manage.html', retreats=retreats)
+    today = datetime.now(timezone(timedelta(hours=2))).date().isoformat()
+    return render_template('admin/retreats-manage.html', retreats=retreats, today=today)
 
 @admin_bp.route('/retreats/<int:id>/delete', methods=['POST'])
 @role_required('admin')
