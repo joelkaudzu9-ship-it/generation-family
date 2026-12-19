@@ -59,13 +59,11 @@
                                 <label for="retreat-phone-{{ retreat.id }}">Phone / WhatsApp</label>
                                 <input id="retreat-phone-{{ retreat.id }}" name="phone" type="tel" maxlength="40" autocomplete="tel" value="{{ current_member.phone if current_member else '' }}" required>
                             </div>
-                            <div class="retreat-form-field">
-                                <label for="retreat-type-{{ retreat.id }}">I am registering as</label>
-                                <select id="retreat-type-{{ retreat.id }}" name="attendee_type" required>
-                                    <option value="member" {% if current_member %}selected{% endif %}>TGF member</option>
-                                    <option value="visitor" {% if not current_member %}selected{% endif %}>Visitor / not yet a member</option>
-                                </select>
-                            </div>
+                            <fieldset class="retreat-form-field retreat-seg">
+                                <legend>I am registering as</legend>
+                                <label class="seg-opt"><input type="radio" name="attendee_type" value="member" {% if current_member %}checked{% endif %} required><span>TGF member</span></label>
+                                <label class="seg-opt"><input type="radio" name="attendee_type" value="visitor" {% if not current_member %}checked{% endif %}><span>Visitor</span></label>
+                            </fieldset>
                             <div class="retreat-form-field retreat-form-field-wide">
                                 <label for="retreat-group-{{ retreat.id }}">Family group <span>(optional)</span></label>
                                 <input id="retreat-group-{{ retreat.id }}" name="family_group" type="text" maxlength="120" placeholder="e.g. Zomba, Blantyre, Lilongwe">
