@@ -2,6 +2,7 @@ from leadership_data import LEVELS, ORGANOGRAM, PRINCIPLES
 from siteurl import SITE_URL, configured_site_url
 from datetime import datetime, timedelta, timezone
 from flask import Flask, render_template, request, redirect, url_for, jsonify, session, flash, make_response, Response
+from supabase_client import _briefly_cached
 from supabase_client import (
     get_leadership,
     get_ministries,
@@ -59,6 +60,21 @@ def browser_safety_headers(response):
     response.headers.setdefault('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()')
     if os.getenv('RENDER'):
         response.headers.setdefault('Strict-Transport-Security', 'max-age=31536000')
+    if not request.path.startswith('/admin'):
+        # Public pages only load their own scripts, and can't be framed, re-based or posted to other sites
+        response.headers.setdefault('Content-Security-Policy', "; ".join([
+            "default-src 'self'",
+            "script-src 'self' 'unsafe-inline'",
+            "style-src 'self' 'unsafe-inline'",
+            "img-src 'self' data: https:",
+            "media-src 'self' https:",
+            "font-src 'self' data:",
+            "connect-src 'self'",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "frame-ancestors 'self'",
+        ]))
     return response
 
 @app.route('/robots.txt')
@@ -70,10 +86,13 @@ def robots_txt():
 @app.route('/sitemap.xml')
 def sitemap_xml():
     base = public_base()
-    paths = ['/', '/about', '/story', '/giving', '/ministries', '/sermons', '/prayer-rhythms', '/family-groups',
-             '/retreats', '/creatives', '/resources', '/resources/media', '/resources/books', '/resources/tgf-music',
-             '/resources/tgf-drama', '/resources/tgf-poems', '/blog', '/news', '/testimonials', '/leadership',
+    paths = ['/', '/about', '/story', '/giving', '/ministries', '/sermons', '/family-groups',
+             '/retreats', '/resources', '/resources/media', '/blog', '/news', '/testimonials', '/leadership',
              '/leadership/organogram', '/leadership/principles', '/contact', '/faqs', '/marketplace', '/privacy', '/terms']
+    if has_content('prayer', get_prayer_rhythms):
+        paths.append('/prayer-rhythms')
+    if has_content('creatives', get_creatives):
+        paths += ['/creatives', '/resources/tgf-music', '/resources/tgf-drama', '/resources/tgf-poems']
     paths += ['/leadership/' + level['slug'] for level in LEVELS]
     urls = ''.join(f'<url><loc>{base}{p}</loc></url>' for p in paths)
     xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
@@ -107,6 +126,17 @@ def inject_settings():
         'settings': get_site_settings(),
         'section_images': get_section_images()
     }
+
+def has_content(name, loader):
+    """True when a section has anything to show. Assumes yes if the database can't be reached."""
+    return _briefly_cached('has:' + name, lambda: bool(loader()), True)
+
+
+@app.context_processor
+def inject_nav_flags():
+    # Menu links to sections with nothing in them yet are hidden until content is added
+    return {'has_creatives': has_content('creatives', get_creatives)}
+
 
 @app.context_processor
 def inject_member():

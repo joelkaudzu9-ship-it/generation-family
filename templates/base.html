@@ -87,7 +87,7 @@
                         <a href="/sermons">Sermons</a>
                         <a href="/blog">Blog</a>
                         <a href="/news">News</a>
-                        <a href="/creatives">Creatives</a>
+                        {% if has_creatives %}<a href="/creatives">Creatives</a>{% endif %}
                         <a href="/resources/media">Media</a>
                         <a href="/marketplace">Marketplace</a>
                     </div>
@@ -138,7 +138,7 @@
                     <a href="/sermons" class="menu-sublink{% if request.path == '/sermons' %} current{% endif %}">Sermons</a>
                     <a href="/blog" class="menu-sublink{% if request.path == '/blog' %} current{% endif %}">Blog</a>
                     <a href="/news" class="menu-sublink{% if request.path == '/news' %} current{% endif %}">News</a>
-                    <a href="/creatives" class="menu-sublink{% if request.path == '/creatives' %} current{% endif %}">Creatives</a>
+                    {% if has_creatives %}<a href="/creatives" class="menu-sublink{% if request.path == '/creatives' %} current{% endif %}">Creatives</a>{% endif %}
                     <a href="/resources/media" class="menu-sublink{% if request.path == '/resources/media' %} current{% endif %}">Media</a>
                     <a href="/marketplace" class="menu-sublink{% if request.path == '/marketplace' %} current{% endif %}">Marketplace</a>
                 </div>
