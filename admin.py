@@ -1,3 +1,4 @@
+import activity
 import event_links
 import json
 import re
@@ -5,6 +6,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 from itsdangerous import URLSafeSerializer
 from functools import wraps
 import os
+from datetime import datetime, timedelta, timezone
 from dotenv import load_dotenv
 from supabase_client import (
     supabase_get,
@@ -23,6 +25,7 @@ from urllib.parse import urlparse
 load_dotenv()
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
+activity.attach(admin_bp)
 
 @admin_bp.context_processor
 def admin_navigation():
@@ -247,6 +250,27 @@ def settings():
     return render_template('admin/settings.html', settings=current_settings, error=error)
 
 # ==================== EMAIL TEST ====================
+@admin_bp.route('/activity')
+@role_required('admin')
+def activity_log():
+    set_up = True
+    try:
+        rows = supabase_get('activity_log', {'order': 'created_at.desc', 'limit': '200'})
+    except Exception:
+        rows, set_up = [], False
+    malawi = timezone(timedelta(hours=2))
+    today = datetime.now(malawi).date()
+    for row in rows:
+        try:
+            moment = datetime.fromisoformat(str(row.get('created_at')).replace('Z', '+00:00')).astimezone(malawi)
+            day = 'Today' if moment.date() == today else 'Yesterday' if moment.date() == today - timedelta(days=1) else moment.strftime('%d %b %Y')
+            row['when'] = f"{day}, {moment.strftime('%H:%M')}"
+        except ValueError:
+            row['when'] = str(row.get('created_at') or '')[:16]
+    return render_template('admin/activity.html', rows=rows, set_up=set_up,
+                           setup_sql=open(os.path.join(os.path.dirname(__file__), 'supabase', 'activity_log.sql')).read())
+
+
 @admin_bp.route('/leadership-pages', methods=['GET', 'POST'])
 @role_required('admin', 'leadership')
 def leadership_pages():

@@ -175,3 +175,9 @@ a.stat:hover { border-color: var(--gold); transform: translateY(-2px); box-shado
 @media (max-width: 760px) { .lp-actions > * { flex: 1 1 100%; justify-content: center; text-align: center; } }
 .page-head h1 { margin: 0 0 10px; line-height: 1.15; }
 .page-head .eyebrow { margin: 0 0 8px; }
+
+/* Activity */
+.act-setup { max-width: 760px; }
+.act-setup ol { padding-left: 20px; display: grid; gap: 8px; margin: 14px 0; }
+.act-sql { background: #17140d; color: #f1e7c4; padding: 16px 18px; border-radius: 14px; overflow-x: auto; font-size: .82rem; line-height: 1.55; margin: 14px 0; white-space: pre; }
+.admin-main > .page-head h1 { margin: 0 0 12px; line-height: 1.15; }
