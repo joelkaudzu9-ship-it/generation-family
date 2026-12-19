@@ -82,7 +82,7 @@
                         
                         {% if post.content %}
                         <div class="post-content">
-                            {{ post.content|replace('\n', '<br>')|safe }}
+                            {{ post.content|linebreaks|safe }}
                         </div>
                         {% endif %}
                     </div>
