@@ -375,3 +375,52 @@ a.x-post:hover .x-post-img img { transform: scale(1.05); }
 @media (max-width: 600px) { .x-events { grid-template-columns: 1fr; } }
 .x-event-link { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font-size: .92rem; background: var(--gold); color: var(--ink); border-radius: 999px; font-weight: 700; text-decoration: none; }
 .x-event-link:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+
+/* Retreat registration: public sign-up and clear archive */
+.retreats-section-heading { margin: 0 0 22px; }
+.retreats-section-heading h2 { margin: 5px 0 0; font: 500 clamp(2rem, 4vw, 2.8rem)/1.1 var(--font-display); }
+.retreats-eyebrow { color: #8c7020; font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.retreats-grid { display: grid; gap: 24px; }
+.retreat-card-featured { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; padding: 0; }
+.retreat-card-featured .retreat-image { max-height: 340px; margin: 0; overflow: hidden; border-radius: 0; }
+.retreat-card-featured .retreat-image img { display: block; width: 100%; height: 100%; max-height: 340px; object-fit: cover; }
+.retreat-card-featured .retreat-info { padding: 30px 32px 26px; }
+.retreat-status { display: inline-flex; align-items: center; padding: 6px 11px; border-radius: 999px; background: rgba(42,116,75,.1); color: #286c46; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.retreat-card-featured .retreat-info h3 { margin: 13px 0 10px; font-size: clamp(1.8rem, 3.5vw, 2.5rem); }
+.retreat-card-featured .retreat-meta { gap: 8px 22px; }
+.retreat-card-featured .retreat-meta i { margin-right: 6px; color: #a8841c; }
+.retreat-register-link { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; color: #765b12; font-weight: 700; text-decoration: none; }
+.retreat-register-link:hover { text-decoration: underline; }
+.retreat-registration { margin: 0 30px 30px; padding: 28px; border: 1px solid rgba(23,20,13,.1); border-radius: 18px; background: #faf8f2; scroll-margin-top: 110px; }
+.retreat-registration-heading { margin-bottom: 22px; }
+.retreat-registration-heading h4 { margin: 6px 0; color: var(--ink); font: 500 1.65rem/1.2 var(--font-display); }
+.retreat-registration-heading p { margin: 0; max-width: 66ch; }
+.retreat-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.retreat-form-field { display: grid; gap: 7px; min-width: 0; }
+.retreat-form-field-wide { grid-column: 1 / -1; }
+.retreat-form-field label { color: var(--ink); font-size: .88rem; font-weight: 650; }
+.retreat-form-field label span { color: #777064; font-weight: 400; }
+.retreat-form-field input, .retreat-form-field select { width: 100%; min-height: 48px; padding: 11px 14px; border: 1px solid rgba(23,20,13,.18); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
+.retreat-form-field input:focus, .retreat-form-field select:focus { outline: 2px solid #c6a13a; outline-offset: 1px; }
+.retreat-submit { display: inline-flex; align-items: center; gap: 12px; margin-top: 20px; border: 0; cursor: pointer; }
+.retreat-form-note { margin: 12px 0 0; color: #777064 !important; font-size: .78rem; line-height: 1.5; }
+.retreats-empty { padding: 36px; border: 1px solid rgba(23,20,13,.1); border-radius: 18px; background: #fff; }
+.retreats-empty h3 { margin: 0 0 8px; font-size: 1.5rem; }
+.retreats-empty p { margin: 0; }
+.retreats-archive { margin-top: 66px; }
+.retreats-archive-list { display: grid; gap: 10px; }
+.retreat-archive-item { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 22px; border: 1px solid rgba(23,20,13,.1); border-radius: 14px; background: #fff; }
+.retreat-archive-item h3 { margin: 0 0 4px; font-size: 1.12rem; }
+.retreat-archive-item p { margin: 0; font-size: .9rem; }
+.retreat-archive-item time { color: #756b58; font-size: .88rem; white-space: nowrap; }
+@media (max-width: 640px) {
+  .retreats-detail { padding: 48px 0 60px; }
+  .retreat-card-featured .retreat-info { padding: 22px 20px; }
+  .retreat-registration { margin: 0 12px 14px; padding: 20px 16px; }
+  .retreat-form-grid { grid-template-columns: 1fr; gap: 13px; }
+  .retreat-form-field-wide { grid-column: auto; }
+  .retreat-submit { width: 100%; justify-content: center; }
+  .retreat-archive-item { align-items: flex-start; flex-direction: column; gap: 7px; padding: 17px; }
+  .retreats-cta { padding: 34px 20px; }
+}
