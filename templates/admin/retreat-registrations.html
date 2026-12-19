@@ -1,5 +1,17 @@
 {% extends "admin/base_admin.html" %}
-{% block title %}Retreat registrations — {{ retreat.title }}{% endblock %}
+{% block title %}Retreat registrations — {{ retreat.title }}<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var search = document.getElementById('retreatAttendeeSearch');
+    if (!search) return;
+    search.addEventListener('input', function () {
+        var term = search.value.trim().toLowerCase();
+        document.querySelectorAll('[data-attendee-search]').forEach(function (row) {
+            row.hidden = !row.dataset.attendeeSearch.includes(term);
+        });
+    });
+});
+</script>
+{% endblock %}
 {% block content %}
 <div class="admin-page-heading">
     <div><p class="admin-eyebrow">Retreat management</p><h1>{{ retreat.title }}</h1><p>{{ retreat.start_date }}{% if retreat.end_date %} – {{ retreat.end_date }}{% endif %} · {{ retreat.location or 'Location to be confirmed' }}</p></div>
@@ -14,13 +26,19 @@
 </div>
 
 <section class="admin-card">
-    <div class="admin-section-heading"><div><h2>Attendee register</h2><p>Contact details are visible only to authorised administrators.</p></div></div>
+    <div class="admin-section-heading">
+        <div><h2>Attendee register</h2><p>Contact details are visible only to authorised administrators.</p></div>
+        <a class="btn-edit" href="{{ url_for('admin.export_retreat_registrations', retreat_id=retreat.id) }}"><i class="fas fa-download"></i> Export CSV</a>
+    </div>
+    {% if registrations %}
+    <div class="admin-filter-row"><label for="retreatAttendeeSearch">Search attendees</label><input id="retreatAttendeeSearch" type="search" placeholder="Name, email, phone or family group"></div>
+    {% endif %}
     {% if registrations %}
     <div class="admin-table-wrapper"><table class="admin-table">
         <thead><tr><th>Name</th><th>Contact</th><th>Type</th><th>Family group</th><th>Registered</th><th>Status</th><th>Update</th></tr></thead>
         <tbody>
         {% for item in registrations %}
-        <tr>
+        <tr data-attendee-search="{{ (item.full_name ~ ' ' ~ item.email ~ ' ' ~ item.phone ~ ' ' ~ (item.family_group or ''))|lower }}">
             <td><strong>{{ item.full_name }}</strong></td>
             <td><a href="mailto:{{ item.email }}">{{ item.email }}</a><br><a href="tel:{{ item.phone|replace(' ', '') }}">{{ item.phone }}</a></td>
             <td>{{ 'TGF member' if item.attendee_type == 'member' else 'Visitor' }}</td>
