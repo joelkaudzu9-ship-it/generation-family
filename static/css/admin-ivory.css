@@ -252,12 +252,34 @@ a.stat:hover { border-color: var(--gold); transform: translateY(-2px); box-shado
 }
 
 /* Phone fixes: password row on Users, Edit label on Family Groups, tidy Activity line */
-.btn-label { display: none; }
 @media (max-width: 900px) {
   .admin-table[data-mobile-cards] .actions-cell .pw-form { display: flex !important; grid-column: 1 / -1; gap: 8px; align-items: stretch; width: 100%; }
   .admin-table[data-mobile-cards] .actions-cell .pw-form .user-password-input { flex: 1 1 auto; min-width: 0; width: auto; }
   .admin-table[data-mobile-cards] .actions-cell .pw-form .btn-edit { flex: 0 0 auto; white-space: nowrap; width: auto; min-width: 0; padding: 0 16px; }
-  .btn-label { display: inline; }
   .activity-table td:not(:first-child) { color: #5c574a; font-size: .92rem; }
   .activity-table tbody td:nth-child(n+3)::before { display: inline !important; content: "·"; margin: 0 8px; color: var(--gold-ink, #8a6d1f); font-weight: 700; }
+}
+
+/* Phone polish: no card-inside-a-card, clean search, Delete never orphaned */
+@media (max-width: 760px) {
+  .admin-main .admin-table-wrapper { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; overflow: visible !important; margin-top: 4px; }
+  .admin-table[data-mobile-cards] tbody { display: grid; gap: 12px; }
+  .admin-table[data-mobile-cards] tbody tr { box-shadow: 0 6px 20px rgba(23,20,13,.07) !important; border: 1px solid rgba(23,20,13,.08) !important; margin: 0 !important; }
+  .admin-main .list-search input, .admin-main .list-search input[type="search"] { border: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; }
+  .admin-main .list-search { background: #fffdf8; border: 1px solid rgba(23,20,13,.14); box-shadow: 0 4px 14px rgba(23,20,13,.06); }
+  .admin-table[data-mobile-cards] tbody td.actions-cell .delete-form { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+  .admin-table.skip-first[data-mobile-cards] tbody td:first-child { display: none; }
+  .admin-table.skip-first[data-mobile-cards] tbody td:nth-child(2) { flex: 0 0 100%; font-size: 1.04rem; line-height: 1.35; margin-bottom: 2px; }
+  .admin-table[data-mobile-cards] .actions-cell a.btn-edit[aria-label="Edit"]::after { content: "Edit"; font-weight: 600; }
+  .admin-table[data-mobile-cards] .actions-cell .btn-delete:has(span:not(.sr-delete))::after { content: none; }
+}
+@media (max-width: 760px) {
+  .admin-table[data-mobile-cards] tbody td.actions-cell > a.btn-edit:first-child:nth-last-child(2) { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .admin-table[data-mobile-cards] .actions-cell .btn-edit { color: #17140d !important; }
+  .admin-table[data-mobile-cards] tbody td.actions-cell > form:first-child:nth-last-child(2):has(+ .pw-form) { grid-column: 1 / -1; }
 }

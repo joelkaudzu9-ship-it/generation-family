@@ -26,7 +26,7 @@
 <section class="admin-card">
     <div class="admin-section-heading"><div><h2>All retreats</h2><p>Open a retreat's registration list to review attendees and update their status.</p></div></div>
     {% if retreats %}
-    <div class="admin-table-wrapper"><table class="admin-table">
+    <div class="admin-table-wrapper"><table class="admin-table" data-mobile-cards>
         <thead><tr><th>Retreat</th><th>Dates</th><th>Location</th><th>Status</th><th>Registrations</th><th>Actions</th></tr></thead>
         <tbody>
         {% for r in retreats %}
@@ -35,8 +35,8 @@
             <td>{{ r.start_date or '—' }}{% if r.end_date %} – {{ r.end_date }}{% endif %}</td>
             <td>{{ r.location or '—' }}</td>
             <td>{% if r.start_date and r.start_date|string >= today %}<span class="badge badge-success">Upcoming</span>{% else %}<span class="badge">Past</span>{% endif %}</td>
-            <td><a href="{{ url_for('admin.manage_retreat_registrations', retreat_id=r.id) }}" class="btn-edit">View registrations</a></td>
-            <td>
+            <td class="actions-cell"><a href="{{ url_for('admin.manage_retreat_registrations', retreat_id=r.id) }}" class="btn-edit">View registrations</a></td>
+            <td class="actions-cell">
                 <a href="{{ url_for('admin.edit_retreat', retreat_id=r.id) }}" class="btn-edit" aria-label="Edit retreat"><i class="fas fa-pen"></i></a>
                 <form method="POST" action="/admin/retreats/{{ r.id }}/delete" class="delete-form" data-name="{{ r.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn-delete" aria-label="Delete retreat"><i class="fas fa-trash"></i></button></form>
             </td>

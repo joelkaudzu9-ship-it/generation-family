@@ -38,7 +38,7 @@
 <h2>All Creative Content</h2>
 {% if creatives %}
 <div class="admin-table-wrapper">
-    <table class="admin-table">
+    <table class="admin-table skip-first" data-mobile-cards>
         <thead><tr><th>Section</th><th>Title</th><th>Date</th><th>Actions</th></tr></thead>
         <tbody>
             {% for item in creatives %}
@@ -46,7 +46,7 @@
                 <td><span class="badge">{{ item.section }}</span></td>
                 <td>{{ item.title }}</td>
                 <td>{{ item.created_at[:10] if item.created_at else '—' }}</td>
-                <td>
+                <td class="actions-cell">
                     <a href="/admin/edit/creatives/{{ item.id }}" class="btn-edit" aria-label="Edit"><i class="fas fa-pen"></i></a> <form method="POST" action="/admin/creatives/{{ item.id }}/delete" class="delete-form" data-name="{{ item.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button>
                     </form>

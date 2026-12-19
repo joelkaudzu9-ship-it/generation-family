@@ -14,8 +14,8 @@
 <hr class="admin-divider">
 <h2>Current FAQs</h2>
 {% if faqs %}
-<div class="admin-table-wrapper"><table class="admin-table"><thead><tr><th>Order</th><th>Question</th><th>Answer</th><th>Actions</th></tr></thead><tbody>
-{% for f in faqs %}<tr><td>{{ f.display_order }}</td><td><strong>{{ f.question }}</strong></td><td>{{ f.answer[:80] }}...</td><td><a href="/admin/edit/faqs/{{ f.id }}" class="btn-edit" aria-label="Edit"><i class="fas fa-pen"></i></a> <form method="POST" action="/admin/faqs-manage/{{ f.id }}/delete" class="delete-form" data-name="{{ f.question }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button></form></td></tr>{% endfor %}
+<div class="admin-table-wrapper"><table class="admin-table" data-mobile-cards><thead><tr><th>Order</th><th>Question</th><th>Answer</th><th>Actions</th></tr></thead><tbody>
+{% for f in faqs %}<tr><td>{{ f.display_order }}</td><td><strong>{{ f.question }}</strong></td><td>{{ f.answer[:80] }}...</td><td class="actions-cell"><a href="/admin/edit/faqs/{{ f.id }}" class="btn-edit" aria-label="Edit"><i class="fas fa-pen"></i></a> <form method="POST" action="/admin/faqs-manage/{{ f.id }}/delete" class="delete-form" data-name="{{ f.question }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button></form></td></tr>{% endfor %}
 </tbody></table></div>
 {% else %}<p class="empty-state">No FAQs yet.</p>{% endif %}
 {% endblock %}

@@ -38,7 +38,7 @@
 <h2>All Sermons ({{ sermons|length }})</h2>
 {% if sermons %}
 <div class="admin-table-wrapper">
-    <table class="admin-table">
+    <table class="admin-table" data-mobile-cards>
         <thead><tr><th>Title</th><th>Speaker</th><th>Date</th><th>Audio</th><th>Actions</th></tr></thead>
         <tbody>
             {% for sermon in sermons %}

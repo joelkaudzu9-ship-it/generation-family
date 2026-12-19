@@ -69,7 +69,7 @@
 
 {% if ministries %}
 <div class="admin-table-wrapper">
-    <table class="admin-table">
+    <table class="admin-table skip-first" data-mobile-cards>
         <thead>
             <tr>
                 <th>Order</th>
@@ -101,7 +101,7 @@
 
                     <form method="POST" action="/admin/ministries/{{ m.id }}/delete" class="delete-form" data-name="{{ m.name }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete">
-                            <i class="fas fa-trash"></i> Delete
+                            <i class="fas fa-trash"></i> <span>Delete</span>
                         </button>
                     </form>
                 </td>
