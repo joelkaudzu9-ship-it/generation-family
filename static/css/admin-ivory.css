@@ -234,3 +234,8 @@ a.stat:hover { border-color: var(--gold); transform: translateY(-2px); box-shado
   .side-foot .side-link{justify-content:center;border:1px solid rgba(255,255,255,.1);padding:10px}
   .side-foot .logout-form{display:block}
 }
+
+/* Phone menu: full width, square edges */
+@media (max-width:900px){
+  .sidebar{width:100%!important;max-width:none!important;border-radius:0!important;border-right:0!important;box-shadow:none!important}
+}

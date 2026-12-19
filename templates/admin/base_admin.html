@@ -49,11 +49,10 @@
     <nav class="tabbar" aria-label="Shortcuts">
         <a href="/admin" {% if here in ('/admin', '/admin/') %}class="current"{% endif %}><i class="fas fa-chart-simple"></i> Home</a>
         {% set shortcuts = [] %}
-        {% for heading, items in admin_nav %}{% for item in items %}{% if shortcuts|length < 3 %}{% set _ = shortcuts.append(item) %}{% endif %}{% endfor %}{% endfor %}
+        {% for heading, items in admin_nav %}{% for item in items %}{% if shortcuts|length < 4 %}{% set _ = shortcuts.append(item) %}{% endif %}{% endfor %}{% endfor %}
         {% for label, path, icon, roles in shortcuts %}
         <a href="{{ path }}" {% if (here == path or here.startswith(path ~ "/")) %}class="current"{% endif %}><i class="fas {{ icon }}"></i> {{ label.split(' ')[-1] }}</a>
         {% endfor %}
-        <button type="button" id="menuMore"><i class="fas fa-ellipsis"></i> More</button>
     </nav>
 
     <dialog class="admin-modal" id="adminConfirmModal" aria-labelledby="adminModalTitle" aria-describedby="adminModalMessage">
