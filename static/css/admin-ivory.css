@@ -283,3 +283,10 @@ a.stat:hover { border-color: var(--gold); transform: translateY(-2px); box-shado
   .admin-table[data-mobile-cards] .actions-cell .btn-edit { color: #17140d !important; }
   .admin-table[data-mobile-cards] tbody td.actions-cell > form:first-child:nth-last-child(2):has(+ .pw-form) { grid-column: 1 / -1; }
 }
+
+/* A form inside a card should not be a second card */
+.admin-card > .admin-form { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+@media (max-width: 760px) {
+  .admin-table[data-mobile-cards] tbody td.actions-cell > form:first-child:nth-last-child(2) { grid-column: 1 / -1; }
+}
+.admin-main .admin-card { border: 1px solid rgba(23,20,13,.10) !important; background: #fffdf8; box-shadow: 0 6px 20px rgba(23,20,13,.06); }
