@@ -1,0 +1,43 @@
+/* Custom dropdowns (see js/select.js) */
+.dd { position: relative; display: inline-block; max-width: 100%; vertical-align: middle; }
+.dd.dd-block { display: block; width: 100%; }
+.dd-native { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; opacity: 0; pointer-events: none; }
+.dd-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0 16px; border: 1px solid rgba(23,20,13,.2); border-radius: 12px; background: #fff; color: #17140d; font: 500 1rem/1.2 var(--font-body, 'Figtree', system-ui, sans-serif); text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.dd-btn:hover { border-color: rgba(23,20,13,.4); }
+.dd-btn:focus-visible, .dd-btn[aria-expanded="true"] { outline: none; border-color: #b8921f; box-shadow: 0 0 0 3px rgba(212,175,55,.3); }
+.dd-btn.is-placeholder .dd-label { color: #8a8472; }
+.dd-btn.is-invalid { border-color: #b3261e; }
+.dd-btn:disabled { opacity: .55; cursor: not-allowed; }
+.dd-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-chev { flex: none; color: #6d4f10; transition: transform .15s; }
+.dd-btn[aria-expanded="true"] .dd-chev { transform: rotate(180deg); }
+/* compact when used inside table rows / inline forms */
+td .dd-btn, .admin-table .dd-btn { min-height: 38px; padding: 0 12px; font-size: .9rem; border-radius: 10px; }
+
+.dd-list { position: fixed; z-index: 10000; background: #fffdf8; color: #17140d; border: 1px solid rgba(23,20,13,.14); border-radius: 14px; box-shadow: 0 18px 50px rgba(23,20,13,.22); overflow: hidden; font-family: var(--font-body, 'Figtree', system-ui, sans-serif); animation: dd-in .12s ease-out; }
+.dd-scroll { max-height: 280px; overflow-y: auto; padding: 6px; overscroll-behavior: contain; }
+.dd-opt { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding: 0 12px; border-radius: 9px; font-size: 1rem; cursor: pointer; }
+.dd-opt svg { opacity: 0; color: #8a6d12; flex: none; }
+.dd-opt[aria-selected="true"] { font-weight: 700; background: rgba(212,175,55,.16); }
+.dd-opt[aria-selected="true"] svg { opacity: 1; }
+.dd-opt.is-active, .dd-opt:hover { background: rgba(212,175,55,.22); }
+.dd-opt.is-placeholder { color: #8a8472; }
+.dd-opt[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+@keyframes dd-in { from { opacity: 0; transform: translateY(-4px); } }
+
+.dd-scrim { position: fixed; inset: 0; z-index: 9999; background: rgba(11,10,8,.55); animation: dd-fade .18s ease-out; }
+.dd-sheet { left: 0; right: 0; bottom: 0; top: auto; border-radius: 20px 20px 0 0; border: 0; padding-bottom: env(safe-area-inset-bottom); animation: dd-up .22s cubic-bezier(.2,.8,.2,1); }
+.dd-sheet .dd-title { padding: 18px 20px 10px; font-family: 'Fraunces', Georgia, serif; font-size: 1.15rem; font-weight: 600; border-bottom: 1px solid rgba(23,20,13,.08); }
+.dd-sheet .dd-scroll { max-height: min(60vh, 420px); padding: 8px 10px 12px; }
+.dd-sheet .dd-opt { min-height: 52px; font-size: 1.05rem; }
+.dd-lock { overflow: hidden; }
+@keyframes dd-up { from { transform: translateY(40px); opacity: 0; } }
+@keyframes dd-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dd-list, .dd-sheet, .dd-scrim { animation: none; } }
+
+/* inside an auth field (icon + border already provided by the wrapper) */
+.au-input .dd { flex: 1; min-width: 0; }
+.au-input .dd-btn { min-height: 50px; padding: 0; border: 0; background: transparent; box-shadow: none; font-size: 16px; }
+.au-input .dd-btn:focus-visible, .au-input .dd-btn[aria-expanded="true"] { box-shadow: none; }
+.dd-opt.is-placeholder[aria-selected="true"] { background: transparent; font-weight: 500; }
+.dd-opt.is-placeholder svg { display: none; }
