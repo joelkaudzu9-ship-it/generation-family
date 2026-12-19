@@ -1212,3 +1212,21 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
 .x-avatar { flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
     background: #1b1608; color: #d4af37; font-family: 'Fraunces', Georgia, serif; font-size: 1.4rem; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(212,175,55,.65); }
 .x-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
+
+/* Testimonies: two-up cards on phones, each with Read more */
+.x-read-short { display: none; }
+.x-read .x-read-more { display: none; }
+@media (max-width: 760px) {
+    .x-cards.x-testimonies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .x-testimonies .x-card { padding: 18px 14px 14px; }
+    .x-testimonies .x-quote-mark { font-size: 1.1rem; margin-bottom: 8px; }
+    .x-testimonies .x-quote { font-size: .95rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+    .x-read-short { display: inline-block; }
+    .x-read .x-read-full { display: none; }
+    .x-read .x-read-more { display: inline; }
+    .x-testimonies .x-read { margin-top: 10px; font-size: .88rem; }
+    .x-testimonies .x-who { flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 12px; margin-top: 14px; }
+    .x-testimonies .x-avatar { width: 44px; height: 44px; font-size: 1.1rem; }
+    .x-testimonies .x-who strong { font-size: .95rem; }
+    .x-testimonies .x-who span { font-size: .82rem; }
+}

@@ -9,13 +9,13 @@
 <section class="x-sec light" aria-label="Shared testimonies">
     <div class="x-wrap">
         {% if testimonials %}
-        <div class="x-cards">
+        <div class="x-cards x-testimonies">
             {% for t in testimonials %}
             {% set long = (t.quote or '')|length > 230 %}
             <article class="x-card lift x-rev" style="--d: {{ (loop.index0 % 3) * 0.1 }}s" data-full="{{ t.quote }}" data-name="{{ t.name }}" data-role="{{ t.role or '' }}" data-image="{{ t.image_url or '' }}">
                 <i class="fas fa-quote-right x-quote-mark" aria-hidden="true"></i>
                 <blockquote class="x-quote">{{ (t.quote or '')|truncate(230, False, '…') }}</blockquote>
-                {% if long %}<button type="button" class="x-read" data-testimony>Read full testimony</button>{% endif %}
+                <button type="button" class="x-read{% if not long %} x-read-short{% endif %}" data-testimony>Read <span class="x-read-full">full testimony</span><span class="x-read-more">more</span></button>
                 <footer class="x-who">
                     <div class="x-avatar">{% if t.image_url %}<img src="{{ t.image_url }}" alt="Portrait of {{ t.name }}" loading="lazy" decoding="async">{% else %}{{ (t.name or '?')[:1]|upper }}{% endif %}</div>
                     <div class="x-who-text"><strong>{{ t.name }}</strong>{% if t.role %}<span>{{ t.role }}</span>{% endif %}</div>
