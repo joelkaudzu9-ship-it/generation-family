@@ -673,6 +673,7 @@ def manage_blog():
         excerpt = request.form.get('excerpt')
         content = request.form.get('content')
         category = request.form.get('category', 'General')
+        from_news = request.form.get('kind') == 'news'
         published = request.form.get('published') == 'on'
         image_url = request.form.get('existing_image_url') or ''
         
@@ -696,13 +697,24 @@ def manage_blog():
         
         if post_id:
             supabase_update('blog_posts', int(post_id), data)
-            return redirect_with_toast('admin.dashboard', 'Blog post updated!', 'success')
+            return redirect_with_toast('admin.manage_news' if from_news else 'admin.dashboard', 'News updated!' if from_news else 'Blog post updated!', 'success')
         else:
             supabase_insert('blog_posts', data)
-            return redirect_with_toast('admin.dashboard', 'Blog post published!', 'success')
+            return redirect_with_toast('admin.manage_news' if from_news else 'admin.dashboard', 'News published!' if from_news else 'Blog post published!', 'success')
     
-    posts = supabase_get('blog_posts', {'order': 'created_at.desc'})
-    return render_template('admin/blog.html', posts=posts)
+    posts = [p for p in supabase_get('blog_posts', {'order': 'created_at.desc'}) if not is_news_post(p)]
+    return render_template('admin/blog.html', posts=posts, kind='blog')
+
+
+def is_news_post(post):
+    return (post.get('category') or '').lower() in ('news', 'announcement')
+
+
+@admin_bp.route('/news')
+@role_required('admin', 'blog')
+def manage_news():
+    posts = [p for p in supabase_get('blog_posts', {'order': 'created_at.desc'}) if is_news_post(p)]
+    return render_template('admin/blog.html', posts=posts, kind='news')
 
 @admin_bp.route('/blog/<int:post_id>/delete', methods=['POST'])
 @role_required('admin', 'blog')
