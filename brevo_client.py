@@ -345,3 +345,36 @@ def send_new_sermon_notification(sermon_title, speaker, audio_url, description='
     
     response = requests.post(url, headers=headers, json=data, timeout=15)
     return response.status_code in [200, 201]
+
+def send_retreat_registration_confirmation(name, email, retreat):
+    """Send a receipt to a person after their retreat registration is saved."""
+    if not BREVO_API_KEY:
+        return False
+    safe_name = str(escape(name or 'there'))
+    safe_title = str(escape(retreat.get('title') or 'Retreat'))
+    safe_location = str(escape(retreat.get('location') or 'To be confirmed'))
+    start = str(escape(retreat.get('start_date') or ''))
+    end = str(escape(retreat.get('end_date') or ''))
+    date_text = start + (f' – {end}' if end else '')
+    response = requests.post(
+        "https://api.brevo.com/v3/smtp/email",
+        headers={"accept": "application/json", "api-key": BREVO_API_KEY, "content-type": "application/json"},
+        json={
+            "sender": {"name": BREVO_FROM_NAME, "email": BREVO_FROM_EMAIL},
+            "to": [{"email": email, "name": name}],
+            "subject": f"Registration received: {retreat.get('title') or 'TGF Retreat'}",
+            "htmlContent": f"""<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:32px;color:#211d14">
+                <p style="letter-spacing:.14em;text-transform:uppercase;color:#92721c;font-size:12px;font-weight:bold">The Generation Family</p>
+                <h1 style="font-family:Georgia,serif;font-weight:normal">Your registration is received.</h1>
+                <p>Hello {safe_name},</p>
+                <p>Thank you for registering for <strong>{safe_title}</strong>. We have received your details and the team will follow up with any further arrangements.</p>
+                <p><strong>Dates:</strong> {date_text}<br><strong>Location:</strong> {safe_location}</p>
+                <p style="color:#6b6559;font-size:13px">Keep this email as your registration receipt. If you need to update your details, contact The Generation Family.</p>
+                <p>The Generation Family</p>
+            </div>"""
+        },
+        timeout=15
+    )
+    if response.status_code not in [200, 201]:
+        print(f"Brevo retreat confirmation failed: {response.status_code} - {response.text}")
+    return response.status_code in [200, 201]
