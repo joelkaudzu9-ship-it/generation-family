@@ -1,3 +1,4 @@
+import event_links
 import re
 from flask import Blueprint, render_template, request, redirect, url_for, session, jsonify, flash, abort, current_app
 from itsdangerous import URLSafeSerializer
@@ -617,6 +618,12 @@ def delete_testimonial(id):
     return redirect_with_toast('admin.dashboard', 'Testimonial deleted.', 'success')
 
 # ==================== EVENTS (CRUD) ====================
+@admin_bp.app_template_global()
+def event_parts(event):
+    """Text, button label and link of a stored event, for the admin form and list."""
+    return event_links.with_link(event or {})
+
+
 @admin_bp.route('/events', methods=['GET', 'POST'])
 @role_required('admin', 'events')
 def manage_events():
@@ -626,7 +633,11 @@ def manage_events():
         event_date = request.form.get('event_date') or None
         event_time = request.form.get('event_time') or None
         location = request.form.get('location')
-        description = request.form.get('description')
+        try:
+            link_url = event_links.clean_url(request.form.get('link_url'))
+        except ValueError as error:
+            return redirect_with_toast('admin.manage_events', str(error), 'error')
+        description = event_links.join(request.form.get('description'), request.form.get('link_label'), link_url)
         image_url = request.form.get('existing_image_url') or ''
         
         image_file = request.files.get('image')

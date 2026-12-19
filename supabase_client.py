@@ -219,7 +219,8 @@ def get_testimonials():
     return supabase_get('testimonials', {'is_approved': 'eq.true'})
 
 def get_events():
-    return supabase_get('events', {'order': 'event_date.asc'})
+    from event_links import with_link
+    return [with_link(event) for event in supabase_get('events', {'order': 'event_date.asc'})]
 
 def get_site_settings():
     def load():

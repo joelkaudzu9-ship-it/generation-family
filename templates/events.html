@@ -22,6 +22,7 @@
                         {% if e.location %}<span><i class="fas fa-location-dot"></i> {{ e.location }}</span>{% endif %}
                     </p>
                     {% if e.description %}<p>{{ e.description }}</p>{% endif %}
+                    {% if e.link_url %}<a class="x-btn x-event-link" href="{{ e.link_url }}" target="_blank" rel="noopener noreferrer"><i class="fas fa-arrow-up-right-from-square"></i> {{ e.link_label }}</a>{% endif %}
                 </div>
             </article>
             {% endfor %}

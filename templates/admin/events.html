@@ -25,7 +25,12 @@
         <div class="form-group"><label>Time</label><input type="time" name="event_time" value="{{ edit_event.event_time if edit_event else '' }}"></div>
     </div>
     <div class="form-group"><label>Location</label><input type="text" name="location" value="{{ edit_event.location if edit_event else '' }}"></div>
-    <div class="form-group"><label>Description</label><textarea name="description" rows="3">{{ edit_event.description if edit_event else '' }}</textarea></div>
+    {% set parts = event_parts(edit_event) if edit_event else {} %}
+    <div class="form-group"><label>Description</label><textarea name="description" rows="3">{{ parts.description or '' }}</textarea></div>
+    <div class="form-row">
+        <div class="form-group"><label>Link (optional)</label><input type="text" name="link_url" inputmode="url" placeholder="https://zoom.us/j/… or a form or map link" value="{{ parts.link_url or '' }}"><small class="form-hint">A meeting link, sign-up form or map. It shows as a button on the Events page.</small></div>
+        <div class="form-group"><label>Button text</label><input type="text" name="link_label" maxlength="40" placeholder="Join online" value="{{ parts.link_label if parts.link_url else '' }}"><small class="form-hint">Leave blank for “Join or register”.</small></div>
+    </div>
     <div class="form-group"><label>Image</label><input type="file" name="image" accept="image/*"></div>
     <button type="submit" class="btn-save">{% if edit_event %}Update{% else %}Add{% endif %} Event</button>
     {% if edit_event %}<a href="/admin/events" class="btn-cancel">Cancel</a>{% endif %}
@@ -41,7 +46,7 @@
         <tbody>
             {% for e in events %}
             <tr>
-                <td data-label="Title"><strong>{{ e.title }}</strong></td>
+                <td data-label="Title"><strong>{{ e.title }}</strong>{% if event_parts(e).link_url %} <span class="badge" title="Has a link"><i class="fas fa-link"></i> Link</span>{% endif %}</td>
                 <td data-label="Date">{{ e.event_date or '—' }}</td>
                 <td data-label="Time">{{ e.event_time or '—' }}</td>
                 <td data-label="Location">{{ e.location or '—' }}</td>
