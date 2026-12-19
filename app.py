@@ -433,7 +433,7 @@ def retreats():
         [r for r in all_retreats if str(r.get('end_date') or r.get('start_date') or '')[:10] < today],
         key=lambda r: str(r.get('start_date') or ''), reverse=True
     )
-    return render_template('retreats.html', retreats=upcoming, past_retreats=past)
+    return render_template('retreats.html', retreats=upcoming, past_retreats=past, today=today)
 
 
 @app.route('/retreats/<int:retreat_id>/register', methods=['POST'])
