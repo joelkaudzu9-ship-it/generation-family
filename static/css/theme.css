@@ -1358,3 +1358,24 @@ section .x-news { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300p
 section .x-post .x-post-img { aspect-ratio: 16 / 9; }
 section .x-post .x-post-body { padding: 18px 20px 22px; gap: 4px; }
 @media (min-width: 1000px) { section .x-cards:not(.x-testimonies) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Retreats: aligned intro, two-column retreat card, calmer closing panel */
+section .retreats-intro { margin: 0 0 44px; max-width: 700px; }
+section .retreats-intro p:first-child { font-family: 'Fraunces', Georgia, serif; font-size: clamp(1.3rem, 3.6vw, 1.7rem); line-height: 1.5; color: #17140d; }
+section .retreats-intro p { color: #4a4435; }
+@media (min-width: 980px) {
+  section .retreat-card-featured { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "img reg" "info reg"; grid-template-rows: auto 1fr; align-items: start; column-gap: 0; row-gap: 0; }
+  section .retreat-card-featured .retreat-image { grid-area: img; max-height: none; aspect-ratio: 16 / 10; }
+  section .retreat-card-featured .retreat-info { grid-area: info; padding: 28px 32px 32px; }
+  section .retreat-card-featured .retreat-register-link { display: none; }
+  section .retreat-card-featured .retreat-registration { grid-area: reg; margin: 24px; align-self: stretch; }
+  section .retreat-card-featured .retreat-form-grid { grid-template-columns: 1fr; }
+}
+section .retreat-card-featured:not(:has(.retreat-image)) { grid-template-areas: "info reg"; }
+section .retreats-cta { background: #17140d; padding: 48px 28px; }
+section .retreats-cta h3 { font-family: 'Fraunces', Georgia, serif; font-size: clamp(1.6rem, 4vw, 2.1rem); color: #f3ede0; margin: 0 0 10px; }
+section .retreats-cta p { color: #cfc9b8; }
+section .retreats-cta .btn-gold { background: #d4af37; color: #17140d; }
+section .retreats-cta .btn-outline, section .retreats-cta a:not(.btn-gold) { border-color: rgba(243,237,224,.4); color: #f3ede0; }
+section .retreats-cta * { color: inherit; }
+section .retreats-cta .btn-gold { color: #17140d; }
