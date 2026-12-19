@@ -9,11 +9,11 @@
             {% if post.category %}<span class="ar-tag">{{ post.category }}</span>{% endif %}
             <h1 class="ar-title">{{ post.title }}</h1>
             <p class="ar-meta">{{ post.created_at|nice_date if post.created_at else '' }}{% if post.content %} · {{ post.content|read_minutes }} min read{% endif %}</p>
-        </div>
-    </header>
-    {% if post.image_url %}
+            {% if post.image_url %}
     <figure class="ar-photo"><img src="{{ post.image_url }}" alt="{{ post.title }}"></figure>
     {% endif %}
+        </div>
+    </header>
     <div class="ar-wrap ar-body">
         {{ post.content|post_body }}
     </div>
