@@ -132,7 +132,7 @@ def get_family_groups():
     return supabase_get('family_groups', {'is_active': 'eq.true', 'order': 'city.asc'})
 
 def get_marketplace_items():
-    return supabase_get('marketplace_items', {'is_available': 'eq.true', 'order': 'created_at.desc'})
+    return supabase_get('marketplace_items', {'is_available': 'eq.true', 'approval_status': 'eq.approved', 'order': 'created_at.desc'})
 
 def get_retreats():
     return supabase_get('retreats', {'order': 'start_date.desc'})
