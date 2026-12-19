@@ -76,12 +76,28 @@ def browser_safety_headers(response):
             "form-action 'self'",
             "frame-ancestors 'self'",
         ]))
+    else:
+        # Admin uses the TinyMCE editor from its CDN, so for now this is report-only (the browser console
+        # lists anything it would block) until it has been checked against the live editor.
+        response.headers.setdefault('Content-Security-Policy-Report-Only', "; ".join([
+            "default-src 'self'",
+            "script-src 'self' 'unsafe-inline' https://cdn.tiny.cloud https://cdnjs.cloudflare.com",
+            "style-src 'self' 'unsafe-inline' https://cdn.tiny.cloud https://cdnjs.cloudflare.com",
+            "img-src 'self' data: blob: https:",
+            "media-src 'self' https:",
+            "font-src 'self' data: https://cdn.tiny.cloud https://cdnjs.cloudflare.com",
+            "connect-src 'self' https://*.tiny.cloud",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "frame-ancestors 'self'",
+        ]))
     return response
 
 @app.route('/robots.txt')
 def robots_txt():
     base = public_base()
-    body = f"User-agent: *\nDisallow: /admin\nDisallow: /member/\nDisallow: /unsubscribe/\nDisallow: /resources/apparel\nSitemap: {base}/sitemap.xml\n"
+    body = f"User-agent: *\nDisallow: /admin\nDisallow: /member/\nDisallow: /unsubscribe/\nSitemap: {base}/sitemap.xml\n"
     return Response(body, mimetype='text/plain')
 
 @app.route('/sitemap.xml')
@@ -641,11 +657,6 @@ def privacy():
 def resources_media():
     media_items = get_media()
     return render_template('media.html', media_items=media_items)
-
-@app.route('/resources/apparel')
-def apparel():
-    apparel_items = get_marketplace_items()
-    return render_template('apparel.html', items=apparel_items)
 
 @app.route('/resources/books')
 def books():
