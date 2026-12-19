@@ -1,7 +1,7 @@
 from leadership_data import LEVELS, ORGANOGRAM, PRINCIPLES
 from siteurl import SITE_URL, configured_site_url
 from datetime import datetime, timedelta, timezone
-from flask import Flask, render_template, request, redirect, url_for, jsonify, session, flash, make_response, Response
+from flask import Flask, render_template, request, redirect, url_for, jsonify, session, flash, make_response, Response, abort
 from supabase_client import _briefly_cached
 from supabase_client import (
     get_leadership,
@@ -500,6 +500,16 @@ def blog_post(slug):
 def testimonies_page():
     testimonials = get_testimonials()
     return render_template('testimonials-page.html', testimonials=testimonials)
+
+
+@app.route('/testimonials/<int:testimony_id>')
+def testimony_detail(testimony_id):
+    testimonials = get_testimonials()
+    testimony = next((t for t in testimonials if t.get('id') == testimony_id), None)
+    if not testimony:
+        abort(404)
+    more = [t for t in testimonials if t.get('id') != testimony_id][:2]
+    return render_template('testimony-detail.html', t=testimony, more=more)
 
 
 # ==================== LEADERSHIP PAGE ====================

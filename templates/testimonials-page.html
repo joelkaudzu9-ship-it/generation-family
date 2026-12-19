@@ -12,10 +12,10 @@
         <div class="x-cards x-testimonies">
             {% for t in testimonials %}
             {% set long = (t.quote or '')|length > 230 %}
-            <article class="x-card lift x-rev" style="--d: {{ (loop.index0 % 3) * 0.1 }}s" data-full="{{ t.quote }}" data-name="{{ t.name }}" data-role="{{ t.role or '' }}" data-image="{{ t.image_url or '' }}">
+            <article class="x-card lift x-rev" style="--d: {{ (loop.index0 % 3) * 0.1 }}s">
                 <i class="fas fa-quote-right x-quote-mark" aria-hidden="true"></i>
                 <blockquote class="x-quote">{{ (t.quote or '')|truncate(230, False, '…') }}</blockquote>
-                <button type="button" class="x-read{% if not long %} x-read-short{% endif %}" data-testimony>Read <span class="x-read-full">full testimony</span><span class="x-read-more">more</span></button>
+                <a class="x-read" href="/testimonials/{{ t.id }}">Read <span class="x-read-full">full testimony</span><span class="x-read-more">more</span></a>
                 <footer class="x-who">
                     <div class="x-avatar">{% if t.image_url %}<img src="{{ t.image_url }}" alt="Portrait of {{ t.name }}" loading="lazy" decoding="async">{% else %}{{ (t.name or '?')[:1]|upper }}{% endif %}</div>
                     <div class="x-who-text"><strong>{{ t.name }}</strong>{% if t.role %}<span>{{ t.role }}</span>{% endif %}</div>
@@ -32,13 +32,4 @@
         {% endif %}
     </div>
 </section>
-
-<dialog class="x-modal" id="testimonyDialog" aria-label="Full testimony">
-    <div class="x-modal-box">
-        <button type="button" class="x-modal-close" aria-label="Close"><i class="fas fa-xmark" aria-hidden="true"></i></button>
-        <i class="fas fa-quote-right x-quote-mark" aria-hidden="true"></i>
-        <blockquote class="x-quote"></blockquote>
-        <footer class="x-who"><div class="x-avatar"></div><div class="x-who-text"><strong></strong><span></span></div></footer>
-    </div>
-</dialog>
 {% endblock %}

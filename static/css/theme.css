@@ -1230,3 +1230,25 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
     .x-testimonies .x-who strong { font-size: .95rem; }
     .x-testimonies .x-who span { font-size: .82rem; }
 }
+
+/* Single testimony page */
+.td-top { background: #f1ebdd; padding: 22px 0 0; }
+.td-back { color: #6d4f10; font-weight: 600; text-decoration: none; font-size: .95rem; }
+.td-back i { margin-right: 6px; }
+.td-sec { background: #f1ebdd; padding: 28px 0 72px; }
+.td-wrap { width: min(720px, 100% - 40px); margin: 0 auto; }
+.td-who { display: flex; align-items: center; gap: 20px; padding-bottom: 28px; border-bottom: 1px solid rgba(23,20,13,.14); }
+.td-who h1 { font-family: 'Fraunces', Georgia, serif; font-size: clamp(2rem, 7vw, 3rem); line-height: 1.1; margin: 0; color: #17140d; }
+.td-role { margin: 6px 0 0; color: #6d675a; }
+.td-avatar { flex: none; width: 96px; height: 96px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #1b1608; color: #d4af37;
+    font-family: 'Fraunces', Georgia, serif; font-size: 2.4rem; box-shadow: 0 0 0 3px #f1ebdd, 0 0 0 5px rgba(212,175,55,.8); }
+.td-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+.td-sec .x-quote-mark { display: block; margin: 30px 0 12px; font-size: 1.6rem; }
+.td-body { font-family: 'Fraunces', Georgia, serif; font-size: clamp(1.2rem, 4.4vw, 1.45rem); line-height: 1.65; color: #17140d; }
+.td-body p { margin: 0 0 1.2em; }
+.td-end { margin-top: 44px; padding: 28px; border-radius: 16px; background: #fff; text-align: center; }
+.td-end p { margin: 14px 0 18px; color: #4b463a; }
+.td-rule { display: block; width: 48px; height: 3px; background: #d4af37; margin: 0 auto; }
+.td-more { padding-top: 56px; }
+@media (max-width: 760px) { .td-who { gap: 14px; } .td-avatar { width: 76px; height: 76px; font-size: 1.9rem; } .td-end { padding: 22px 18px; } }
+@media (max-width: 760px) { .td-sec { padding-bottom: 40px; } .td-more { padding-top: 36px; } }

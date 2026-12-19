@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ t.name }}'s testimony — The Generation Family{% endblock %}
+{% block meta_description %}{{ (t.quote or '')|truncate(150, False, '…') }}{% endblock %}
+
+{% block content %}
+<section class="td-top">
+    <div class="x-wrap">
+        <a class="td-back" href="/testimonials"><i class="fas fa-arrow-left" aria-hidden="true"></i> All testimonies</a>
+    </div>
+</section>
+
+<article class="td-sec">
+    <div class="td-wrap">
+        <header class="td-who">
+            <div class="td-avatar">{% if t.image_url %}<img src="{{ t.image_url }}" alt="Portrait of {{ t.name }}" decoding="async">{% else %}{{ (t.name or '?')[:1]|upper }}{% endif %}</div>
+            <div>
+                <p class="x-kicker">Testimony</p>
+                <h1>{{ t.name }}</h1>
+                {% if t.role %}<p class="td-role">{{ t.role }}</p>{% endif %}
+            </div>
+        </header>
+        <i class="fas fa-quote-right x-quote-mark" aria-hidden="true"></i>
+        <div class="td-body">{{ (t.quote or '')|linebreaks|safe }}</div>
+        <div class="td-end">
+            <span class="td-rule"></span>
+            <p>Have a story of what God has done? We would love to hear it.</p>
+            <a class="btn-gold" href="/contact">Share your testimony</a>
+        </div>
+    </div>
+</article>
+
+{% if more %}
+<section class="x-sec light td-more">
+    <div class="x-wrap">
+        <h2 class="x-h2">More testimonies</h2>
+        <div class="x-cards x-testimonies">
+            {% for m in more %}
+            <article class="x-card lift">
+                <i class="fas fa-quote-right x-quote-mark" aria-hidden="true"></i>
+                <blockquote class="x-quote">{{ (m.quote or '')|truncate(230, False, '…') }}</blockquote>
+                <a class="x-read" href="/testimonials/{{ m.id }}">Read <span class="x-read-full">full testimony</span><span class="x-read-more">more</span></a>
+                <footer class="x-who">
+                    <div class="x-avatar">{% if m.image_url %}<img src="{{ m.image_url }}" alt="Portrait of {{ m.name }}" loading="lazy" decoding="async">{% else %}{{ (m.name or '?')[:1]|upper }}{% endif %}</div>
+                    <div class="x-who-text"><strong>{{ m.name }}</strong>{% if m.role %}<span>{{ m.role }}</span>{% endif %}</div>
+                </footer>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
