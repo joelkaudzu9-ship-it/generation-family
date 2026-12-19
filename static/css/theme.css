@@ -1193,3 +1193,5 @@ main .group-info-card, main .sidebar-card { background: var(--darker); border: 1
 }
 .identity-values-grid { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 760px) { .identity-values-grid { grid-template-columns: 1fr; } .identity-value { min-height: 0; } .identity-value h3 { margin-top: 12px; } }
+
+@media (max-width: 760px) { .hm-hero .hs-arms { background-position: 52% 28%; } }
