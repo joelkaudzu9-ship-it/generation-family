@@ -197,7 +197,7 @@ def limit_form_posts():
         limited = too_many(f'retreat-register:{account}:{ip}', 5, 3600) or too_many(f'retreat-register-ip:{ip}', 25, 3600)
     elif path == '/marketplace/submit':
         limited = too_many(f'marketplace-submit:{session.get("member_id")}:{ip}', 4, 3600)
-    elif path in ('/contact', '/subscribe', '/member/signup') or path.endswith('/join'):
+    elif path in ('/contact', '/subscribe', '/member/signup') or path.endswith(('/join', '/register')):
         limited = too_many(f'form:{path}:{ip}', 30, 600)
     if limited:
         return 'Too many attempts. Please wait a few minutes and try again.', 429
