@@ -51,7 +51,7 @@
 
         btn.addEventListener('click', function () { open && open.sel === sel ? close() : openList(sel, btn, sync); });
         btn.addEventListener('keydown', function (e) {
-            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openList(sel, btn, sync); }
+            if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); openList(sel, btn, sync); }
         });
         sel.addEventListener('invalid', function () { btn.classList.add('is-invalid'); });
         sel.addEventListener('change', function () { btn.classList.remove('is-invalid'); });
