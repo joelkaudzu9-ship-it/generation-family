@@ -47,7 +47,7 @@
                     <span class="x-tag">{{ post.category }}</span>
                     <h3 class="x-h3">{{ post.title }}</h3>
                     <p>{{ post.excerpt or ((post.content or '')|striptags|truncate(110)) }}</p>
-                    <span class="x-date">{{ post.created_at[:10] if post.created_at }}</span>
+                    <span class="x-date">{{ post.created_at|nice_date if post.created_at }}</span>
                 </div>
             </a>
             {% endfor %}

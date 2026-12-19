@@ -1354,3 +1354,7 @@ section .x-news { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300p
 .ar-aside .ar-card { margin-bottom: 16px; }
 .ar-end { padding: 8px 0 72px; }
 @media (max-width: 900px) { .ar-cols { grid-template-columns: 1fr; gap: 36px; } .ar-top .ar-photo { aspect-ratio: 16 / 10; max-height: 260px; } .ar-wide { width: calc(100% - 40px); } }
+/* Post cards: shorter photos, three across on desktop */
+section .x-post .x-post-img { aspect-ratio: 16 / 9; }
+section .x-post .x-post-body { padding: 18px 20px 22px; gap: 4px; }
+@media (min-width: 1000px) { section .x-cards:not(.x-testimonies) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
