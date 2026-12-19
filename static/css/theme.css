@@ -1344,3 +1344,13 @@ section .x-news { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300p
 .ar-top .ar-photo { width: 100%; margin: 0; aspect-ratio: 2 / 1; max-height: 330px; border-radius: 14px; }
 @media (max-width: 640px) { .ar-top .ar-photo { aspect-ratio: 16 / 10; max-height: 240px; border-radius: 12px; } .ar-top { padding-top: 18px; } }
 .ar-body { padding-top: 28px; }
+/* Article: use the full site width */
+.ar-wide { width: min(1100px, 100% - 48px); margin: 0 auto; }
+.ar-top .ar-photo { aspect-ratio: 21 / 9; max-height: 400px; border-radius: 16px; }
+.ar-title { max-width: 22ch; }
+.ar-cols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 64px; padding-top: 36px; align-items: start; }
+.ar-cols .ar-body { max-width: 68ch; width: auto; padding-top: 0; }
+.ar-aside h2 { font-family: 'Fraunces', Georgia, serif; font-size: 1.25rem; margin: 0 0 16px; color: #17140d; }
+.ar-aside .ar-card { margin-bottom: 16px; }
+.ar-end { padding: 8px 0 72px; }
+@media (max-width: 900px) { .ar-cols { grid-template-columns: 1fr; gap: 36px; } .ar-top .ar-photo { aspect-ratio: 16 / 10; max-height: 260px; } .ar-wide { width: calc(100% - 40px); } }

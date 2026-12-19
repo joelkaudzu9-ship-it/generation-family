@@ -4,7 +4,7 @@
 {% if post %}
 <article class="ar">
     <header class="ar-top">
-        <div class="ar-wrap">
+        <div class="ar-wide">
             <a class="ar-back" href="/blog"><i class="fas fa-arrow-left" aria-hidden="true"></i> All posts</a>
             {% if post.category %}<span class="ar-tag">{{ post.category }}</span>{% endif %}
             <h1 class="ar-title">{{ post.title }}</h1>
@@ -14,28 +14,24 @@
     {% endif %}
         </div>
     </header>
-    <div class="ar-wrap ar-body">
-        {{ post.content|post_body }}
-    </div>
-    <div class="ar-wrap ar-end">
-        <a href="/blog" class="btn-outline ar-all"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to all posts</a>
-    </div>
-</article>
-{% if more %}
-<section class="ar-more">
-    <div class="ar-wrap ar-more-wrap">
-        <h2>Keep reading</h2>
-        <div class="ar-more-grid">
+    <div class="ar-wide ar-cols">
+        <div class="ar-body">{{ post.content|post_body }}</div>
+        {% if more %}
+        <aside class="ar-aside" aria-label="More posts">
+            <h2>More from the family</h2>
             {% for p in more %}
             <a class="ar-card" href="/blog/{{ p.slug }}">
                 {% if p.image_url %}<span class="ar-card-img"><img src="{{ p.image_url }}" alt="" loading="lazy"></span>{% endif %}
                 <span class="ar-card-body"><strong>{{ p.title }}</strong><small>{{ p.created_at|nice_date if p.created_at }}</small></span>
             </a>
             {% endfor %}
-        </div>
+        </aside>
+        {% endif %}
     </div>
-</section>
-{% endif %}
+    <div class="ar-wide ar-end">
+        <a href="/blog" class="btn-outline ar-all"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to all posts</a>
+    </div>
+</article>
 {% else %}
 <section class="page-header">
     <div class="container">
