@@ -39,7 +39,7 @@
     <div class="form-group"><label>Content *</label><textarea name="content" rows="8" required>{{ edit_post.content if edit_post else '' }}</textarea></div>
     <div class="form-row">
         <div class="form-group"><label>Image</label><input type="file" name="image" accept="image/*"></div>
-        <div class="form-group"><label class="checkbox-label"><input type="checkbox" name="published" {% if edit_post and edit_post.published %}checked{% endif %}> Published</label></div>
+        <div class="form-group"><label class="checkbox-label"><input type="checkbox" name="published" {% if not edit_post or edit_post.published %}checked{% endif %}> Published <small class="form-hint" style="font-weight:400">— untick to keep it as a draft</small></label></div>
     </div>
     <button type="submit" class="btn-save">{% if edit_post %}Update{% else %}Publish{% endif %}</button>
     {% if edit_post %}<a href="/admin/blog" class="btn-cancel">Cancel</a>{% endif %}
@@ -60,6 +60,7 @@
                 <td data-label="Status">{% if p.published %}<span class="badge badge-success">Published</span>{% else %}<span class="badge badge-draft">Draft</span>{% endif %}</td>
                 <td data-label="Date">{{ p.created_at[:10] if p.created_at else '—' }}</td>
                 <td class="actions-cell" data-label="Actions">
+                    {% if not p.published %}<form method="POST" action="/admin/blog/{{ p.id }}/publish" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn-save btn-publish"><i class="fas fa-bullhorn"></i> Publish</button></form>{% endif %}
                     <a href="/admin/blog/{{ p.id }}/edit" class="btn-edit"><i class="fas fa-edit"></i> Edit</a>
                     <form method="POST" action="/admin/blog/{{ p.id }}/delete" class="delete-form" data-name="{{ p.title }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete"><i class="fas fa-trash"></i></button>

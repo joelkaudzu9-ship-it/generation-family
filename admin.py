@@ -708,10 +708,14 @@ def manage_blog():
         
         if post_id:
             supabase_update('blog_posts', int(post_id), data)
-            return redirect_with_toast('admin.manage_news' if from_news else 'admin.dashboard', 'News updated!' if from_news else 'Blog post updated!', 'success')
+            what = 'News' if from_news else 'Blog post'
+            return redirect_with_toast('admin.manage_news' if from_news else 'admin.dashboard',
+                                       f'{what} updated.' if published else f'{what} saved as a draft. Tick Published to show it on the site.', 'success' if published else 'info')
         else:
             supabase_insert('blog_posts', data)
-            return redirect_with_toast('admin.manage_news' if from_news else 'admin.dashboard', 'News published!' if from_news else 'Blog post published!', 'success')
+            what = 'News' if from_news else 'Blog post'
+            return redirect_with_toast('admin.manage_news' if from_news else 'admin.dashboard',
+                                       f'{what} published.' if published else f'{what} saved as a draft. Tick Published to show it on the site.', 'success' if published else 'info')
     
     posts = [p for p in supabase_get('blog_posts', {'order': 'created_at.desc'}) if not is_news_post(p)]
     return render_template('admin/blog.html', posts=posts, kind='blog')
@@ -726,6 +730,14 @@ def is_news_post(post):
 def manage_news():
     posts = [p for p in supabase_get('blog_posts', {'order': 'created_at.desc'}) if is_news_post(p)]
     return render_template('admin/blog.html', posts=posts, kind='news')
+
+@admin_bp.route('/blog/<int:post_id>/publish', methods=['POST'])
+@role_required('admin', 'blog')
+def publish_blog(post_id):
+    post = supabase_get_one('blog_posts', post_id) or {}
+    supabase_update('blog_posts', post_id, {'published': True})
+    back = 'admin.manage_news' if is_news_post(post) else 'admin.manage_blog'
+    return redirect_with_toast(back, 'Published. It is now visible on the site.', 'success')
 
 @admin_bp.route('/blog/<int:post_id>/delete', methods=['POST'])
 @role_required('admin', 'blog')
