@@ -1,17 +1,5 @@
 {% extends "admin/base_admin.html" %}
-{% block title %}Retreat registrations — {{ retreat.title }}<script>
-document.addEventListener('DOMContentLoaded', function () {
-    var search = document.getElementById('retreatAttendeeSearch');
-    if (!search) return;
-    search.addEventListener('input', function () {
-        var term = search.value.trim().toLowerCase();
-        document.querySelectorAll('[data-attendee-search]').forEach(function (row) {
-            row.hidden = !row.dataset.attendeeSearch.includes(term);
-        });
-    });
-});
-</script>
-{% endblock %}
+{% block title %}Retreat registrations — {{ retreat.title }}{% endblock %}
 {% block content %}
 <div class="admin-page-heading">
     <div><p class="admin-eyebrow">Retreat management</p><h1>{{ retreat.title }}</h1><p>{{ retreat.start_date }}{% if retreat.end_date %} – {{ retreat.end_date }}{% endif %} · {{ retreat.location or 'Location to be confirmed' }}</p></div>
@@ -32,8 +20,6 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     {% if registrations %}
     <div class="admin-filter-row"><label for="retreatAttendeeSearch">Search attendees</label><input id="retreatAttendeeSearch" type="search" placeholder="Name, email, phone or family group"></div>
-    {% endif %}
-    {% if registrations %}
     <div class="admin-table-wrapper"><table class="admin-table">
         <thead><tr><th>Name</th><th>Contact</th><th>Type</th><th>Family group</th><th>Registered</th><th>Status</th><th>Update</th></tr></thead>
         <tbody>
@@ -64,4 +50,16 @@ document.addEventListener('DOMContentLoaded', function () {
     <div class="empty-state"><h3>No registrations yet</h3><p>When someone registers through the public retreat page, their details will appear here.</p></div>
     {% endif %}
 </section>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var search = document.getElementById('retreatAttendeeSearch');
+    if (!search) return;
+    search.addEventListener('input', function () {
+        var term = search.value.trim().toLowerCase();
+        document.querySelectorAll('[data-attendee-search]').forEach(function (row) {
+            row.hidden = !row.dataset.attendeeSearch.includes(term);
+        });
+    });
+});
+</script>
 {% endblock %}
