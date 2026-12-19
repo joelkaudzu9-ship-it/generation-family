@@ -41,6 +41,8 @@ from security import hash_password, verify_password, too_many
 import requests
 from itsdangerous import URLSafeTimedSerializer, BadData, URLSafeSerializer
 import hashlib
+from urllib.parse import quote
+from cloudinary_client import upload_image
 port = int(os.environ.get('PORT', 5000))
 app = Flask(__name__)
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
@@ -193,6 +195,8 @@ def limit_form_posts():
         limited = too_many(f'reset:{account}', 3, 3600) or too_many(f'reset-ip:{ip}', 30, 3600)
     elif path.startswith('/retreats/') and path.endswith('/register'):
         limited = too_many(f'retreat-register:{account}:{ip}', 5, 3600) or too_many(f'retreat-register-ip:{ip}', 25, 3600)
+    elif path == '/marketplace/submit':
+        limited = too_many(f'marketplace-submit:{session.get("member_id")}:{ip}', 4, 3600)
     elif path in ('/contact', '/subscribe', '/member/signup') or path.endswith('/join'):
         limited = too_many(f'form:{path}:{ip}', 30, 600)
     if limited:
@@ -411,10 +415,104 @@ def family_groups():
                          pending_requests=pending_requests)
 
 # ==================== MARKETPLACE ====================
+def marketplace_whatsapp_number(value):
+    digits = ''.join(char for char in str(value or '') if char.isdigit())
+    if len(digits) == 10 and digits.startswith('0'):
+        digits = '265' + digits[1:]
+    elif len(digits) == 9:
+        digits = '265' + digits
+    return digits if 7 <= len(digits) <= 15 else ''
+
+
 @app.route('/marketplace')
 def marketplace():
     items = get_marketplace_items()
-    return render_template('marketplace.html', items=items)
+    listing_base = public_base() + url_for('marketplace')
+    for item in items:
+        number = marketplace_whatsapp_number(item.get('seller_contact'))
+        if number:
+            item_url = listing_base + f'#marketplace-item-{item.get("id")}'
+            message = (
+                f"Hi {item.get('seller_name') or 'there'}, I saw {item.get('title')} on "
+                f"The Generation Family Marketplace. Is it still available? {item_url}"
+            )
+            item['whatsapp_url'] = f'https://wa.me/{number}?text={quote(message)}'
+
+    member = None
+    member_group = None
+    if session.get('member_id'):
+        found = supabase_get('members', {'id': f'eq.{session["member_id"]}', 'limit': '1'})
+        member = found[0] if found else None
+        if member and member.get('group_id'):
+            member_group = supabase_get_one('family_groups', member['group_id'])
+
+    return render_template(
+        'marketplace.html', items=items, marketplace_member=member,
+        marketplace_group=member_group
+    )
+
+
+@app.route('/marketplace/submit', methods=['POST'])
+@login_required
+def submit_marketplace_item():
+    members = supabase_get('members', {'id': f'eq.{session["member_id"]}', 'limit': '1'})
+    member = members[0] if members else None
+    if not member or member.get('status') != 'active' or not member.get('is_active'):
+        flash('An active member account is required to submit a marketplace listing.', 'warning')
+        return redirect(url_for('marketplace'))
+
+    group_id = member.get('group_id')
+    group = supabase_get_one('family_groups', group_id) if group_id else None
+    if not group:
+        flash('You need to belong to a family group before submitting an item. Please contact the team.', 'warning')
+        return redirect(url_for('marketplace'))
+
+    title = request.form.get('title', '').strip()
+    category = request.form.get('category', '').strip()
+    description = request.form.get('description', '').strip()
+    price = request.form.get('price', '').strip()
+    phone = request.form.get('seller_contact', '').strip()
+    whatsapp_number = marketplace_whatsapp_number(phone)
+
+    if (len(title) < 3 or len(title) > 140 or
+            category not in ('Goods', 'Services', 'Other') or
+            len(description) > 2000 or len(price) > 80 or
+            len(phone) > 40 or not whatsapp_number):
+        flash('Please check the item name, category and a valid WhatsApp number.', 'error')
+        return redirect(url_for('marketplace') + '#submit-listing')
+
+    image_url = ''
+    image_file = request.files.get('image')
+    if image_file and image_file.filename:
+        try:
+            upload = upload_image(image_file, folder='generation/marketplace/submissions')
+            image_url = upload.get('url', '')
+        except Exception:
+            app.logger.exception('Marketplace listing image upload failed.')
+            flash('The photo could not be uploaded. Please try another image.', 'error')
+            return redirect(url_for('marketplace') + '#submit-listing')
+
+    try:
+        supabase_insert('marketplace_items', {
+            'title': title,
+            'category': category,
+            'description': description or None,
+            'price': price or None,
+            'seller_name': member.get('full_name') or session.get('member_name') or 'TGF member',
+            'seller_contact': whatsapp_number,
+            'image_url': image_url or None,
+            'is_available': True,
+            'seller_member_id': member['id'],
+            'group_id': group_id,
+            'approval_status': 'pending'
+        })
+    except Exception:
+        app.logger.exception('Marketplace listing submission failed.')
+        flash('We could not submit your listing just now. Please try again.', 'error')
+        return redirect(url_for('marketplace') + '#submit-listing')
+
+    flash(f'Your item has been sent to the {group.get("name", "family group")} leader for approval.', 'success')
+    return redirect(url_for('marketplace'))
 
 # ==================== RETREATS ====================
 def malawi_today():
